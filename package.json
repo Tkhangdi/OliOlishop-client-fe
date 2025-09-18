@@ -1,6 +1,7 @@
 {
   "name": "fe-client-oliolishop",
   "version": "0.0.0",
+  "type": "module",
   "engines": {
     "node": "22.19.0"
   },
