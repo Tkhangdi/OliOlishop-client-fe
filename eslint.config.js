@@ -1,0 +1,39 @@
+module.exports = {
+  root: true,
+  ignorePatterns: ['projects/**/*'],
+  overrides: [
+    {
+      files: ['*.ts'],
+      extends: [
+        'eslint:recommended',
+        '@typescript-eslint/recommended',
+        '@angular-eslint/recommended',
+        '@angular-eslint/template/process-inline-templates',
+      ],
+      rules: {
+        '@typescript-eslint/no-unused-vars': ['error'],
+        '@angular-eslint/directive-selector': [
+          'error',
+          {
+            type: 'attribute',
+            prefix: 'app',
+            style: 'camelCase',
+          },
+        ],
+        '@angular-eslint/component-selector': [
+          'error',
+          {
+            type: 'element',
+            prefix: 'app',
+            style: 'kebab-case',
+          },
+        ],
+      },
+    },
+    {
+      files: ['*.html'],
+      extends: ['@angular-eslint/template/recommended'],
+      rules: {},
+    },
+  ],
+};
