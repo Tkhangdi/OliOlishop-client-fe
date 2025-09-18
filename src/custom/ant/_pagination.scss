@@ -1,0 +1,39 @@
+.ant-table-pagination.ant-pagination {
+  @apply tw-flex tw-justify-center;
+}
+
+.ant-pagination-item-active,
+.ant-pagination-item-active:hover {
+  @apply tw-text-white;
+}
+
+.ant-pagination-item-active a,
+.ant-pagination-item-active a:hover {
+  @apply tw-text-white;
+}
+
+.ant-pagination-next .ant-pagination-item-link,
+.ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination-item {
+  @apply tw-rounded-xl;
+}
+
+.ant-pagination-item:hover {
+}
+
+.ant-pagination-item:hover a {
+  @apply tw-text-black;
+}
+
+.ant-pagination-next:hover .ant-pagination-item-link,
+.ant-pagination-prev:hover .ant-pagination-item-link {
+}
+
+.ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+  @apply tw-border  tw-rounded-xl tw-p-1;
+}
+.ant-pagination,
+.ant-pagination ol,
+.ant-pagination ul {
+  @apply tw-flex tw-justify-end tw-items-center tw-mr-2 tw-mt-2;
+}

@@ -1,0 +1,38 @@
+.ant-menu-light {
+  &.ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item-selected,
+  &.ant-menu-horizontal > .ant-menu-item:hover,
+  &.ant-menu-submenu-popup .ant-menu-item-selected,
+  &.ant-menu .ant-menu-item-selected {
+    // @apply tw-bg-primary-gradient;
+  }
+  .ant-menu-submenu-title:hover {
+    // @apply tw-text-menuhover;
+  }
+}
+.ant-menu-item-selected a,
+.ant-menu-inline.ant-menu-root .ant-menu-item > *,
+.ant-menu-inline.ant-menu-root .ant-menu-submenu-title > * {
+  // @apply tw-text-menuselected;
+}
+.ant-menu-item a:hover,
+.ant-menu-submenu:hover > .ant-menu-submenu-title > .ant-menu-submenu-arrow {
+  // @apply tw-text-menuhover;
+}
+.ant-menu-submenu-selected {
+  // @apply tw-text-menuselected tw-text-base;
+}
+.ant-menu-inline.ant-menu-root {
+  .ant-menu-submenu-title > .ant-menu-title-content,
+  .ant-menu-submenu-title > * {
+    @apply tw-text-lg tw-font-semibold;
+  }
+}
+.ant-menu.ant-menu-inline-collapsed
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title
+  .anticon {
+  @apply tw-text-lg tw-font-semibold tw-text-black;
+}
+.ant-menu-inline .ant-menu-item::after {
+  // @apply tw-border-r-colorprimary;
+}

@@ -1,1 +1,30 @@
 /* You can add global styles to this file, and also import other style files */
+@use 'custom/tailwind';
+@use 'custom/ant';
+/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import 'ng-zorro-antd/ng-zorro-antd.min.css';
+html,
+body {
+  height: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font-family: Reddit Sans;
+}
+
+// style for scrollbar
+::-webkit-scrollbar {
+  //   width: 8px;
+}
+::-webkit-scrollbar-track {
+  //   background: #fff;
+}
+::-webkit-scrollbar-thumb {
+  //   background: #2658a5;
+  //   border-radius: 10px;
+}
