@@ -1,0 +1,10 @@
+//input
+.ant-input,
+.ant-input-affix-wrapper {
+  @apply tw-text-base tw-rounded-lg tw-border-2 tw-p-[10px] tw-w-full tw-flex;
+}
+
+//input-color
+.ant-color-picker-trigger {
+  @apply tw-rounded-lg tw-p-[1.05rem] tw-w-full tw-flex;
+}

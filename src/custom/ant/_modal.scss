@@ -1,0 +1,23 @@
+.ant-modal-title {
+  @apply tw-text-center   tw-text-2xl;
+}
+.ant-modal-content {
+  @apply tw-rounded-2xl;
+}
+.ant-modal-header {
+  @apply tw-rounded-t-2xl;
+}
+.ant-modal-footer .ant-btn + .ant-btn:not(.ant-dropdown-trigger) {
+  @apply tw-rounded-lg;
+}
+.ant-btn,
+.ant-btn:active,
+.ant-btn:focus {
+  @apply tw-rounded-lg;
+}
+.ant-dropdown-menu-item {
+  @apply tw-py-4;
+}
+.ant-dropdown-menu {
+  @apply tw-rounded-xl;
+}
