@@ -1,12 +1,22 @@
 /* You can add global styles to this file, and also import other style files */
 @use 'custom/tailwind';
 @use 'custom/ant';
-/* You can add global styles to this file, and also import other style files */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @import 'ng-zorro-antd/ng-zorro-antd.min.css';
+
+:root {
+  --color-cream: #f8f2ea;
+  --cream-light: #fdfcfa;
+  --color-text-secondary: #6b7280;
+  --color-sale: #ef4444;
+  --color-sale-bg: #dc2626;
+  --color-brown-red: #a0522d;
+  --color-brown-red-hover: #8b4513;
+}
 html,
 body {
   height: 100%;
@@ -17,14 +27,14 @@ body {
   font-family: Reddit Sans;
 }
 
-// style for scrollbar
+/* style for scrollbar */
 ::-webkit-scrollbar {
-  //   width: 8px;
+  /* width: 8px; */
 }
 ::-webkit-scrollbar-track {
-  //   background: #fff;
+  /* background: #fff; */
 }
 ::-webkit-scrollbar-thumb {
-  //   background: #2658a5;
-  //   border-radius: 10px;
+  /* background: #2658a5; */
+  /* border-radius: 10px; */
 }

@@ -28,6 +28,24 @@ module.exports = {
     colors: {
       white: '#ffffff',
       black: '#000000',
+      transparent: 'transparent',
+      current: 'currentColor',
+
+      cream: '#f8f2ea',
+      'cream-light': '#fdfcfa',
+      gray: {
+        100: '#f3f4f6',
+        200: '#e5e7eb',
+        600: '#4b5563',
+        700: '#374151',
+        800: '#1f2937',
+        900: '#111827',
+      },
+
+      red: {
+        500: '#ef4444',
+        600: '#dc2626',
+      },
     },
 
     fontFamily: {
