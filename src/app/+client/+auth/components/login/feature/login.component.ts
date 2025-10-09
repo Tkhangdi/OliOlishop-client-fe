@@ -59,14 +59,14 @@ export class LoginComponent implements OnInit {
   }
   private initForm(): void {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]],
     });
   }
   private buildLoginRequest(): LoginRequest {
     const formValue = this.loginForm.value;
     return {
-      username: formValue.email,
+      username: formValue.username,
       password: formValue.password,
     };
   }
@@ -77,15 +77,22 @@ export class LoginComponent implements OnInit {
     if (!this._formValidationSvc.isValidateForm(this.loginForm)) {
       return;
     }
+
+    this.loading = true;
     const loginData: LoginRequest = this.buildLoginRequest();
+
     this.authService.login(loginData).subscribe({
       next: response => {
+        this.loading = false;
         this.message.success('Đăng nhập thành công!');
+        // AuthService sẽ tự động chuyển hướng đến /home
       },
       error: error => {
-        this.message.error(
-          'Đăng nhập thất bại! Vui lòng kiểm tra lại thông tin đăng nhập.'
-        );
+        this.loading = false;
+        const errorMessage =
+          error.error?.message ||
+          'Đăng nhập thất bại! Vui lòng kiểm tra lại thông tin đăng nhập.';
+        this.message.error(errorMessage);
       },
     });
   }
