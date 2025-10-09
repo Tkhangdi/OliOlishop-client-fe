@@ -46,6 +46,8 @@ import {
   CheckSquareOutline,
   MedicineBoxOutline,
   LockOutline,
+  DownOutline,
+  ShoppingOutline,
 } from '@ant-design/icons-angular/icons';
 
 export const icons = [
@@ -97,4 +99,6 @@ export const icons = [
   MailOutline,
   EnvironmentOutline,
   RollbackOutline,
+  DownOutline,
+  ShoppingOutline,
 ];

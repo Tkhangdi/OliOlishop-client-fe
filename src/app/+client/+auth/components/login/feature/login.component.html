@@ -1,0 +1,118 @@
+<div class="login-container">
+  <div class="login-wrapper">
+    <!-- Header Section -->
+    <div class="login-header">
+      <div class="logo-section">
+        <span
+          nz-icon
+          nzType="appstore"
+          nzTheme="outline"
+          class="logo-icon"
+        ></span>
+        <h1 class="system-title">Đăng nhập</h1>
+      </div>
+    </div>
+
+    <nz-divider></nz-divider>
+
+    <!-- Login Form -->
+    <form
+      nz-form
+      [formGroup]="loginForm"
+      (ngSubmit)="onSubmit()"
+      class="login-form"
+      nzLayout="vertical"
+    >
+      <nz-form-item>
+        <nz-form-label nzRequired nzFor="email">Tên đăng nhập</nz-form-label>
+        <nz-form-control
+          [nzErrorTip]="
+            loginForm.get('email')?.hasError('required') &&
+            loginForm.get('email')?.touched
+              ? 'Vui lòng nhập email/phone/username'
+              : loginForm.get('email')?.hasError('email') &&
+                  loginForm.get('email')?.touched
+                ? 'Email không hợp lệ'
+                : undefined
+          "
+        >
+          <nz-input-group nzPrefixIcon="mail">
+            <input
+              type="email"
+              nz-input
+              formControlName="email"
+              id="email"
+              placeholder="Nhập email/phone/username"
+            />
+          </nz-input-group>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired nzFor="password">Mật khẩu</nz-form-label>
+        <nz-form-control
+          [nzErrorTip]="
+            loginForm.get('password')?.hasError('required') &&
+            loginForm.get('password')?.touched
+              ? 'Vui lòng nhập mật khẩu'
+              : loginForm.get('password')?.hasError('minlength') &&
+                  loginForm.get('password')?.touched
+                ? 'Mật khẩu phải có ít nhất 6 ký tự'
+                : undefined
+          "
+        >
+          <nz-input-group nzPrefixIcon="lock" [nzSuffix]="passwordToggle">
+            <input
+              [type]="passwordVisible ? 'text' : 'password'"
+              nz-input
+              formControlName="password"
+              id="password"
+              placeholder="Nhập mật khẩu"
+            />
+            <ng-template #passwordToggle>
+              <span
+                nz-icon
+                [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
+                (click)="togglePasswordVisibility()"
+                class="password-toggle"
+              ></span>
+            </ng-template>
+          </nz-input-group>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="form-row tw-mb-5">
+        <a class="forgot-password" (click)="onForgotPassword()"
+          >Quên mật khẩu?</a
+        >
+      </div>
+
+      <nz-form-item class="submit-section">
+        <button
+          nz-button
+          nzType="primary"
+          nzSize="large"
+          [nzLoading]="loading"
+          class="login-button"
+        >
+          Đăng nhập
+        </button>
+      </nz-form-item>
+    </form>
+
+    <nz-divider nzText="Hoặc"></nz-divider>
+
+    <!-- Google Login -->
+    <div class="social-login">
+      <button
+        nz-button
+        nzSize="large"
+        (click)="onGoogleLogin()"
+        class="google-login-button"
+      >
+        <span nz-icon nzType="google" nzTheme="outline"></span>
+        Đăng nhập bằng Google
+      </button>
+    </div>
+  </div>
+</div>

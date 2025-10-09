@@ -16,6 +16,11 @@ const CLIENT_ROUTES: Routes = [
         loadChildren: () => import('../+client/home/home.routes'),
         data: { title: 'Home' },
       },
+      {
+        path: 'auth',
+        loadChildren: () => import('../+client/+auth/auth.routes'),
+        data: { title: 'Authentication' },
+      },
     ],
   },
 ];
