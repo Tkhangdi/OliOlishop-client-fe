@@ -7,6 +7,10 @@ export const shellRoutes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'oliolishop/auth',
+    loadChildren: () => import('../../+auth/auth.routes'),
+  },
+  {
     path: '',
     loadChildren: () => import('../../+client/client.routes'),
   },
