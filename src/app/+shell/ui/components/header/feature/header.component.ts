@@ -37,6 +37,19 @@ export class HeaderComponent {
 
   setActiveMenu(menuItem: HeaderMenuEnum): void {
     this.activeMenu.set(menuItem);
+
+    // Navigate based on menu selection
+    switch (menuItem) {
+      case HeaderMenuEnum.HOME:
+        this.router.navigate(['/home']);
+        break;
+      case HeaderMenuEnum.SHOP:
+        this.router.navigate(['/category']);
+        break;
+      // Add other menu navigations as needed
+      default:
+        break;
+    }
   }
 
   navigateToLogin(): void {

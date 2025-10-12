@@ -7,6 +7,14 @@ export interface ResponseResult<T> {
   path: string;
   timestamp: number;
 }
+
+export interface ApiResponse<T> {
+  code: number;
+  message: string;
+  result: T;
+  status: number;
+}
+
 export interface Rows<T> {
   rows: T[];
   page: number;

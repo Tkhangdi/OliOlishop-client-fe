@@ -17,6 +17,20 @@ const CLIENT_ROUTES: Routes = [
         data: { title: 'Home' },
       },
       {
+        path: 'category',
+        loadChildren: () =>
+          import('../+client/category/category.routes').then(m => m.default),
+        data: { title: 'Category' },
+      },
+      {
+        path: 'product/:id',
+        loadChildren: () =>
+          import(
+            '../+client/product/components/show_details_product/show_details_product.routes'
+          ).then(m => m.SHOW_DETAILS_PRODUCT_ROUTES),
+        data: { title: 'Product Detail' },
+      },
+      {
         path: 'auth',
         loadChildren: () => import('../+client/+auth/auth.routes'),
         data: { title: 'Authentication' },

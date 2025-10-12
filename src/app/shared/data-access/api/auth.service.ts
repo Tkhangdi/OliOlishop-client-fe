@@ -2,19 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, tap, catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
-import { LoginRequest } from '../model/login.model';
+import { LoginRequest, LoginResult } from '../model/login.model';
+import { ApiResponse } from '../interface/response.type';
 import { environment } from '../../../../environments/environment';
-
-export interface LoginResponse {
-  code: number;
-  message: string;
-  result: {
-    authenticated: boolean;
-    accessToken: string;
-    refreshToken: string;
-  };
-  status: number;
-}
 
 @Injectable({
   providedIn: 'root',
@@ -34,9 +24,9 @@ export class AuthService {
 
   constructor() {}
 
-  login(loginData: LoginRequest): Observable<LoginResponse> {
+  login(loginData: LoginRequest): Observable<ApiResponse<LoginResult>> {
     return this.http
-      .post<LoginResponse>(`${this.API_URL}/auth`, loginData)
+      .post<ApiResponse<LoginResult>>(`${this.API_URL}/auth`, loginData)
       .pipe(
         tap(response => {
           // Kiểm tra response thành công (code 1000)

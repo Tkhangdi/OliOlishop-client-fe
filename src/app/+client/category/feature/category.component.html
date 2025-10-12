@@ -1,0 +1,138 @@
+<div class="category-page">
+  <nz-layout class="layout">
+    <!-- Sidebar Categories -->
+    <nz-sider
+      class="category-sidebar"
+      nzWidth="300px"
+      nzTheme="light"
+      [nzCollapsible]="false"
+    >
+      <div class="sidebar-content">
+        <!-- Loading state -->
+        <div *ngIf="loading" class="loading-container">
+          <nz-spin nzSize="default"></nz-spin>
+          <p class="loading-text">Đang tải danh mục...</p>
+        </div>
+
+        <!-- Categories Container -->
+        <div *ngIf="!loading" class="categories-container">
+          <div class="category-header-title">
+            <h3>DANH MỤC SẢN PHẨM</h3>
+          </div>
+
+          <!-- Root level categories -->
+          <ng-container *ngFor="let category of categories">
+            <ng-container
+              *ngTemplateOutlet="
+                categoryTemplate;
+                context: { category: category, level: 0 }
+              "
+            ></ng-container>
+          </ng-container>
+
+          <!-- Recursive Category Template -->
+          <ng-template
+            #categoryTemplate
+            let-category="category"
+            let-level="level"
+          >
+            <div class="category-item" [style.padding-left.px]="level * 16">
+              <div
+                class="category-header"
+                [class.has-children]="!category.leaf"
+                [class.expanded]="category.expanded"
+                [class.selected]="category.id === selectedCategoryId"
+                [class.level-0]="level === 0"
+                [class.level-1]="level === 1"
+                [class.level-2]="level === 2"
+                [class.level-3]="level >= 3"
+                (click)="
+                  category.leaf
+                    ? onCategorySelect(category, $event)
+                    : onCategoryToggle(category)
+                "
+              >
+                <span class="expand-icon" *ngIf="!category.leaf">
+                  <nz-icon
+                    [nzType]="category.expanded ? 'down' : 'right'"
+                    nzTheme="outline"
+                  >
+                  </nz-icon>
+                </span>
+
+                <span
+                  class="category-name"
+                  [class.leaf-category]="category.leaf"
+                  [attr.data-level]="level"
+                >
+                  {{ category.name }}
+                </span>
+              </div>
+
+              <!-- Children Categories - Recursive Display -->
+              <div
+                *ngIf="
+                  category.expanded &&
+                  category.children &&
+                  category.children.length > 0
+                "
+                class="category-children"
+              >
+                <ng-container *ngFor="let child of category.children">
+                  <ng-container
+                    *ngTemplateOutlet="
+                      categoryTemplate;
+                      context: { category: child, level: level + 1 }
+                    "
+                  ></ng-container>
+                </ng-container>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </nz-sider>
+
+    <!-- Main Content -->
+    <nz-content class="main-content">
+      <!-- Selected Category Header with Breadcrumb -->
+      <div *ngIf="selectedCategory" class="content-header">
+        <h2>{{ selectedCategory.name }}</h2>
+        <div class="category-breadcrumb">
+          <span class="breadcrumb-label">Danh mục:</span>
+          <span class="breadcrumb-path">
+            <ng-container
+              *ngFor="let pathCategory of categoryPath; let i = index"
+            >
+              <span
+                class="breadcrumb-item"
+                [class.current]="i === categoryPath.length - 1"
+              >
+                {{ pathCategory.name }}
+              </span>
+              <span
+                class="breadcrumb-arrow"
+                *ngIf="i < categoryPath.length - 1"
+              >
+                <nz-icon nzType="right" nzTheme="outline"></nz-icon>
+              </span>
+            </ng-container>
+          </span>
+        </div>
+      </div>
+
+      <!-- Default State - First time loading -->
+      <div *ngIf="!selectedCategory && !loading" class="default-content">
+        <h2>Vui lòng chọn danh mục</h2>
+        <p class="category-path">Chọn một danh mục để xem sản phẩm</p>
+      </div>
+
+      <!-- Products Grid - Always Show -->
+      <div class="products-section">
+        <app-show-product
+          [selectedCategoryId]="selectedCategoryId"
+        ></app-show-product>
+      </div>
+    </nz-content>
+  </nz-layout>
+</div>
