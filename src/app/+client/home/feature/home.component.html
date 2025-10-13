@@ -1,0 +1,12 @@
+<div class="home-container">
+  <!-- Loading state -->
+  <div *ngIf="loading" class="loading-section">
+    <nz-spin nzSize="large"></nz-spin>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading" class="content-section">
+    <h1>Trang chủ OlioliShop</h1>
+    <p>Đang phát triển chức năng hiển thị danh mục sản phẩm...</p>
+  </div>
+</div>

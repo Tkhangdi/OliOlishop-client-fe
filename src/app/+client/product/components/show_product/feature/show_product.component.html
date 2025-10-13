@@ -1,0 +1,110 @@
+<div class="product-container">
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading-container">
+    <nz-spin nzSize="large" nzTip="Đang tải sản phẩm..."></nz-spin>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    *ngIf="
+      !loading &&
+      products.length === 0 &&
+      selectedCategoryId &&
+      selectedCategoryId !== 'all'
+    "
+    class="empty-container"
+  >
+    <nz-empty
+      nzNotFoundImage="simple"
+      nzNotFoundContent="Không có sản phẩm nào trong danh mục này"
+    >
+    </nz-empty>
+  </div>
+
+  <!-- No Category Selected -->
+  <div *ngIf="!loading && !selectedCategoryId" class="no-category-container">
+    <nz-empty
+      nzNotFoundImage="simple"
+      nzNotFoundContent="Vui lòng chọn danh mục để xem sản phẩm"
+    >
+    </nz-empty>
+  </div>
+
+  <!-- No Products Found for 'all' categories -->
+  <div
+    *ngIf="!loading && products.length === 0 && selectedCategoryId === 'all'"
+    class="no-products-container"
+  >
+    <nz-empty
+      nzNotFoundImage="simple"
+      nzNotFoundContent="Không có sản phẩm nào được tìm thấy"
+    >
+    </nz-empty>
+  </div>
+
+  <!-- Products Grid -->
+  <div *ngIf="!loading && products.length > 0" class="products-section">
+    <div nz-row [nzGutter]="[16, 16]" class="products-grid">
+      <div
+        nz-col
+        [nzXs]="12"
+        [nzSm]="8"
+        [nzMd]="6"
+        [nzLg]="5"
+        [nzXl]="5"
+        *ngFor="let product of products"
+        class="product-col"
+      >
+        <nz-card class="product-card" [nzCover]="coverTemplate" nzHoverable>
+          <ng-template #coverTemplate>
+            <div class="product-image-container">
+              <img
+                [src]="getImagePath(product.image)"
+                [alt]="product.name"
+                class="product-image"
+                (load)="onImageLoad($event)"
+                (error)="onImageError($event)"
+                loading="lazy"
+              />
+              <div class="image-loading" *ngIf="!imageLoaded">
+                <nz-spin nzSize="small"></nz-spin>
+              </div>
+              <!-- Hover overlay with buy button -->
+              <div class="product-overlay">
+                <button class="buy-button" (click)="onAddToCart(product)">
+                  <nz-icon nzType="shopping-cart" nzTheme="outline"></nz-icon>
+                  Mua ngay
+                </button>
+              </div>
+            </div>
+          </ng-template>
+
+          <!-- Product Info -->
+          <div class="product-info">
+            <h3 class="product-title">{{ product.name }}</h3>
+            <div class="product-price">
+              {{ formatPrice(product.minPrice, product.maxPrice) }}
+            </div>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="total > pageSize">
+      <nz-pagination
+        [nzPageIndex]="currentPage"
+        [nzTotal]="total"
+        [nzPageSize]="pageSize"
+        [nzShowSizeChanger]="false"
+        [nzShowQuickJumper]="true"
+        [nzShowTotal]="totalTemplate"
+        (nzPageIndexChange)="onPageChange($event)"
+      ></nz-pagination>
+
+      <ng-template #totalTemplate let-total let-range="range">
+        {{ range[0] }}-{{ range[1] }} trong {{ total }} sản phẩm
+      </ng-template>
+    </div>
+  </div>
+</div>

@@ -24,25 +24,22 @@
       nzLayout="vertical"
     >
       <nz-form-item>
-        <nz-form-label nzRequired nzFor="email">Tên đăng nhập</nz-form-label>
+        <nz-form-label nzRequired nzFor="username">Tên đăng nhập</nz-form-label>
         <nz-form-control
           [nzErrorTip]="
-            loginForm.get('email')?.hasError('required') &&
-            loginForm.get('email')?.touched
-              ? 'Vui lòng nhập email/phone/username'
-              : loginForm.get('email')?.hasError('email') &&
-                  loginForm.get('email')?.touched
-                ? 'Email không hợp lệ'
-                : undefined
+            loginForm.get('username')?.hasError('required') &&
+            loginForm.get('username')?.touched
+              ? 'Vui lòng nhập tên đăng nhập'
+              : undefined
           "
         >
-          <nz-input-group nzPrefixIcon="mail">
+          <nz-input-group nzPrefixIcon="user">
             <input
-              type="email"
+              type="text"
               nz-input
-              formControlName="email"
-              id="email"
-              placeholder="Nhập email/phone/username"
+              formControlName="username"
+              id="username"
+              placeholder="Nhập tên đăng nhập"
             />
           </nz-input-group>
         </nz-form-control>

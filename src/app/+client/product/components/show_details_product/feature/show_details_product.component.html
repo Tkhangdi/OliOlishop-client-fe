@@ -1,0 +1,299 @@
+<!-- Loading State -->
+<div class="loading-container" *ngIf="loading">
+  <nz-spin nzSize="large" nzTip="Đang tải thông tin sản phẩm..."></nz-spin>
+</div>
+
+<!-- Error State -->
+<div class="error-container" *ngIf="!loading && error">
+  <nz-empty [nzNotFoundContent]="errorTemplate" nzNotFoundImage="simple">
+  </nz-empty>
+  <ng-template #errorTemplate>
+    <div class="error-content">
+      <h3>{{ error }}</h3>
+      <p>
+        Sản phẩm bạn đang tìm kiếm không tồn tại hoặc đã bị xóa khỏi hệ thống.
+      </p>
+      <button nz-button nzType="primary" routerLink="/category">
+        <span nz-icon nzType="arrow-left"></span>
+        Quay về trang danh mục
+      </button>
+    </div>
+  </ng-template>
+</div>
+
+<!-- Product Detail Content -->
+<div
+  class="product-detail-container"
+  *ngIf="!loading && !error && productDetail"
+>
+  <!-- Breadcrumb -->
+  <nz-breadcrumb class="breadcrumb">
+    <nz-breadcrumb-item>
+      <a routerLink="/category">Shop</a>
+    </nz-breadcrumb-item>
+    <nz-breadcrumb-item
+      *ngFor="
+        let crumb of productDetail.breadCrumb;
+        let last = last;
+        let secondLast = last;
+        let i = index
+      "
+    >
+      <!-- Only the second-to-last item (category before product) can navigate with categoryId -->
+      <a
+        *ngIf="!last && i === productDetail.breadCrumb.length - 2"
+        (click)="navigateToCategory(crumb.categoryId)"
+        style="cursor: pointer"
+      >
+        {{ crumb.name }}
+      </a>
+      <!-- All other items (except last) just go to /category -->
+      <a
+        *ngIf="!last && i !== productDetail.breadCrumb.length - 2"
+        routerLink="/category"
+        style="cursor: pointer"
+      >
+        {{ crumb.name }}
+      </a>
+      <!-- Last item (product name) is just text -->
+      <span *ngIf="last">{{ crumb.name }}</span>
+    </nz-breadcrumb-item>
+  </nz-breadcrumb>
+
+  <!-- Main Product Section -->
+  <div class="product-main" nz-row [nzGutter]="24">
+    <!-- Product Images -->
+    <div nz-col [nzSpan]="12">
+      <div class="product-images">
+        <!-- Main Image -->
+        <div class="main-image">
+          <img
+            nz-image
+            [nzSrc]="
+              currentImageUrl ||
+              getImagePath(productDetail.media[currentImageIndex])
+            "
+            [nzFallback]="'assets/images/no-image.svg'"
+            [alt]="productDetail.name"
+          />
+        </div>
+
+        <!-- Thumbnail Images -->
+        <div class="thumbnail-images">
+          <div
+            *ngFor="let image of productDetail.media; let i = index"
+            class="thumbnail"
+            [class.active]="i === currentImageIndex && !currentImageUrl"
+            (click)="currentImageUrl = null; currentImageIndex = i"
+          >
+            <img [src]="getImagePath(image)" [alt]="productDetail.name" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div nz-col [nzSpan]="12">
+      <div class="product-info">
+        <!-- Brand -->
+        <div class="brand-name">{{ productDetail.brand.name }}</div>
+
+        <!-- Product Name -->
+        <h1 class="product-name">{{ productDetail.name }}</h1>
+
+        <!-- Rating & Sales -->
+        <div class="product-meta">
+          <nz-rate
+            [(ngModel)]="ratingValue"
+            nzAllowHalf
+            [nzDisabled]="true"
+          ></nz-rate>
+          <span class="rating-text">(5)</span>
+          <nz-divider nzType="vertical"></nz-divider>
+          <span class="sold-count">{{ productDetail.sold }} đã bán</span>
+        </div>
+
+        <!-- Price -->
+        <div class="price-section">
+          <span class="current-price">{{
+            formatPrice(productDetail.originalPrice)
+          }}</span>
+          <span class="original-price" *ngIf="productDetail.discountRate > 0">
+            {{
+              formatPrice(
+                productDetail.originalPrice / (1 - productDetail.discountRate)
+              )
+            }}
+          </span>
+        </div>
+
+        <!-- Stock Status -->
+        <div class="stock-status">
+          <nz-icon
+            nzType="check-circle"
+            nzTheme="fill"
+            class="stock-icon"
+          ></nz-icon>
+          Còn hàng - Sẵn sàng giao hàng
+        </div>
+
+        <!-- Size/Color Selection - Group by attribute name -->
+        <div class="sku-selection-wrapper" *ngIf="groupedSkuAttrs.length > 0">
+          <div class="sku-selection" *ngFor="let group of groupedSkuAttrs">
+            <div class="selection-label">{{ group.name }}</div>
+            <div class="sku-options">
+              <div
+                *ngFor="let attr of group.attrs"
+                class="sku-option-item"
+                [class.selected]="isAttrSelected(attr)"
+                [class.disabled]="!isSkuAttrAvailable(attr)"
+                (click)="
+                  isSkuAttrAvailable(attr) &&
+                    onSkuAttrChange(group.name, attr.id)
+                "
+                [title]="!isSkuAttrAvailable(attr) ? 'Tạm hết hàng' : ''"
+              >
+                <img
+                  *ngIf="attr.showPreviewImage === 'true' && attr.image"
+                  [src]="getImagePath(attr.image)"
+                  [alt]="attr.value"
+                  class="sku-image"
+                />
+                <span class="sku-label">{{ attr.value }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button
+            nz-button
+            nzType="default"
+            nzSize="large"
+            class="add-to-cart-btn"
+            (click)="onAddToCart()"
+          >
+            <nz-icon nzType="shopping-cart" nzTheme="outline"></nz-icon>
+            Thêm vào giỏ hàng
+          </button>
+          <button
+            nz-button
+            nzType="primary"
+            nzSize="large"
+            class="buy-now-btn"
+            (click)="onBuyNow()"
+          >
+            Mua ngay
+          </button>
+        </div>
+
+        <!-- Short Description -->
+        <div class="short-description" *ngIf="productDetail.shortDescription">
+          <p>{{ productDetail.shortDescription }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Description & Attributes -->
+  <div class="product-details-section">
+    <nz-card nzTitle="Mô tả sản phẩm">
+      <div [innerHTML]="productDetail.description"></div>
+    </nz-card>
+
+    <nz-card
+      nzTitle="Thông số kỹ thuật"
+      *ngIf="productDetail.desAttrs.length > 0"
+      class="mt-4"
+    >
+      <div class="specifications">
+        <div class="spec-row" *ngFor="let attr of productDetail.desAttrs">
+          <span class="spec-label">{{ attr.name }}</span>
+          <span class="spec-value">{{ attr.value }}</span>
+        </div>
+      </div>
+    </nz-card>
+  </div>
+
+  <!-- Related Products -->
+  <div
+    class="related-products"
+    *ngIf="productDetail.productsSameCategory.length > 0"
+  >
+    <h2 class="section-title">Sản phẩm tương tự</h2>
+    <div nz-row [nzGutter]="[16, 16]">
+      <div
+        nz-col
+        [nzXs]="12"
+        [nzSm]="8"
+        [nzMd]="6"
+        [nzLg]="4"
+        *ngFor="let product of productDetail.productsSameCategory.slice(0, 6)"
+      >
+        <nz-card
+          class="related-product-card"
+          [nzCover]="coverTemplate"
+          nzHoverable
+          (click)="navigateToProduct(product.id)"
+        >
+          <ng-template #coverTemplate>
+            <img [src]="getImagePath(product.image)" [alt]="product.name" />
+          </ng-template>
+          <div class="product-card-info">
+            <h4 class="product-card-title">{{ product.name }}</h4>
+            <div class="product-card-price">
+              {{ formatPrice(product.minPrice) }}
+            </div>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+  </div>
+
+  <!-- Same Brand Products -->
+  <div
+    class="related-products"
+    *ngIf="productDetail.productSameBrand.length > 0"
+  >
+    <h2 class="section-title">
+      Sản phẩm cùng thương hiệu {{ productDetail.brand.name }}
+    </h2>
+    <div nz-row [nzGutter]="[16, 16]">
+      <div
+        nz-col
+        [nzXs]="12"
+        [nzSm]="8"
+        [nzMd]="6"
+        [nzLg]="4"
+        *ngFor="let product of productDetail.productSameBrand.slice(0, 6)"
+      >
+        <nz-card
+          class="related-product-card"
+          [nzCover]="coverTemplate"
+          nzHoverable
+          (click)="navigateToProduct(product.id)"
+        >
+          <ng-template #coverTemplate>
+            <img [src]="getImagePath(product.image)" [alt]="product.name" />
+          </ng-template>
+          <div class="product-card-info">
+            <h4 class="product-card-title">{{ product.name }}</h4>
+            <div class="product-card-price">
+              {{ formatPrice(product.minPrice) }}
+            </div>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Error State (optional) -->
+<div class="error-container" *ngIf="!loading && !productDetail">
+  <nz-empty
+    nzNotFoundImage="simple"
+    nzNotFoundContent="Không tìm thấy sản phẩm"
+  >
+  </nz-empty>
+</div>

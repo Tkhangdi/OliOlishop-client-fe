@@ -77,7 +77,7 @@
     >
     <a
       href="#"
-      (click)="setActiveMenu(HeaderMenuEnum.SHOP)"
+      (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
       [class]="
         activeMenu() === HeaderMenuEnum.SHOP
           ? 'tw-text-red-500 tw-font-semibold'
