@@ -35,14 +35,16 @@
       <div *ngIf="addresses.length > 0" class="address-list">
         <div *ngFor="let address of addresses" class="address-item">
           <div class="address-content">
+            <!-- Badge for default address (top-right corner) -->
+            <div *ngIf="address.default" class="default-badge-corner">
+              Mặc Định
+            </div>
+
             <div class="address-header-info">
               <div class="address-name-phone">
                 <span class="address-name">{{ address.name }}</span>
                 <span class="address-phone">{{ address.phoneNumber }}</span>
               </div>
-              <span *ngIf="address.default" class="default-badge"
-                >Mặc định</span
-              >
             </div>
 
             <div class="address-details">
@@ -60,17 +62,6 @@
               >
                 <i nz-icon nzType="edit" nzTheme="outline"></i>
                 Cập Nhật
-              </button>
-
-              <button
-                *ngIf="!address.default"
-                nz-button
-                nzType="text"
-                class="action-btn set-default-btn"
-                (click)="setDefaultAddress(address.id)"
-              >
-                <i nz-icon nzType="check" nzTheme="outline"></i>
-                Đặt Làm Mặc Định
               </button>
 
               <button
@@ -100,6 +91,7 @@
         [isVisible]="isModalVisible"
         [editingAddress]="editingAddress"
         [submitting]="submitting"
+        [totalAddresses]="addresses.length"
         (isVisibleChange)="closeModal()"
         (submitted)="onFormSubmitted($event)"
       >

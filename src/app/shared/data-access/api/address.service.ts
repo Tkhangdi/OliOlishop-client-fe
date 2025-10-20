@@ -11,6 +11,9 @@ export interface Address {
   phoneNumber: string;
   detailAddress: string;
   default: boolean;
+  wardId: string;
+  districtId?: string; // Backend should provide this for edit functionality
+  provinceId?: string; // Backend should provide this for edit functionality
 }
 
 export interface CreateAddressRequest {
@@ -18,33 +21,25 @@ export interface CreateAddressRequest {
   detailAddress: string;
   phoneNumber: string;
   name: string;
-  isDefault: string | boolean;
+  isDefault: boolean | string; // backend sẽ nhận boolean hoặc "true"/"false"
+  addressType?: string; // Optional: nếu backend cần
 }
 
 export interface Province {
-  ProvinceID: number;
-  ProvinceName: string;
-  Code?: string;
-  IsEnable?: number;
-  Status?: number;
+  id: string;
+  name: string;
 }
 
 export interface District {
-  DistrictID: number;
-  ProvinceID: number;
-  DistrictName: string;
-  Code?: string;
-  Type?: number;
-  IsEnable?: number;
-  Status?: number;
+  id: string;
+  name: string;
+  provinceId: string;
 }
 
 export interface Ward {
-  WardCode: string;
-  DistrictID: number;
-  WardName: string;
-  IsEnable?: number;
-  Status?: number;
+  id: string;
+  name: string;
+  districtId: string;
 }
 
 @Injectable({
@@ -130,7 +125,7 @@ export class AddressService {
     return this.http
       .get<
         ApiResponse<Province[]>
-      >(`${this.API_URL}/ghn/provinces`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
+      >(`${this.API_URL}/locations/provinces`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
       .pipe(
         catchError(error => {
           console.error('Get Provinces Error:', error);
@@ -146,7 +141,7 @@ export class AddressService {
     return this.http
       .get<
         ApiResponse<District[]>
-      >(`${this.API_URL}/ghn/districts?province_id=${provinceId}`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
+      >(`${this.API_URL}/locations/provinces/${provinceId}/districts`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
       .pipe(
         catchError(error => {
           console.error('Get Districts Error:', error);
@@ -162,12 +157,98 @@ export class AddressService {
     return this.http
       .get<
         ApiResponse<Ward[]>
-      >(`${this.API_URL}/ghn/wards?district_id=${districtId}`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
+      >(`${this.API_URL}/locations/districts/${districtId}/wards`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
       .pipe(
         catchError(error => {
           console.error('Get Wards Error:', error);
           return throwError(() => error);
         })
       );
+  }
+
+  /**
+   * Workaround: Lấy province, district, ward info từ wardId
+   * (backend should ideally return this info with address)
+   */
+  getLocationByWardId(
+    wardId: string
+  ): Observable<{ provinceId: string; districtId: string }> {
+    // Lấy all provinces, mỗi province lấy districts, mỗi district lấy wards
+    // Tìm ward matching wardId, trả về province+district IDs
+    return new Observable(subscriber => {
+      this.getProvinces().subscribe({
+        next: provincesResponse => {
+          const provinces = provincesResponse.result || [];
+          let remainingProvinces = provinces.length;
+          let found = false;
+
+          if (provinces.length === 0) {
+            subscriber.error(new Error('No provinces found'));
+            return;
+          }
+
+          provinces.forEach(province => {
+            if (found) return;
+            this.getDistricts(parseInt(province.id)).subscribe({
+              next: districtsResponse => {
+                const districts = districtsResponse.result || [];
+                let remainingDistricts = districts.length;
+
+                if (districts.length === 0) {
+                  remainingProvinces--;
+                  if (remainingProvinces === 0 && !found) {
+                    subscriber.error(new Error(`Ward ${wardId} not found`));
+                  }
+                  return;
+                }
+
+                districts.forEach(district => {
+                  if (found) return;
+                  this.getWards(parseInt(district.id)).subscribe({
+                    next: wardsResponse => {
+                      const wards = wardsResponse.result || [];
+                      const matchingWard = wards.find(w => w.id === wardId);
+                      if (matchingWard) {
+                        found = true;
+                        subscriber.next({
+                          provinceId: province.id,
+                          districtId: district.id,
+                        });
+                        subscriber.complete();
+                      }
+                      remainingDistricts--;
+                      if (remainingDistricts === 0 && !found) {
+                        remainingProvinces--;
+                        if (remainingProvinces === 0) {
+                          subscriber.error(
+                            new Error(`Ward ${wardId} not found`)
+                          );
+                        }
+                      }
+                    },
+                    error: error => {
+                      remainingDistricts--;
+                      if (remainingDistricts === 0 && !found) {
+                        remainingProvinces--;
+                        if (remainingProvinces === 0) {
+                          subscriber.error(error);
+                        }
+                      }
+                    },
+                  });
+                });
+              },
+              error: error => {
+                remainingProvinces--;
+                if (remainingProvinces === 0 && !found) {
+                  subscriber.error(error);
+                }
+              },
+            });
+          });
+        },
+        error: error => subscriber.error(error),
+      });
+    });
   }
 }

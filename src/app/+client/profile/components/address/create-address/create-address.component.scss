@@ -79,6 +79,21 @@ form {
   }
 }
 
+/* Location Selects - Vertical Layout */
+.location-selects-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.location-select-item {
+  width: 100%;
+
+  nz-select {
+    width: 100%;
+  }
+}
+
 .add-location-section {
   margin: 16px 0;
   padding: 12px;

@@ -8,6 +8,7 @@ import {
   SimpleChanges,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -16,6 +17,7 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
@@ -27,13 +29,11 @@ import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import {
   Address,
   CreateAddressRequest,
-} from '../../../../../shared/data-access/api/address.service';
-import {
-  LocationService,
   Province,
   District,
   Ward,
-} from '../../../../../shared/data-access/api/location.service';
+  AddressService,
+} from '../../../../../shared/data-access/api/address.service';
 
 @Component({
   selector: 'app-create-address',
@@ -41,6 +41,7 @@ import {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     NzButtonModule,
     NzInputModule,
     NzSelectModule,
@@ -57,6 +58,7 @@ export class CreateAddressComponent implements OnInit, OnChanges {
   @Input() isVisible = false;
   @Input() editingAddress: Address | null = null;
   @Input() submitting = false; // Loading state from parent
+  @Input() totalAddresses = 0; // Total number of addresses
   @Output() isVisibleChange = new EventEmitter<boolean>();
   @Output() submitted = new EventEmitter<CreateAddressRequest>();
 
@@ -66,13 +68,13 @@ export class CreateAddressComponent implements OnInit, OnChanges {
   provinces: Province[] = [];
   districts: District[] = [];
   wards: Ward[] = [];
-  selectedProvinceId: number | null = null;
-  selectedDistrictId: number | null = null;
+  selectedProvinceId: string | null = null;
+  selectedDistrictId: string | null = null;
 
   constructor(
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
-    private locationService: LocationService
+    private addressService: AddressService
   ) {}
 
   ngOnInit(): void {
@@ -82,6 +84,7 @@ export class CreateAddressComponent implements OnInit, OnChanges {
       new Date().toLocaleTimeString()
     );
     this.initializeForm();
+    this.loadProvinces();
     const initEnd = performance.now();
     console.log(
       '[CreateAddressComponent] ⏱️ ngOnInit END at:',
@@ -90,6 +93,28 @@ export class CreateAddressComponent implements OnInit, OnChanges {
       (initEnd - initStart).toFixed(2),
       'ms'
     );
+  }
+
+  /**
+   * Load provinces from API
+   */
+  private loadProvinces(): void {
+    this.addressService.getProvinces().subscribe({
+      next: response => {
+        this.provinces = response.result || [];
+        console.log(
+          '[CreateAddressComponent] Provinces loaded:',
+          this.provinces.length
+        );
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        console.error(
+          '[CreateAddressComponent] Error loading provinces:',
+          error
+        );
+      },
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -159,10 +184,26 @@ export class CreateAddressComponent implements OnInit, OnChanges {
         '',
         [Validators.required, Validators.pattern(/^[0-9]{10,11}$/)],
       ],
+      province: [''], // Tỉnh thành
+      district: [''], // Quận huyện
       wardId: ['', Validators.required], // Mã phường/xã
       detailAddress: ['', [Validators.required, Validators.minLength(5)]],
       addressType: ['home'], // mặc định nhà riêng
       isDefault: [false],
+    });
+
+    // Listen to province changes
+    this.addressForm.get('province')?.valueChanges.subscribe(provinceId => {
+      if (provinceId) {
+        this.onProvinceChange(provinceId);
+      }
+    });
+
+    // Listen to district changes
+    this.addressForm.get('district')?.valueChanges.subscribe(districtId => {
+      if (districtId) {
+        this.onDistrictChange(districtId);
+      }
     });
   }
 
@@ -181,12 +222,129 @@ export class CreateAddressComponent implements OnInit, OnChanges {
         this.editingAddress
       );
 
+      // Set basic form values
       this.addressForm.patchValue({
         name: this.editingAddress.name,
         phoneNumber: this.editingAddress.phoneNumber,
         detailAddress: this.editingAddress.detailAddress,
         isDefault: this.editingAddress.default,
+        wardId: this.editingAddress.wardId || '',
       });
+
+      // If editing address has location info, load districts and wards
+      if (this.editingAddress.provinceId && this.editingAddress.districtId) {
+        console.log(
+          '[CreateAddressComponent] Using location data from address'
+        );
+        this.selectedProvinceId = this.editingAddress.provinceId;
+        this.selectedDistrictId = this.editingAddress.districtId;
+        this.addressForm.patchValue({
+          province: this.editingAddress.provinceId,
+          district: this.editingAddress.districtId,
+        });
+
+        // Load districts
+        this.addressService
+          .getDistricts(parseInt(this.editingAddress.provinceId))
+          .subscribe({
+            next: response => {
+              this.districts = response.result || [];
+              console.log(
+                '[CreateAddressComponent] Districts loaded:',
+                this.districts.length
+              );
+              this.cdr.markForCheck();
+
+              // Load wards
+              this.addressService
+                .getWards(parseInt(this.editingAddress!.districtId!))
+                .subscribe({
+                  next: wardsResponse => {
+                    this.wards = wardsResponse.result || [];
+                    console.log(
+                      '[CreateAddressComponent] Wards loaded:',
+                      this.wards.length
+                    );
+                    this.cdr.markForCheck();
+                  },
+                  error: error => {
+                    console.error(
+                      '[CreateAddressComponent] Error loading wards:',
+                      error
+                    );
+                  },
+                });
+            },
+            error: error => {
+              console.error(
+                '[CreateAddressComponent] Error loading districts:',
+                error
+              );
+            },
+          });
+      } else if (this.editingAddress.wardId) {
+        // Workaround: Use wardId to find province and district
+        console.log(
+          '[CreateAddressComponent] Workaround: Looking up province/district from wardId'
+        );
+        this.addressService
+          .getLocationByWardId(this.editingAddress.wardId)
+          .subscribe({
+            next: location => {
+              this.selectedProvinceId = location.provinceId;
+              this.selectedDistrictId = location.districtId;
+              this.addressForm.patchValue({
+                province: location.provinceId,
+                district: location.districtId,
+              });
+
+              // Load districts
+              this.addressService
+                .getDistricts(parseInt(location.provinceId))
+                .subscribe({
+                  next: response => {
+                    this.districts = response.result || [];
+                    console.log(
+                      '[CreateAddressComponent] Districts loaded:',
+                      this.districts.length
+                    );
+
+                    // Load wards
+                    this.addressService
+                      .getWards(parseInt(location.districtId))
+                      .subscribe({
+                        next: wardsResponse => {
+                          this.wards = wardsResponse.result || [];
+                          console.log(
+                            '[CreateAddressComponent] Wards loaded:',
+                            this.wards.length
+                          );
+                          this.cdr.markForCheck();
+                        },
+                        error: error => {
+                          console.error(
+                            '[CreateAddressComponent] Error loading wards:',
+                            error
+                          );
+                        },
+                      });
+                  },
+                  error: error => {
+                    console.error(
+                      '[CreateAddressComponent] Error loading districts:',
+                      error
+                    );
+                  },
+                });
+            },
+            error: error => {
+              console.error(
+                '[CreateAddressComponent] Error looking up location:',
+                error
+              );
+            },
+          });
+      }
 
       const endTime = performance.now();
       console.log(
@@ -206,7 +364,7 @@ export class CreateAddressComponent implements OnInit, OnChanges {
    * Close modal
    */
   closeModal(): void {
-    this.addressForm.reset();
+    this.addressForm.reset({ isDefault: false }); // Reset với isDefault = false
     this.selectedProvinceId = null;
     this.selectedDistrictId = null;
     this.districts = [];
@@ -218,25 +376,56 @@ export class CreateAddressComponent implements OnInit, OnChanges {
   /**
    * Handle province change
    */
-  onProvinceChange(provinceId: number): void {
+  onProvinceChange(provinceId: string): void {
     console.log('[CreateAddressComponent] Province selected:', provinceId);
     this.selectedProvinceId = provinceId;
     this.selectedDistrictId = null;
     this.districts = [];
     this.wards = [];
     this.addressForm.patchValue({ wardId: '' });
-    this.cdr.markForCheck();
+
+    // Load districts for selected province
+    this.addressService.getDistricts(parseInt(provinceId)).subscribe({
+      next: response => {
+        this.districts = response.result || [];
+        console.log(
+          '[CreateAddressComponent] Districts loaded:',
+          this.districts.length
+        );
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        console.error(
+          '[CreateAddressComponent] Error loading districts:',
+          error
+        );
+      },
+    });
   }
 
   /**
    * Handle district change
    */
-  onDistrictChange(districtId: number): void {
+  onDistrictChange(districtId: string): void {
     console.log('[CreateAddressComponent] District selected:', districtId);
     this.selectedDistrictId = districtId;
     this.wards = [];
     this.addressForm.patchValue({ wardId: '' });
-    this.cdr.markForCheck();
+
+    // Load wards for selected district
+    this.addressService.getWards(parseInt(districtId)).subscribe({
+      next: response => {
+        this.wards = response.result || [];
+        console.log(
+          '[CreateAddressComponent] Wards loaded:',
+          this.wards.length
+        );
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        console.error('[CreateAddressComponent] Error loading wards:', error);
+      },
+    });
   }
 
   /**
@@ -245,16 +434,39 @@ export class CreateAddressComponent implements OnInit, OnChanges {
   submitForm(): void {
     if (this.addressForm.valid) {
       const formValue = this.addressForm.value;
+      console.log('[CreateAddressComponent] Form value:', formValue);
+
+      // Xác định isDefault:
+      // - Khi tạo mới + chưa có địa chỉ nào: auto set isDefault = true
+      // - Khi tạo mới + đã có địa chỉ: lấy giá trị từ form (user chọn, backend xử lý)
+      // - Khi edit: lấy giá trị từ form
+      let isDefault: boolean;
+      if (this.editingAddress) {
+        // Khi edit: lấy giá trị từ form
+        isDefault =
+          formValue.isDefault === true || formValue.isDefault === 'true';
+      } else if (this.totalAddresses === 0) {
+        // Khi tạo mới + chưa có địa chỉ nào: auto default = true
+        isDefault = true;
+      } else {
+        // Khi tạo mới + đã có địa chỉ: lấy giá trị từ form (backend xử lý logic default)
+        isDefault =
+          formValue.isDefault === true || formValue.isDefault === 'true';
+      }
+
       const addressData: CreateAddressRequest = {
         name: formValue.name,
         phoneNumber: formValue.phoneNumber,
         wardId: formValue.wardId,
         detailAddress: formValue.detailAddress,
-        isDefault: formValue.isDefault,
+        isDefault: isDefault,
       };
+      console.log(
+        '[CreateAddressComponent] Submitting address data:',
+        addressData
+      );
       this.submitted.emit(addressData);
       this.cdr.markForCheck();
-      this.closeModal();
     } else {
       // Mark all fields as touched để hiển thị error
       Object.keys(this.addressForm.controls).forEach(key => {

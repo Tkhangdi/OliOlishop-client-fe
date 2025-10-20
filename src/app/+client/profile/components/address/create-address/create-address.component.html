@@ -72,61 +72,89 @@
         </div>
       </div>
 
-      <!-- Location Select (3 levels: Province -> District -> Ward) -->
-      <div nz-form-item>
-        <label nz-form-label>Tỉnh / Thành phố</label>
-        <select
-          nz-select
-          formControlName="province"
-          (change)="onProvinceChange(+$any($event.target).value)"
-          nzPlaceHolder="Chọn Tỉnh / Thành phố"
-        >
-          <option [value]="">-- Chọn --</option>
-          <option *ngFor="let prov of provinces" [value]="prov.ProvinceID">
-            {{ prov.ProvinceName }}
-          </option>
-        </select>
-      </div>
+      <!-- Location Select (3 levels: Province -> District -> Ward) - Vertical Layout -->
+      <div class="location-selects-container">
+        <div nz-form-item class="location-select-item">
+          <label nz-form-label>Tỉnh / Thành phố</label>
+          <nz-select
+            formControlName="province"
+            nzPlaceHolder="Chọn Tỉnh / Thành phố"
+            nzAllowClear
+            [nzNotFoundContent]="
+              provinces.length === 0 ? 'Không có dữ liệu' : undefined
+            "
+          >
+            <nz-option
+              *ngFor="let prov of provinces"
+              [nzValue]="prov.id"
+              [nzLabel]="prov.name"
+            ></nz-option>
+          </nz-select>
+          <div
+            *ngIf="
+              addressForm.get('province')?.invalid &&
+              addressForm.get('province')?.touched
+            "
+            class="ant-form-item-explain-error"
+          >
+            Vui lòng chọn Tỉnh / Thành phố
+          </div>
+        </div>
 
-      <div nz-form-item *ngIf="selectedProvinceId">
-        <label nz-form-label>Quận / Huyện</label>
-        <select
-          nz-select
-          formControlName="district"
-          (change)="onDistrictChange(+$any($event.target).value)"
-          nzPlaceHolder="Chọn Quận / Huyện"
-        >
-          <option [value]="">-- Chọn --</option>
-          <option *ngFor="let dist of districts" [value]="dist.DistrictID">
-            {{ dist.DistrictName }}
-          </option>
-        </select>
-      </div>
+        <div nz-form-item class="location-select-item">
+          <label nz-form-label>Quận / Huyện</label>
+          <nz-select
+            formControlName="district"
+            nzPlaceHolder="Chọn Quận / Huyện"
+            nzAllowClear
+            [disabled]="!selectedProvinceId"
+            [nzNotFoundContent]="
+              districts.length === 0 ? 'Chọn tỉnh trước' : undefined
+            "
+          >
+            <nz-option
+              *ngFor="let dist of districts"
+              [nzValue]="dist.id"
+              [nzLabel]="dist.name"
+            ></nz-option>
+          </nz-select>
+          <div
+            *ngIf="
+              addressForm.get('district')?.invalid &&
+              addressForm.get('district')?.touched
+            "
+            class="ant-form-item-explain-error"
+          >
+            Vui lòng chọn Quận / Huyện
+          </div>
+        </div>
 
-      <div nz-form-item *ngIf="selectedDistrictId">
-        <label nz-form-label>Phường / Xã</label>
-        <select
-          nz-select
-          formControlName="wardId"
-          nzPlaceHolder="Chọn Phường / Xã"
-          [class.ant-select-status-error]="
-            addressForm.get('wardId')?.invalid &&
-            addressForm.get('wardId')?.touched
-          "
-        >
-          <option [value]="">-- Chọn --</option>
-          <option *ngFor="let ward of wards" [value]="ward.WardCode">
-            {{ ward.WardName }}
-          </option>
-        </select>
-        <div
-          *ngIf="
-            addressForm.get('wardId')?.invalid &&
-            addressForm.get('wardId')?.touched
-          "
-          class="ant-form-item-explain-error"
-        >
-          {{ getFieldError('wardId') }}
+        <div nz-form-item class="location-select-item">
+          <label nz-form-label>Phường / Xã</label>
+          <nz-select
+            formControlName="wardId"
+            nzPlaceHolder="Chọn Phường / Xã"
+            nzAllowClear
+            [disabled]="!selectedDistrictId"
+            [nzNotFoundContent]="
+              wards.length === 0 ? 'Chọn quận huyện trước' : undefined
+            "
+          >
+            <nz-option
+              *ngFor="let ward of wards"
+              [nzValue]="ward.id"
+              [nzLabel]="ward.name"
+            ></nz-option>
+          </nz-select>
+          <div
+            *ngIf="
+              addressForm.get('wardId')?.invalid &&
+              addressForm.get('wardId')?.touched
+            "
+            class="ant-form-item-explain-error"
+          >
+            {{ getFieldError('wardId') }}
+          </div>
         </div>
       </div>
 
@@ -154,9 +182,13 @@
         </div>
       </div>
 
-      <!-- Default Address -->
+      <!-- Default Address (chỉ disable khi tạo mới mà chưa có địa chỉ - auto default) -->
       <div nz-form-item>
-        <label nz-checkbox formControlName="isDefault">
+        <label
+          nz-checkbox
+          formControlName="isDefault"
+          [disabled]="!editingAddress && totalAddresses === 0"
+        >
           <span>Đặt làm địa chỉ mặc định</span>
         </label>
       </div>

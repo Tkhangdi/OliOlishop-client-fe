@@ -135,6 +135,7 @@
       transition: all 0.3s ease;
       overflow: hidden;
       flex-shrink: 0;
+      position: relative;
 
       &:hover {
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -143,6 +144,20 @@
 
       .address-content {
         padding: 16px;
+
+        .default-badge-corner {
+          position: absolute;
+          top: 12px;
+          right: 12px;
+          background-color: #fff5e6;
+          color: #ee4d2d;
+          padding: 6px 12px;
+          border-radius: 4px;
+          font-size: 12px;
+          font-weight: 600;
+          white-space: nowrap;
+          border: 1px solid #ffc77e;
+        }
 
         .address-header-info {
           display: flex;
