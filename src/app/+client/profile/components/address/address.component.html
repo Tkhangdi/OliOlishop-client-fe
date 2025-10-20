@@ -1,0 +1,111 @@
+<div class="address-container">
+  <!-- Header -->
+  <div class="address-header">
+    <h2 class="header-title">Địa Chỉ Của Tôi</h2>
+    <button
+      nz-button
+      nzType="primary"
+      nzSize="large"
+      (click)="showModal()"
+      class="add-address-btn"
+    >
+      <i nz-icon nzType="plus" nzTheme="outline"></i>
+      Thêm Địa Chỉ Mới
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <nz-spin nzSimple></nz-spin>
+  </div>
+
+  <!-- Main Content - 2 Column Layout -->
+  <div *ngIf="!loading" class="address-content-wrapper">
+    <!-- Left Column: Address List -->
+    <div class="address-list-column">
+      <!-- Empty State -->
+      <div *ngIf="addresses.length === 0" class="empty-state">
+        <nz-empty nzNotFoundContent="Chưa có địa chỉ nào"> </nz-empty>
+        <div class="empty-action">
+          <button nz-button nzType="primary" (click)="showModal()">
+            Thêm Địa Chỉ
+          </button>
+        </div>
+      </div>
+
+      <!-- Address List (Scrollable) -->
+      <div *ngIf="addresses.length > 0" class="address-list">
+        <div *ngFor="let address of addresses" class="address-item">
+          <div class="address-content">
+            <div class="address-header-info">
+              <div class="address-name-phone">
+                <span class="address-name">{{ address.name }}</span>
+                <span class="address-phone">{{ address.phoneNumber }}</span>
+              </div>
+              <span *ngIf="address.default" class="default-badge"
+                >Mặc định</span
+              >
+            </div>
+
+            <div class="address-details">
+              <p class="address-text">{{ address.detailAddress }}</p>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="address-actions">
+              <button
+                nz-button
+                nzType="text"
+                class="action-btn edit-btn"
+                (click)="showModal(address)"
+              >
+                <i nz-icon nzType="edit" nzTheme="outline"></i>
+                Cập Nhật
+              </button>
+
+              <button
+                *ngIf="!address.default"
+                nz-button
+                nzType="text"
+                class="action-btn set-default-btn"
+                (click)="setDefaultAddress(address.id)"
+              >
+                <i nz-icon nzType="check" nzTheme="outline"></i>
+                Đặt Làm Mặc Định
+              </button>
+
+              <button
+                nz-button
+                nzType="text"
+                nzDanger
+                class="action-btn delete-btn"
+                nz-popconfirm
+                nzPopconfirmTitle="Xác nhận xóa"
+                nzPopconfirmContent="Bạn có chắc chắn muốn xóa địa chỉ này?"
+                nzPopconfirmOkText="Xóa"
+                nzPopconfirmCancelText="Hủy"
+                (nzOnConfirm)="deleteAddress(address.id)"
+              >
+                <i nz-icon nzType="delete" nzTheme="outline"></i>
+                Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Add Address Form (shows when isModalVisible) -->
+    <div *ngIf="isModalVisible" class="address-form-column">
+      <app-create-address
+        [isVisible]="isModalVisible"
+        [editingAddress]="editingAddress"
+        [submitting]="submitting"
+        (isVisibleChange)="closeModal()"
+        (submitted)="onFormSubmitted($event)"
+      >
+      </app-create-address>
+    </div>
+  </div>
+</div>

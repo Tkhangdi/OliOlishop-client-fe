@@ -1,0 +1,142 @@
+<div class="profile-info-container">
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <p>Đang tải thông tin...</p>
+    </div>
+  } @else if (profileData()) {
+    <div class="profile-form">
+      <!-- Header -->
+      <div class="form-header">
+        <h2>Hồ Sơ Của Tôi</h2>
+        <p class="text-gray-500">Quản lý thông tin hồ sơ</p>
+      </div>
+
+      <!-- User Avatar Section (Right Side) -->
+      <div class="user-avatar-section">
+        <div class="form-content-left">
+          <!-- Form Fields -->
+          <div class="form-content">
+            <!-- Username -->
+            <div class="form-group">
+              <label class="form-label">Tên đăng nhập</label>
+              <div class="form-value">
+                <span>{{ profileData()?.username }}</span>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <div class="form-value">
+                <span>{{ profileData()?.email }}</span>
+              </div>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+              <label class="form-label">Số điện thoại</label>
+              <div class="form-value">
+                <span>{{ profileData()?.phoneNumber }}</span>
+              </div>
+            </div>
+
+            <!-- Customer Info Section -->
+            <div class="customer-info-section">
+              <div class="section-divider"></div>
+
+              <!-- Name -->
+              <div class="form-group">
+                <label class="form-label">Tên</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  [(ngModel)]="customerInfo.name"
+                  placeholder="Nhập tên của bạn"
+                />
+              </div>
+
+              <!-- Gender -->
+              <div class="form-group">
+                <label class="form-label">Giới tính</label>
+                <div class="gender-options">
+                  <label class="radio-label">
+                    <input
+                      type="radio"
+                      value="Nam"
+                      [(ngModel)]="customerInfo.gender"
+                    />
+                    <span>Nam</span>
+                  </label>
+                  <label class="radio-label">
+                    <input
+                      type="radio"
+                      value="Nữ"
+                      [(ngModel)]="customerInfo.gender"
+                    />
+                    <span>Nữ</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Date of Birth -->
+              <div class="form-group">
+                <label class="form-label">Ngày sinh</label>
+                <input
+                  type="date"
+                  class="form-input"
+                  [(ngModel)]="customerInfo.dob"
+                />
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="form-actions">
+              <button
+                class="btn-save"
+                (click)="onSave()"
+                [disabled]="isSaving()"
+              >
+                {{ isSaving() ? 'Đang lưu...' : 'Lưu' }}
+              </button>
+              <button
+                class="btn-cancel"
+                (click)="onCancel()"
+                [disabled]="isSaving()"
+              >
+                Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="avatar-container-right">
+          <img
+            [src]="getAvatarUrl()"
+            [alt]="profileData()?.username || 'Avatar'"
+            class="user-avatar"
+          />
+          <div class="avatar-actions">
+            <input
+              #fileInput
+              type="file"
+              accept="image/jpeg"
+              (change)="onFileSelected($event)"
+              style="display: none"
+            />
+            <button class="btn-upload" (click)="fileInput.click()">
+              Chọn Ảnh
+            </button>
+            <p class="text-sm text-gray-500">Dung lượng file tối đa 5 MB</p>
+            <p class="text-sm text-gray-500">Định dạng: JPG</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="error-container">
+      <p>Không thể tải thông tin hồ sơ</p>
+      <button class="btn-retry" (click)="loadProfile()">Thử lại</button>
+    </div>
+  }
+</div>

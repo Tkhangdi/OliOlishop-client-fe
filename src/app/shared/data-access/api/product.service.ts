@@ -12,6 +12,7 @@ import { CacheService } from '../service/cache.service';
 })
 export class ProductService {
   private apiUrl = `${environment.API_DOMAIN}/spu`;
+  private brandApiUrl = `${environment.API_DOMAIN}/brand`;
   private readonly PRODUCT_CACHE_TIME = 3 * 60 * 1000; // 3 minutes for products
 
   constructor(
@@ -22,7 +23,10 @@ export class ProductService {
   getProductsByCategory(
     categoryId: string,
     page: number = 0,
-    size: number = 30
+    size: number = 30,
+    minPrice?: number,
+    maxPrice?: number,
+    brandId?: string
   ): Observable<ApiResponse<ProductListResult>> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -43,9 +47,33 @@ export class ProductService {
       throw new Error('No valid categoryId provided');
     }
 
+    // Add price filters if provided
+    if (minPrice !== undefined) {
+      params = params.set('minPrice', minPrice.toString());
+    }
+    if (maxPrice !== undefined) {
+      params = params.set('maxPrice', maxPrice.toString());
+    }
+
+    // Add brand filter if provided
+    if (brandId) {
+      params = params.set('brandId', brandId);
+    }
+
     const finalUrl = `${this.apiUrl}?${params.toString()}`;
     console.log('📡 ProductService - Final API URL:', finalUrl);
-    console.log('📄 ProductService - Page:', page, 'Size:', size);
+    console.log(
+      '📄 ProductService - Page:',
+      page,
+      'Size:',
+      size,
+      'MinPrice:',
+      minPrice,
+      'MaxPrice:',
+      maxPrice,
+      'BrandId:',
+      brandId
+    );
 
     return this.http.get<ApiResponse<ProductListResult>>(this.apiUrl, {
       params,
@@ -56,5 +84,10 @@ export class ProductService {
     const url = `${this.apiUrl}/detail/${productId}`;
     console.log('📡 ProductService - Getting product detail:', url);
     return this.http.get<ApiResponse<ProductDetail>>(url);
+  }
+
+  getBrands(): Observable<ApiResponse<any>> {
+    console.log('📡 ProductService - Getting brands');
+    return this.http.get<ApiResponse<any>>(this.brandApiUrl);
   }
 }

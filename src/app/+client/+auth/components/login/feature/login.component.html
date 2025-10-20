@@ -79,7 +79,7 @@
       </nz-form-item>
 
       <div class="form-row tw-mb-5">
-        <a class="forgot-password" (click)="onForgotPassword()"
+        <a routerLink="/auth/reset-password" class="forgot-password"
           >Quên mật khẩu?</a
         >
       </div>
@@ -110,6 +110,14 @@
         <span nz-icon nzType="google" nzTheme="outline"></span>
         Đăng nhập bằng Google
       </button>
+    </div>
+
+    <!-- Register Link -->
+    <div class="register-section">
+      <p class="register-text">
+        Chưa có tài khoản?
+        <a href="/auth/register" class="register-link">Đăng ký</a>
+      </p>
     </div>
   </div>
 </div>

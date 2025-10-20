@@ -11,10 +11,18 @@ import {
 } from '@angular/common/http';
 import { LocalStorage } from '../../data-access/store';
 import { inject } from '@angular/core';
-import { catchError, EMPTY, Observable, tap, throwError } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  Observable,
+  tap,
+  throwError,
+  switchMap,
+} from 'rxjs';
 import { ResponseResult } from '../../data-access/interface/response.type';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../data-access/api/auth.service';
 
 export const SHOW_LOADING = new HttpContextToken<boolean>(() => true);
 export const SHOW_API_MESSAGE = new HttpContextToken<boolean>(() => true);
@@ -27,12 +35,19 @@ export const interceptors: HttpInterceptorFn = (
 ): Observable<HttpEvent<unknown>> => {
   const lsStore = inject(LocalStorage);
   const router = inject(Router);
+  const authService = inject(AuthService);
   const showLoading = req.context.get(SHOW_LOADING);
   const showApiMessage = req.context.get(SHOW_API_MESSAGE);
   const showApiErrorMessage = req.context.get(SHOW_API_ERROR_MESSAGE);
-  const token = lsStore.get('token');
+  // Get token từ localStorage trực tiếp hoặc từ lsStore
+  const token =
+    localStorage.getItem('client_access_token') || lsStore.get('token');
   const requireAuth = req.context.get(REQUIRE_AUTH);
   const apiDomain = environment.API_DOMAIN;
+
+  if (req.url.includes('profile')) {
+    console.log('Profile request - requireAuth:', requireAuth, 'token:', token);
+  }
 
   req = req.clone({
     url: !req.url.includes('http') ? apiDomain + req.url : req.url,
@@ -84,12 +99,65 @@ export const interceptors: HttpInterceptorFn = (
         }
 
         if (error.status === HttpStatusCode.NotFound) {
+          // Nếu là auth endpoint (login/register), throw error để component xử lý
+          if (
+            req.url.includes('/auth') ||
+            req.url.includes('login') ||
+            req.url.includes('register')
+          ) {
+            return throwError(() => error);
+          }
+
+          // Các endpoint khác: redirect đến 404
           router.navigate(['/404']);
           return EMPTY;
         }
 
         if (error.status === HttpStatusCode.Unauthorized) {
-          // Clear token and redirect to login
+          // Nếu là login/register endpoint, throw error để component xử lý
+          if (
+            req.url.includes('/auth') &&
+            (req.url.includes('login') || req.url.includes('register'))
+          ) {
+            return throwError(() => error);
+          }
+
+          // Nếu không phải refresh endpoint, thử refresh token
+          if (!req.url.includes('/auth/refresh')) {
+            console.log(
+              '🔄 401 Error - Attempting to refresh token for:',
+              req.url
+            );
+
+            return authService.refreshToken().pipe(
+              switchMap(response => {
+                console.log(
+                  '✅ Token refreshed successfully, retrying request'
+                );
+                // Lấy token mới
+                const newToken = localStorage.getItem('client_access_token');
+                // Clone request với token mới
+                const newReq = req.clone({
+                  setHeaders: {
+                    Authorization: `Bearer ${newToken}`,
+                  },
+                });
+                // Retry request
+                return next(newReq);
+              }),
+              catchError(refreshError => {
+                console.log('❌ Token refresh failed, redirecting to login');
+                // Refresh token failed, clear storage và redirect
+                localStorage.removeItem('client_access_token');
+                lsStore.remove('token');
+                router.navigate(['/auth/login']);
+                return EMPTY;
+              })
+            );
+          }
+
+          // Nếu là refresh endpoint mà vẫn 401, logout
+          localStorage.removeItem('client_access_token');
           lsStore.remove('token');
           router.navigate(['/auth/login']);
           return EMPTY;

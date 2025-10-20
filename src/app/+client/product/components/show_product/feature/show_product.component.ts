@@ -18,6 +18,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { Product } from '../../../../../shared/data-access/model/product.model';
 import { ProductService } from '../../../../../shared/data-access/api/product.service';
 import { environment } from '../../../../../../environments/environment';
+import { ProductFilterComponent } from './product_filter/product-filter.component';
 
 @Component({
   selector: 'app-show-product',
@@ -30,6 +31,7 @@ import { environment } from '../../../../../../environments/environment';
     NzSpinModule,
     NzEmptyModule,
     NzIconModule,
+    ProductFilterComponent,
   ],
   templateUrl: './show_product.component.html',
   styleUrl: './show_product.component.scss',
@@ -44,6 +46,11 @@ export class ShowProductComponent implements OnInit, OnChanges {
   currentPage = 1;
   pageSize = 30;
   total = 0;
+
+  // Filter state
+  minPrice = 0;
+  maxPrice = 10000000;
+  selectedBrandId: string | undefined = undefined;
 
   constructor(
     private productService: ProductService,
@@ -91,6 +98,9 @@ export class ShowProductComponent implements OnInit, OnChanges {
       categoryId: this.selectedCategoryId,
       page: this.currentPage - 1,
       size: this.pageSize,
+      minPrice: this.minPrice,
+      maxPrice: this.maxPrice,
+      brandId: this.selectedBrandId,
     };
     console.log('🌐 API call parameters:', apiParams);
 
@@ -98,7 +108,10 @@ export class ShowProductComponent implements OnInit, OnChanges {
       .getProductsByCategory(
         this.selectedCategoryId,
         this.currentPage - 1,
-        this.pageSize
+        this.pageSize,
+        this.minPrice,
+        this.maxPrice,
+        this.selectedBrandId
       )
       .subscribe({
         next: response => {
@@ -130,6 +143,15 @@ export class ShowProductComponent implements OnInit, OnChanges {
   onPageChange(page: number): void {
     console.log('Page changed to:', page);
     this.currentPage = page;
+    this.loadProducts();
+  }
+
+  onFilterChange(filters: any): void {
+    console.log('🔍 Filter changed:', filters);
+    this.minPrice = filters.minPrice;
+    this.maxPrice = filters.maxPrice;
+    this.selectedBrandId = filters.brandId;
+    this.currentPage = 1; // Reset to first page when filter changes
     this.loadProducts();
   }
 

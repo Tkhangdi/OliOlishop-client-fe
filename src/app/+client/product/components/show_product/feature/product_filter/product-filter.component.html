@@ -1,0 +1,71 @@
+<div class="filter-bar">
+  <div class="filter-content">
+    <!-- Price Filter -->
+    <div class="filter-section">
+      <label class="filter-label">Giá từ:</label>
+      <input
+        type="number"
+        class="filter-input"
+        [(ngModel)]="minPrice"
+        (ngModelChange)="onMinPriceChange()"
+        placeholder="0"
+      />
+      <span class="filter-separator">→</span>
+      <input
+        type="number"
+        class="filter-input"
+        [(ngModel)]="maxPrice"
+        (ngModelChange)="onMaxPriceChange()"
+        placeholder="10,000,000"
+      />
+      <span class="filter-currency">đ</span>
+    </div>
+
+    <!-- Price Slider -->
+    <div class="filter-section filter-slider-section">
+      <!-- <nz-slider 
+        [ngModel]="[minPrice, maxPrice]" 
+        [nzMin]="0" 
+        [nzMax]="10000000" 
+        [nzStep]="50000" 
+        [nzRange]="true" 
+        (ngModelChange)="onPriceRangeChange($event)">
+      </nz-slider> -->
+    </div>
+
+    <!-- Brand Select -->
+    <div class="filter-section">
+      <label class="filter-label">Thương hiệu:</label>
+      <nz-select
+        [(ngModel)]="selectedBrandId"
+        (ngModelChange)="onBrandChange()"
+        nzPlaceHolder="Chọn thương hiệu"
+        class="filter-select"
+        [nzLoading]="loadingBrands"
+      >
+        <nz-option
+          *ngFor="let brand of brands"
+          [nzValue]="brand.id"
+          [nzLabel]="brand.name"
+        >
+        </nz-option>
+      </nz-select>
+    </div>
+
+    <!-- Filter Button -->
+    <button
+      class="filter-button"
+      (click)="applyFilters()"
+      [disabled]="filterLoading"
+    >
+      <nz-spin *ngIf="filterLoading" nzSimple nzSize="small"></nz-spin>
+      <span *ngIf="!filterLoading">Lọc</span>
+    </button>
+
+    <!-- Reset Button -->
+    <button class="reset-filter-button" (click)="resetFilters()" type="button">
+      <span nz-icon nzType="reload" nzTheme="outline"></span>
+      Đặt lại
+    </button>
+  </div>
+</div>

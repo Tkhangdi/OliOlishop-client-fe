@@ -18,6 +18,21 @@ const AUTH_ROUTES: Routes = [
             m => m.LoginComponent
           ),
       },
+      {
+        path: 'register',
+        loadComponent: () =>
+          import('./components/register/feature/register.component').then(
+            m => m.RegisterComponent
+          ),
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import(
+            './components/reset-password/feature/reset-password.component'
+          ).then(m => m.ResetPasswordComponent),
+        data: { title: 'Đặt Lại Mật Khẩu' },
+      },
     ],
   },
 ];

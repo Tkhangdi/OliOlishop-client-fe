@@ -1,0 +1,186 @@
+<!-- Inline Form Panel (không dùng modal) -->
+<div *ngIf="isVisible" class="address-form-panel">
+  <div class="form-panel-header">
+    <h3 class="form-panel-title">
+      {{
+        editingAddress
+          ? 'Cập Nhật Địa Chỉ'
+          : 'Thêm Địa Chỉ Mới (đúng thông tin trước sắp nhập)'
+      }}
+    </h3>
+    <button
+      type="button"
+      class="form-panel-close"
+      (click)="closeModal()"
+      aria-label="Close"
+    >
+      ✕
+    </button>
+  </div>
+
+  <div class="form-panel-body">
+    <form [formGroup]="addressForm" nz-form nzLayout="vertical">
+      <!-- Name and Phone Row -->
+      <div nz-row [nzGutter]="16">
+        <div nz-col [nzXs]="24" [nzSm]="12">
+          <div nz-form-item>
+            <label nz-form-label>Họ và tên</label>
+            <input
+              nz-input
+              type="text"
+              placeholder="Họ và tên"
+              formControlName="name"
+              [class.ant-input-status-error]="
+                addressForm.get('name')?.invalid &&
+                addressForm.get('name')?.touched
+              "
+            />
+            <div
+              *ngIf="
+                addressForm.get('name')?.invalid &&
+                addressForm.get('name')?.touched
+              "
+              class="ant-form-item-explain-error"
+            >
+              {{ getFieldError('name') }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12">
+          <div nz-form-item>
+            <label nz-form-label>Số điện thoại</label>
+            <input
+              nz-input
+              type="text"
+              placeholder="Số điện thoại"
+              formControlName="phoneNumber"
+              [class.ant-input-status-error]="
+                addressForm.get('phoneNumber')?.invalid &&
+                addressForm.get('phoneNumber')?.touched
+              "
+            />
+            <div
+              *ngIf="
+                addressForm.get('phoneNumber')?.invalid &&
+                addressForm.get('phoneNumber')?.touched
+              "
+              class="ant-form-item-explain-error"
+            >
+              {{ getFieldError('phoneNumber') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location Select (3 levels: Province -> District -> Ward) -->
+      <div nz-form-item>
+        <label nz-form-label>Tỉnh / Thành phố</label>
+        <select
+          nz-select
+          formControlName="province"
+          (change)="onProvinceChange(+$any($event.target).value)"
+          nzPlaceHolder="Chọn Tỉnh / Thành phố"
+        >
+          <option [value]="">-- Chọn --</option>
+          <option *ngFor="let prov of provinces" [value]="prov.ProvinceID">
+            {{ prov.ProvinceName }}
+          </option>
+        </select>
+      </div>
+
+      <div nz-form-item *ngIf="selectedProvinceId">
+        <label nz-form-label>Quận / Huyện</label>
+        <select
+          nz-select
+          formControlName="district"
+          (change)="onDistrictChange(+$any($event.target).value)"
+          nzPlaceHolder="Chọn Quận / Huyện"
+        >
+          <option [value]="">-- Chọn --</option>
+          <option *ngFor="let dist of districts" [value]="dist.DistrictID">
+            {{ dist.DistrictName }}
+          </option>
+        </select>
+      </div>
+
+      <div nz-form-item *ngIf="selectedDistrictId">
+        <label nz-form-label>Phường / Xã</label>
+        <select
+          nz-select
+          formControlName="wardId"
+          nzPlaceHolder="Chọn Phường / Xã"
+          [class.ant-select-status-error]="
+            addressForm.get('wardId')?.invalid &&
+            addressForm.get('wardId')?.touched
+          "
+        >
+          <option [value]="">-- Chọn --</option>
+          <option *ngFor="let ward of wards" [value]="ward.WardCode">
+            {{ ward.WardName }}
+          </option>
+        </select>
+        <div
+          *ngIf="
+            addressForm.get('wardId')?.invalid &&
+            addressForm.get('wardId')?.touched
+          "
+          class="ant-form-item-explain-error"
+        >
+          {{ getFieldError('wardId') }}
+        </div>
+      </div>
+
+      <!-- Detail Address -->
+      <div nz-form-item>
+        <label nz-form-label>Địa chỉ chi tiết</label>
+        <textarea
+          nz-input
+          placeholder="Địa chỉ chi tiết"
+          [nzAutosize]="{ minRows: 3, maxRows: 5 }"
+          formControlName="detailAddress"
+          [class.ant-input-status-error]="
+            addressForm.get('detailAddress')?.invalid &&
+            addressForm.get('detailAddress')?.touched
+          "
+        ></textarea>
+        <div
+          *ngIf="
+            addressForm.get('detailAddress')?.invalid &&
+            addressForm.get('detailAddress')?.touched
+          "
+          class="ant-form-item-explain-error"
+        >
+          {{ getFieldError('detailAddress') }}
+        </div>
+      </div>
+
+      <!-- Default Address -->
+      <div nz-form-item>
+        <label nz-checkbox formControlName="isDefault">
+          <span>Đặt làm địa chỉ mặc định</span>
+        </label>
+      </div>
+    </form>
+  </div>
+
+  <!-- Form Footer with Buttons -->
+  <div class="form-panel-footer">
+    <button
+      nz-button
+      nzType="default"
+      (click)="closeModal()"
+      [disabled]="submitting"
+    >
+      Trở Lại
+    </button>
+    <button
+      nz-button
+      nzType="primary"
+      (click)="submitForm()"
+      [disabled]="submitting"
+      [nzLoading]="submitting"
+    >
+      {{ submitting ? 'Đang xử lý...' : 'Hoàn thành' }}
+    </button>
+  </div>
+</div>

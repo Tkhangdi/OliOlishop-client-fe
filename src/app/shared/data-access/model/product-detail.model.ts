@@ -23,13 +23,14 @@ export interface Sku {
   id: string;
   skuCode: string; // Format: "{attr1_id}/{attr2_id}/..."
   image: string;
-  product_spu_id: string;
-  price: number;
+  productSpuId: string;
+  price?: number;
   originalPrice: number;
-  discountRate: number;
+  discountRate?: number;
   sort: number;
   status?: string; // 'Active' | 'Inactive'
   stock?: number; // Số lượng tồn kho
+  skuStock?: number; // Số lượng tồn kho (từ API mới)
 }
 
 export interface SkuAttr {

@@ -1,0 +1,177 @@
+<div class="cart-container">
+  <!-- Header -->
+  <div class="cart-header">
+    <h1>Giỏ hàng của bạn</h1>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <nz-spin></nz-spin>
+  </div>
+
+  <!-- Empty Cart -->
+  <div *ngIf="!loading && cartItems.length === 0" class="empty-cart">
+    <nz-empty nzNotFoundContent="Giỏ hàng trống"></nz-empty>
+    <button
+      nz-button
+      nzType="primary"
+      class="continue-shopping-btn"
+      (click)="continueShopping()"
+    >
+      Tiếp tục mua hàng
+    </button>
+  </div>
+
+  <!-- Cart Content -->
+  <div *ngIf="!loading && cartItems.length > 0" class="cart-content">
+    <!-- Products Table -->
+    <div class="cart-table">
+      <div class="table-header">
+        <div class="checkbox-col">
+          <label
+            nz-checkbox
+            [ngModel]="isAllSelected()"
+            [nzIndeterminate]="isSomeSelected()"
+            (ngModelChange)="toggleSelectAll($event)"
+          >
+          </label>
+        </div>
+        <div class="product-col">Sản phẩm</div>
+        <div class="price-col">Giá</div>
+        <div class="qty-col">Số lượng</div>
+        <div class="total-col">Thành tiền</div>
+        <div class="action-col">Thao tác</div>
+      </div>
+
+      <!-- Table Rows -->
+      <div class="table-rows">
+        <div *ngFor="let item of cartItems" class="table-row">
+          <!-- Checkbox -->
+          <div class="checkbox-col">
+            <label
+              nz-checkbox
+              [ngModel]="isItemSelected(item.id)"
+              (ngModelChange)="toggleSelectItem(item.id)"
+            >
+            </label>
+          </div>
+
+          <!-- Product Info -->
+          <div class="product-col">
+            <div class="product-info">
+              <img
+                [src]="getImagePath(item.thumbnail)"
+                [alt]="item.name"
+                class="product-image"
+              />
+              <div class="product-details">
+                <p class="product-name">{{ item.name }}</p>
+                <p class="product-attributes">
+                  {{ item.variant }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price -->
+          <div class="price-col">
+            <span class="price">{{ item.price | number: '1.0-0' }}đ</span>
+          </div>
+
+          <!-- Quantity -->
+          <div class="qty-col">
+            <div class="qty-wrapper">
+              <nz-input-number
+                [(ngModel)]="item.quantity"
+                [nzMin]="1"
+                [nzMax]="999"
+                (ngModelChange)="onQuantityFocus(item)"
+                [nzPlaceHolder]="'Số lượng'"
+              >
+              </nz-input-number>
+              <button
+                nz-button
+                nzType="primary"
+                nzSize="small"
+                (click)="updateQuantity(item, item.quantity)"
+                class="update-qty-btn"
+              >
+                Cập nhật
+              </button>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="total-col">
+            <span class="subtotal"
+              >{{ item.price * item.quantity | number: '1.0-0' }}đ</span
+            >
+          </div>
+
+          <!-- Actions -->
+          <div class="action-col">
+            <button
+              nz-button
+              nzType="text"
+              nzDanger
+              nzSize="small"
+              (click)="removeItem(item.id)"
+            >
+              <i nz-icon nzType="delete" nzTheme="outline"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Sidebar -->
+    <div class="cart-summary">
+      <div class="summary-box">
+        <h3 class="summary-title">Tóm tắt đơn hàng</h3>
+
+        <div class="summary-item">
+          <span class="label">Tổng sản phẩm:</span>
+          <span class="value">{{ totalQuantity }}</span>
+        </div>
+
+        <div class="summary-item">
+          <span class="label">Tổng tiền hàng:</span>
+          <span class="value">{{ totalPrice | number: '1.0-0' }}đ</span>
+        </div>
+
+        <nz-divider></nz-divider>
+
+        <div class="summary-total">
+          <span class="label">Tổng thanh toán:</span>
+          <span class="total-price">{{ totalPrice | number: '1.0-0' }}đ</span>
+        </div>
+
+        <div class="summary-actions">
+          <button
+            nz-button
+            nzType="primary"
+            nzBlock
+            nzSize="large"
+            (click)="checkout()"
+            [disabled]="selectedItems.size === 0"
+          >
+            Thanh toán
+          </button>
+          <button nz-button nzBlock nzSize="large" (click)="continueShopping()">
+            Tiếp tục mua hàng
+          </button>
+        </div>
+
+        <button
+          nz-button
+          nzType="text"
+          nzBlock
+          (click)="clearCart()"
+          class="clear-cart-btn"
+        >
+          Xóa toàn bộ giỏ hàng
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

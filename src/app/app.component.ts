@@ -7,14 +7,19 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { SpinnerComponent } from './shared/ui/components/spinner/spinner.component';
+import { CartPreviewComponent } from './+client/cart/cart-preview/feature/cart-preview.component';
 import { Title } from '@angular/platform-browser';
 import { filter, map, mergeMap } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, SpinnerComponent],
-  template: `<router-outlet /> <app-spinner></app-spinner>`,
+  imports: [CommonModule, RouterOutlet, SpinnerComponent, CartPreviewComponent],
+  template: `
+    <app-cart-preview></app-cart-preview>
+    <router-outlet />
+    <app-spinner></app-spinner>
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
