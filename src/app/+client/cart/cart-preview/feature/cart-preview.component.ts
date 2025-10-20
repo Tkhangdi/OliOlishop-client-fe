@@ -23,6 +23,7 @@ import {
 } from '../../../../shared/data-access/api/cart.service';
 import { CartPreviewService } from '../../../../shared/data-access/service/cart-preview.service';
 import { AuthService } from '../../../../shared/data-access/api/auth.service';
+import { ProductService } from '../../../../shared/data-access/api/product.service';
 import { environment } from '../../../../../environments/environment';
 import { Subject } from 'rxjs';
 import { takeUntil, distinctUntilChanged } from 'rxjs/operators';
@@ -50,12 +51,14 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
   cartData: CartResponse | null = null;
   private destroy$ = new Subject<void>();
   private quantityBeforeEdit: Map<string | number, number> = new Map();
+  private skuStockCache: Map<string, number> = new Map(); // Cache for SKU stocks
   private message = inject(NzMessageService);
   private authService = inject(AuthService);
 
   constructor(
     private cartService: CartService,
     private cartPreviewService: CartPreviewService,
+    private productService: ProductService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {
@@ -281,6 +284,83 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // For server cart, check stock before updating
+    const skuId = item.productSkuId;
+    console.log('📝 Checking stock for SKU:', skuId);
+
+    // Check if we have cached stock info
+    if (this.skuStockCache.has(skuId)) {
+      const stock = this.skuStockCache.get(skuId)!;
+      console.log('📝 Cached stock for SKU:', stock);
+      if (quantity > stock) {
+        console.log('❌ Quantity exceeds stock, reverting...');
+        this.message.error(`Không đủ hàng. Chỉ còn lại ${stock} sản phẩm`);
+        item.quantity = oldQuantity; // Revert to old quantity
+        this.cdr.markForCheck();
+        return; // Don't update
+      }
+      // Continue with update if stock is OK
+      this.performQuantityUpdate(item, quantity, oldQuantity, cartItemId);
+    } else {
+      // Fetch product detail to get stock info
+      console.log('📝 Fetching product detail to check stock...');
+      this.productService
+        .getProductDetail(item.productSpuId)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (response: any) => {
+            if (response.code === 1000 && response.result) {
+              const product = response.result;
+              // Find SKU and get its stock
+              const sku = product.skus?.find((s: any) => s.id === skuId);
+              const stock = sku
+                ? sku.skuStock !== undefined
+                  ? sku.skuStock
+                  : sku.stock || 0
+                : 0;
+
+              // Cache the stock
+              this.skuStockCache.set(skuId, stock);
+              console.log('📝 Fetched stock for SKU', skuId, ':', stock);
+
+              // Check if quantity exceeds stock
+              if (quantity > stock) {
+                console.log('❌ Quantity exceeds stock, reverting...');
+                this.message.error(
+                  `Không đủ hàng. Chỉ còn lại ${stock} sản phẩm`
+                );
+                item.quantity = oldQuantity; // Revert to old quantity
+                this.cdr.markForCheck();
+                return;
+              }
+
+              // Continue with update if stock is OK
+              this.performQuantityUpdate(
+                item,
+                quantity,
+                oldQuantity,
+                cartItemId
+              );
+            }
+          },
+          error: (error: any) => {
+            console.error('❌ Error fetching product details:', error);
+            // Don't allow update if we can't verify stock
+            this.message.error('Lỗi kiểm tra số lượng tồn. Vui lòng thử lại');
+            item.quantity = oldQuantity; // Revert to old quantity
+            this.cdr.markForCheck();
+          },
+        });
+      return; // Exit early, performQuantityUpdate will be called in async callback
+    }
+  }
+
+  private performQuantityUpdate(
+    item: any,
+    quantity: number,
+    oldQuantity: number,
+    cartItemId: string | number
+  ): void {
     // Calculate delta (change amount): new - old
     const delta = quantity - oldQuantity;
     console.log('📝 oldQuantity:', oldQuantity, 'newQuantity:', quantity);

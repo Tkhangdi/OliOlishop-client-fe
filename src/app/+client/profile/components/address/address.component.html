@@ -15,12 +15,10 @@
   </div>
 
   <!-- Loading -->
-  <div *ngIf="loading" class="loading-container">
-    <nz-spin nzSimple></nz-spin>
-  </div>
+  <!-- Removed loading spinner for faster UX -->
 
   <!-- Main Content - 2 Column Layout -->
-  <div *ngIf="!loading" class="address-content-wrapper">
+  <div class="address-content-wrapper">
     <!-- Left Column: Address List -->
     <div class="address-list-column">
       <!-- Empty State -->

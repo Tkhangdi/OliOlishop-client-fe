@@ -32,11 +32,11 @@ export class LocationService {
   private wards$ = new BehaviorSubject<Ward[]>([]);
 
   constructor(private http: HttpClient) {
-    this.loadAllData();
+    // Don't load data in constructor - load on demand when needed
   }
 
   /**
-   * Load all location data from JSON files
+   * Load all location data from JSON files (on demand only)
    */
   private loadAllData(): void {
     console.log('[LocationService] Loading location data...');

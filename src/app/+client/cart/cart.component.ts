@@ -277,14 +277,10 @@ export class CartComponent implements OnInit, OnDestroy {
           },
           error: (error: any) => {
             console.error('❌ Error fetching product details:', error);
-            // Allow update anyway if we can't fetch stock info
-            this.performQuantityUpdate(
-              item,
-              quantity,
-              oldQuantity,
-              isLoggedIn,
-              cartItemId
-            );
+            // Don't allow update if we can't verify stock
+            this.message.error('Lỗi kiểm tra số lượng tồn. Vui lòng thử lại');
+            item.quantity = oldQuantity; // Revert to old quantity
+            this.cdr.markForCheck();
           },
         });
       return; // Exit early, performQuantityUpdate will be called in async callback

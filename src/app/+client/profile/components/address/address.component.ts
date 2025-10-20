@@ -1,4 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
@@ -28,10 +34,12 @@ import { CreateAddressComponent } from './create-address/create-address.componen
   ],
   templateUrl: './address.component.html',
   styleUrl: './address.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressComponent implements OnInit {
   private addressService = inject(AddressService);
   private notificationService = inject(NotificationService);
+  private cdr = inject(ChangeDetectorRef);
 
   // State management
   addresses: Address[] = [];
@@ -41,36 +49,90 @@ export class AddressComponent implements OnInit {
   submitting = false; // Loading state for submit
 
   ngOnInit(): void {
+    const initStart = performance.now();
+    console.log(
+      '[AddressComponent] ⏱️ ngOnInit START at:',
+      new Date().toLocaleTimeString()
+    );
     this.loadAddresses();
+    const initEnd = performance.now();
+    console.log(
+      '[AddressComponent] ⏱️ ngOnInit END at:',
+      new Date().toLocaleTimeString(),
+      '- took',
+      (initEnd - initStart).toFixed(2),
+      'ms'
+    );
   }
 
   /**
    * Load all addresses
    */
   private loadAddresses(): void {
+    const loadStart = performance.now();
+    console.log(
+      '[AddressComponent] ⏱️ loadAddresses START at:',
+      new Date().toLocaleTimeString()
+    );
     this.loading = true;
+    this.cdr.markForCheck();
     this.addressService.getAddresses().subscribe({
       next: response => {
+        const loadEnd = performance.now();
+        console.log(
+          '[AddressComponent] ⏱️ API response received - took',
+          (loadEnd - loadStart).toFixed(2),
+          'ms'
+        );
+        console.log(
+          '[AddressComponent] ⏱️ Addresses count:',
+          response.result?.length || 0
+        );
         this.addresses = response.result || [];
         this.loading = false;
+        this.cdr.markForCheck();
+        console.log('[AddressComponent] ⏱️ UI updated - loading=false');
       },
       error: error => {
-        console.error('Load addresses error:', error);
+        const loadEnd = performance.now();
+        console.error(
+          '[AddressComponent] ⏱️ API error - took',
+          (loadEnd - loadStart).toFixed(2),
+          'ms',
+          error
+        );
         this.notificationService.error('Lỗi khi tải danh sách địa chỉ');
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
 
   /**
-   * Show add/edit modal
+   * Show form modal
    */
   showModal(address?: Address): void {
-    console.log('[AddressComponent] showModal called', address?.id);
-    this.submitting = false; // Reset submitting state khi mở form
+    const showStart = performance.now();
+    console.log(
+      '[AddressComponent] ⏱️ showModal called at:',
+      new Date().toLocaleTimeString()
+    );
     this.editingAddress = address || null;
+    console.log(
+      '[AddressComponent] editingAddress set to:',
+      address ? address.id : 'null (new)'
+    );
     this.isModalVisible = true;
-    console.log('[AddressComponent] isModalVisible=true, submitting=false');
+    this.submitting = false;
+    console.log(
+      '[AddressComponent] ⏱️ isModalVisible set to true, submitting=false'
+    );
+    const showEnd = performance.now();
+    console.log(
+      '[AddressComponent] ⏱️ showModal complete - took',
+      (showEnd - showStart).toFixed(2),
+      'ms'
+    );
   }
 
   /**
