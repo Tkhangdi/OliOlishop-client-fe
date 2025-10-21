@@ -182,7 +182,7 @@ export class CreateAddressComponent implements OnInit, OnChanges {
       name: ['', [Validators.required, Validators.minLength(3)]],
       phoneNumber: [
         '',
-        [Validators.required, Validators.pattern(/^[0-9]{10,11}$/)],
+        [Validators.required, Validators.pattern(/^0[2-9]\d{8,9}$/)],
       ],
       province: [''], // Tỉnh thành
       district: [''], // Quận huyện
@@ -228,64 +228,83 @@ export class CreateAddressComponent implements OnInit, OnChanges {
         phoneNumber: this.editingAddress.phoneNumber,
         detailAddress: this.editingAddress.detailAddress,
         isDefault: this.editingAddress.default,
-        wardId: this.editingAddress.wardId || '',
+        wardId:
+          this.editingAddress.ward?.id || this.editingAddress.wardId || '',
       });
 
-      // If editing address has location info, load districts and wards
-      if (this.editingAddress.provinceId && this.editingAddress.districtId) {
+      // Check if API response contains province, district, ward objects
+      if (
+        this.editingAddress.province &&
+        this.editingAddress.district &&
+        this.editingAddress.ward
+      ) {
         console.log(
-          '[CreateAddressComponent] Using location data from address'
+          '[CreateAddressComponent] Using province/district/ward objects from API response'
         );
-        this.selectedProvinceId = this.editingAddress.provinceId;
-        this.selectedDistrictId = this.editingAddress.districtId;
+
+        const provinceId = this.editingAddress.province.id;
+        const districtId = this.editingAddress.district.id;
+        const wardId = this.editingAddress.ward.id;
+
+        this.selectedProvinceId = provinceId;
+        this.selectedDistrictId = districtId;
+
+        // Set province value
         this.addressForm.patchValue({
-          province: this.editingAddress.provinceId,
-          district: this.editingAddress.districtId,
+          province: provinceId,
         });
 
-        // Load districts
-        this.addressService
-          .getDistricts(parseInt(this.editingAddress.provinceId))
-          .subscribe({
-            next: response => {
-              this.districts = response.result || [];
-              console.log(
-                '[CreateAddressComponent] Districts loaded:',
-                this.districts.length
-              );
-              this.cdr.markForCheck();
+        // Load districts for the province
+        this.addressService.getDistricts(parseInt(provinceId)).subscribe({
+          next: response => {
+            this.districts = response.result || [];
+            console.log(
+              '[CreateAddressComponent] Districts loaded:',
+              this.districts.length
+            );
 
-              // Load wards
-              this.addressService
-                .getWards(parseInt(this.editingAddress!.districtId!))
-                .subscribe({
-                  next: wardsResponse => {
-                    this.wards = wardsResponse.result || [];
-                    console.log(
-                      '[CreateAddressComponent] Wards loaded:',
-                      this.wards.length
-                    );
-                    this.cdr.markForCheck();
-                  },
-                  error: error => {
-                    console.error(
-                      '[CreateAddressComponent] Error loading wards:',
-                      error
-                    );
-                  },
+            // Set district value
+            this.addressForm.patchValue({
+              district: districtId,
+            });
+
+            // Load wards for the district
+            this.addressService.getWards(parseInt(districtId)).subscribe({
+              next: wardsResponse => {
+                this.wards = wardsResponse.result || [];
+                console.log(
+                  '[CreateAddressComponent] Wards loaded:',
+                  this.wards.length
+                );
+
+                // Set ward value
+                this.addressForm.patchValue({
+                  wardId: wardId,
                 });
-            },
-            error: error => {
-              console.error(
-                '[CreateAddressComponent] Error loading districts:',
-                error
-              );
-            },
-          });
+
+                this.cdr.markForCheck();
+              },
+              error: error => {
+                console.error(
+                  '[CreateAddressComponent] Error loading wards:',
+                  error
+                );
+              },
+            });
+
+            this.cdr.markForCheck();
+          },
+          error: error => {
+            console.error(
+              '[CreateAddressComponent] Error loading districts:',
+              error
+            );
+          },
+        });
       } else if (this.editingAddress.wardId) {
-        // Workaround: Use wardId to find province and district
+        // Fallback: Use wardId to find province and district
         console.log(
-          '[CreateAddressComponent] Workaround: Looking up province/district from wardId'
+          '[CreateAddressComponent] Fallback: Looking up province/district from wardId'
         );
         this.addressService
           .getLocationByWardId(this.editingAddress.wardId)
@@ -483,6 +502,9 @@ export class CreateAddressComponent implements OnInit, OnChanges {
     const control = this.addressForm.get(fieldName);
     if (control?.hasError('required')) {
       return `${fieldName} là bắt buộc`;
+    }
+    if (fieldName === 'phoneNumber' && control?.hasError('pattern')) {
+      return 'Số điện thoại phải bắt đầu bằng 02-09 và có 10-11 chữ số';
     }
     if (control?.hasError('minlength')) {
       return `${fieldName} phải có ít nhất ${control.getError('minlength').requiredLength} ký tự`;

@@ -152,6 +152,20 @@ export class AddressComponent implements OnInit {
       data: addressData,
     });
     this.submitting = true;
+
+    // Logic for isDefault:
+    // - Tạo mới + chưa có địa chỉ nào: force isDefault = true
+    // - Cập nhật + danh sách chỉ có 1 địa chỉ (cái đang cập nhật): force isDefault = true
+    // - Cập nhật + danh sách có >1 địa chỉ: lấy từ form
+    if (this.addresses.length === 0) {
+      // No addresses at all: creating first address
+      addressData.isDefault = true;
+    } else if (this.editingAddress && this.addresses.length === 1) {
+      // Updating the only address in the list
+      addressData.isDefault = true;
+    }
+    // Otherwise: keep the value from form (user's choice)
+
     if (this.editingAddress) {
       // Update existing address
       console.log(
@@ -219,7 +233,7 @@ export class AddressComponent implements OnInit {
       const request = {
         name: address.name,
         phoneNumber: address.phoneNumber,
-        wardId: address.id,
+        wardId: address.ward?.id || address.wardId || '',
         detailAddress: address.detailAddress,
         isDefault: true,
       };

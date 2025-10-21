@@ -11,9 +11,21 @@ export interface Address {
   phoneNumber: string;
   detailAddress: string;
   default: boolean;
-  wardId: string;
-  districtId?: string; // Backend should provide this for edit functionality
-  provinceId?: string; // Backend should provide this for edit functionality
+  wardId?: string;
+  province?: {
+    id: string;
+    name: string;
+  };
+  district?: {
+    id: string;
+    name: string;
+    provinceId: string;
+  };
+  ward?: {
+    id: string;
+    name: string;
+    districtId: string;
+  };
 }
 
 export interface CreateAddressRequest {
