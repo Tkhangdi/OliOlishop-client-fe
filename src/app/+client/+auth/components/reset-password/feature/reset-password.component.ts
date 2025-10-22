@@ -368,9 +368,8 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
           errorMessage = error.error.message;
         } else if (error.status === 400) {
           errorMessage = 'Yêu cầu không hợp lệ. Vui lòng thử lại';
-        } else if (error.status === 401) {
-          errorMessage = 'Xác thực thất bại. Vui lòng thử lại từ đầu';
         }
+        // 401 will be handled by interceptor - no need to handle here
 
         this.message.error(errorMessage);
         this.cdr.markForCheck();

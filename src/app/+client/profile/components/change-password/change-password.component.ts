@@ -158,9 +158,8 @@ export class ChangePasswordComponent implements OnInit {
         this.isSubmitting.set(false);
         console.error('Change password error:', error);
 
-        if (error.status === 401) {
-          this.message.error('Mật khẩu cũ không chính xác');
-        } else if (error.error?.message) {
+        // Let interceptor handle 401 error - it will auto refresh token
+        if (error.error?.message) {
           this.message.error(error.error.message);
         } else {
           this.message.error('Lỗi khi đổi mật khẩu');

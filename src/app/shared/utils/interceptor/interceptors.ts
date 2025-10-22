@@ -18,6 +18,9 @@ import {
   tap,
   throwError,
   switchMap,
+  BehaviorSubject,
+  take,
+  filter,
 } from 'rxjs';
 import { ResponseResult } from '../../data-access/interface/response.type';
 import { Router } from '@angular/router';
@@ -28,6 +31,9 @@ export const SHOW_LOADING = new HttpContextToken<boolean>(() => true);
 export const SHOW_API_MESSAGE = new HttpContextToken<boolean>(() => true);
 export const SHOW_API_ERROR_MESSAGE = new HttpContextToken<boolean>(() => true);
 export const REQUIRE_AUTH = new HttpContextToken<boolean>(() => true);
+
+// Subject để quản lý trạng thái refresh token (tránh gọi nhiều lần)
+const isRefreshing$ = new BehaviorSubject<boolean>(false);
 
 export const interceptors: HttpInterceptorFn = (
   req: HttpRequest<unknown>,
@@ -129,31 +135,59 @@ export const interceptors: HttpInterceptorFn = (
               req.url
             );
 
-            return authService.refreshToken().pipe(
-              switchMap(response => {
-                console.log(
-                  '✅ Token refreshed successfully, retrying request'
-                );
-                // Lấy token mới
-                const newToken = localStorage.getItem('client_access_token');
-                // Clone request với token mới
-                const newReq = req.clone({
-                  setHeaders: {
-                    Authorization: `Bearer ${newToken}`,
-                  },
-                });
-                // Retry request
-                return next(newReq);
-              }),
-              catchError(refreshError => {
-                console.log('❌ Token refresh failed, redirecting to login');
-                // Refresh token failed, clear storage và redirect
-                localStorage.removeItem('client_access_token');
-                lsStore.remove('token');
-                router.navigate(['/auth/login']);
-                return EMPTY;
-              })
-            );
+            // Nếu đã có request refresh đang chạy, đợi nó hoàn tất trước khi retry
+            if (!isRefreshing$.value) {
+              isRefreshing$.next(true);
+
+              return authService.refreshToken().pipe(
+                switchMap(response => {
+                  console.log(
+                    '✅ Token refreshed successfully, retrying request'
+                  );
+                  isRefreshing$.next(false);
+                  // Lấy token mới
+                  const newToken = localStorage.getItem('client_access_token');
+                  // Clone request với token mới
+                  const newReq = req.clone({
+                    setHeaders: {
+                      Authorization: `Bearer ${newToken}`,
+                    },
+                  });
+                  // Retry request
+                  return next(newReq);
+                }),
+                catchError(refreshError => {
+                  console.log('❌ Token refresh failed, redirecting to login');
+                  isRefreshing$.next(false);
+                  // Refresh token failed, clear storage và redirect
+                  localStorage.removeItem('client_access_token');
+                  lsStore.remove('token');
+                  router.navigate(['/auth/login']);
+                  return EMPTY;
+                })
+              );
+            } else {
+              // Đợi refresh token hoàn tất
+              return isRefreshing$.pipe(
+                filter(isRefreshing => !isRefreshing),
+                take(1),
+                switchMap(() => {
+                  console.log('✅ Token already refreshed, retrying request');
+                  const newToken = localStorage.getItem('client_access_token');
+                  const newReq = req.clone({
+                    setHeaders: {
+                      Authorization: `Bearer ${newToken}`,
+                    },
+                  });
+                  return next(newReq);
+                }),
+                catchError(retryError => {
+                  console.log('❌ Retry after refresh failed');
+                  router.navigate(['/auth/login']);
+                  return EMPTY;
+                })
+              );
+            }
           }
 
           // Nếu là refresh endpoint mà vẫn 401, logout

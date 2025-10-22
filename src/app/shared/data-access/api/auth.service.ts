@@ -126,7 +126,9 @@ export class AuthService {
 
   refreshToken(): Observable<ApiResponse<LoginResult>> {
     return this.http
-      .post<ApiResponse<LoginResult>>(`${this.API_URL}/auth/refresh`, {})
+      .post<
+        ApiResponse<LoginResult>
+      >(`${this.API_URL}/auth/refresh`, {}, { context: new HttpContext().set(REQUIRE_AUTH, true) })
       .pipe(
         tap(response => {
           console.log('AuthService refresh token response:', response);

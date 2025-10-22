@@ -67,21 +67,9 @@ export class ProfileInformationComponent implements OnInit {
       error: (error: any) => {
         console.error('Load profile error:', error);
         this.spinnerService.hide();
-        // Check if it's 401 Unauthorized
-        if (error.status === 401) {
-          this.message.error(
-            'Token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'
-          );
-          // Clear token and redirect to login
-          localStorage.removeItem('client_access_token');
-          localStorage.removeItem('client_user_info');
-          // Redirect to login after short delay
-          setTimeout(() => {
-            window.location.href = '/auth/login';
-          }, 1500);
-        } else {
-          this.message.error('Lỗi khi tải thông tin hồ sơ');
-        }
+        // Let interceptor handle 401 error - don't manually redirect
+        // Component chỉ show error message
+        this.message.error('Lỗi khi tải thông tin hồ sơ');
         this.isLoading.set(false);
       },
     });
