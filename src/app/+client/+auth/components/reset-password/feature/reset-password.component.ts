@@ -11,12 +11,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ResetPasswordService } from '../../../../../shared/data-access/api/reset-password.service';
 import {
-  ResetPasswordService,
   SendOtpRequest,
   VerifyOtpRequest,
   ResetPasswordRequest,
-} from '../../../../../shared/data-access/api/reset-password.service';
+} from '../../../../../shared/data-access/model/reset-password.model';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { SpinnerService } from '../../../../../shared/data-access/service/spinner.service';
 import { Subject, interval, takeUntil } from 'rxjs';
@@ -123,7 +123,6 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
       error: (error: any) => {
         this.spinnerService.hide();
         this.isSubmitting.set(false);
-        console.error('Send OTP error:', error);
 
         // Kiểm tra error status để hiển thị message chính xác
         let errorMessage = 'Lỗi khi gửi mã xác nhận';
@@ -222,7 +221,6 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
       error: (error: any) => {
         this.spinnerService.hide();
         this.isSubmitting.set(false);
-        console.error('Verify OTP error:', error);
 
         let errorMessage = 'Lỗi khi xác minh mã';
         if (error.status === 400) {
@@ -361,7 +359,6 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
       error: (error: any) => {
         this.spinnerService.hide();
         this.isSubmitting.set(false);
-        console.error('Reset password error:', error);
 
         let errorMessage = 'Lỗi khi đặt lại mật khẩu';
         if (error.error?.message) {

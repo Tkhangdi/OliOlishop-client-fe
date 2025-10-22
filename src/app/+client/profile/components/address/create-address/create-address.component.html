@@ -160,17 +160,17 @@
 
       <!-- Detail Address -->
       <div nz-form-item>
-        <label nz-form-label>Địa chỉ chi tiết</label>
-        <textarea
+        <label nz-form-label>Địa chỉ chi tiết (số nhà, tên đường)</label>
+        <input
           nz-input
-          placeholder="Địa chỉ chi tiết"
-          [nzAutosize]="{ minRows: 3, maxRows: 5 }"
+          type="text"
+          placeholder="Ví dụ:5 An Dương Vương"
           formControlName="detailAddress"
           [class.ant-input-status-error]="
             addressForm.get('detailAddress')?.invalid &&
             addressForm.get('detailAddress')?.touched
           "
-        ></textarea>
+        />
         <div
           *ngIf="
             addressForm.get('detailAddress')?.invalid &&

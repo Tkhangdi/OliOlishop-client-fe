@@ -2,10 +2,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  ChangePasswordService,
-  ChangePasswordRequest,
-} from '../../../../shared/data-access/api/change-password.service';
+import { ChangePasswordService } from '../../../../shared/data-access/api/change-password.service';
+import { ChangePasswordRequest } from '../../../../shared/data-access/model/change-password.model';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { SpinnerService } from '../../../../shared/data-access/service/spinner.service';
 
@@ -156,7 +154,6 @@ export class ChangePasswordComponent implements OnInit {
       error: (error: any) => {
         this.spinnerService.hide();
         this.isSubmitting.set(false);
-        console.error('Change password error:', error);
 
         // Let interceptor handle 401 error - it will auto refresh token
         if (error.error?.message) {

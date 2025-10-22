@@ -16,11 +16,11 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { CartService } from '../../../../shared/data-access/api/cart.service';
 import {
-  CartService,
   CartResponse,
   CartItem,
-} from '../../../../shared/data-access/api/cart.service';
+} from '../../../../shared/data-access/model/cart.model';
 import { CartPreviewService } from '../../../../shared/data-access/service/cart-preview.service';
 import { AuthService } from '../../../../shared/data-access/api/auth.service';
 import { ProductService } from '../../../../shared/data-access/api/product.service';
@@ -220,7 +220,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
 
             // Save initial quantities from API response
             if (this.cartData && this.cartData.cartItems) {
-              this.cartData.cartItems.forEach(item => {
+              this.cartData.cartItems.forEach((item: CartItem) => {
                 const cartItemId = item.cartItemId || item.id;
                 this.quantityBeforeEdit.set(cartItemId, item.quantity);
                 console.log(

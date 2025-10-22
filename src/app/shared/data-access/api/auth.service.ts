@@ -43,12 +43,9 @@ export class AuthService {
       .post<ApiResponse<LoginResult>>(`${this.API_URL}/auth`, loginData)
       .pipe(
         tap(response => {
-          console.log('AuthService login response:', response);
           // Kiểm tra response thành công (code 1000)
           if (response.code === 1000 && response.result.authenticated) {
-            console.log('Login successful, saving token');
             this.setToken(response.result.accessToken);
-            console.log('Token saved:', this.getToken());
             // Tạo thông tin user đơn giản
             const userInfo = {
               username: loginData.username,
@@ -57,18 +54,11 @@ export class AuthService {
             };
             this.setUser(userInfo);
             this.currentUserSubject.next(userInfo);
-            console.log('User info saved, navigating to home');
             // Chuyển hướng đến trang home của client
             this.router.navigate(['/home']);
-          } else {
-            console.log(
-              'Login response code not 1000 or not authenticated',
-              response
-            );
           }
         }),
         catchError(error => {
-          console.error('Login API Error:', error);
           return throwError(() => error);
         })
       );
@@ -88,7 +78,6 @@ export class AuthService {
           this.router.navigate(['/auth/login']);
         }),
         catchError(error => {
-          console.error('Logout API Error:', error);
           // Vẫn clear local storage nếu lỗi
           localStorage.removeItem(this.TOKEN_KEY);
           localStorage.removeItem(this.USER_KEY);
@@ -126,26 +115,31 @@ export class AuthService {
 
   refreshToken(): Observable<ApiResponse<LoginResult>> {
     return this.http
-      .post<
-        ApiResponse<LoginResult>
-      >(`${this.API_URL}/auth/refresh`, {}, { context: new HttpContext().set(REQUIRE_AUTH, true) })
+      .post<ApiResponse<LoginResult>>(
+        `${this.API_URL}/auth/refresh`,
+        {}, // Empty body - backend sẽ lấy refresh token từ cookie
+        {
+          context: new HttpContext().set(REQUIRE_AUTH, false), // ← KHÔNG gửi Authorization header
+          withCredentials: true, // ← Gửi kèm cookie
+        }
+      )
       .pipe(
         tap(response => {
-          console.log('AuthService refresh token response:', response);
           if (response.code === 1000 && response.result.accessToken) {
-            console.log('Token refresh successful, updating token');
             this.setToken(response.result.accessToken);
             // Update user info nếu cần
             const currentUser = this.getCurrentUser();
             if (currentUser) {
               currentUser.accessToken = response.result.accessToken;
+              if (response.result.refreshToken) {
+                currentUser.refreshToken = response.result.refreshToken;
+              }
               this.setUser(currentUser);
               this.currentUserSubject.next(currentUser);
             }
           }
         }),
         catchError(error => {
-          console.error('Refresh Token API Error:', error);
           // Nếu refresh token hết hạn, logout
           localStorage.removeItem(this.TOKEN_KEY);
           localStorage.removeItem(this.USER_KEY);
@@ -167,7 +161,6 @@ export class AuthService {
       )
       .pipe(
         catchError(error => {
-          console.error('Register Send OTP Error:', error);
           return throwError(() => error);
         })
       );
@@ -178,7 +171,6 @@ export class AuthService {
       .post<VerifyOtpResponse>(`${this.API_URL}/auth/register`, verifyData)
       .pipe(
         catchError(error => {
-          console.error('Verify OTP Error:', error);
           return throwError(() => error);
         })
       );

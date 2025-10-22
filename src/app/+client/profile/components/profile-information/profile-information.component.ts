@@ -7,10 +7,8 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {
-  ProfileService,
-  ProfileInfo,
-} from '../../../../shared/data-access/api/profile.service';
+import { ProfileService } from '../../../../shared/data-access/api/profile.service';
+import { ProfileInfo } from '../../../../shared/data-access/model/profile.model';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { SpinnerService } from '../../../../shared/data-access/service/spinner.service';
 import { environment } from '../../../../../environments/environment';
@@ -65,7 +63,6 @@ export class ProfileInformationComponent implements OnInit {
         this.spinnerService.hide();
       },
       error: (error: any) => {
-        console.error('Load profile error:', error);
         this.spinnerService.hide();
         // Let interceptor handle 401 error - don't manually redirect
         // Component chỉ show error message
@@ -160,7 +157,6 @@ export class ProfileInformationComponent implements OnInit {
         this.spinnerService.hide();
       },
       error: (error: any) => {
-        console.error('Update profile error:', error);
         this.message.error(
           'Lỗi: ' + (error?.error?.message || 'Không thể cập nhật thông tin')
         );

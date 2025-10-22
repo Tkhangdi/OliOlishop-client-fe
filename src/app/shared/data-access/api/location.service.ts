@@ -39,17 +39,14 @@ export class LocationService {
    * Load all location data from JSON files (on demand only)
    */
   private loadAllData(): void {
-    console.log('[LocationService] Loading location data...');
-
     this.http
       .get<Province[]>('/oliolishop/assets/location/ghn_provinces.json')
       .subscribe({
         next: data => {
-          console.log('[LocationService] Provinces loaded:', data.length);
           this.provinces$.next(data);
         },
         error: error => {
-          console.error('[LocationService] Error loading provinces:', error);
+          // Error loading provinces
         },
       });
 
@@ -57,11 +54,10 @@ export class LocationService {
       .get<District[]>('/oliolishop/assets/location/ghn_districts.json')
       .subscribe({
         next: data => {
-          console.log('[LocationService] Districts loaded:', data.length);
           this.districts$.next(data);
         },
         error: error => {
-          console.error('[LocationService] Error loading districts:', error);
+          // Error loading districts
         },
       });
 
@@ -69,11 +65,10 @@ export class LocationService {
       .get<Ward[]>('/oliolishop/assets/location/ghn_wards.json')
       .subscribe({
         next: data => {
-          console.log('[LocationService] Wards loaded:', data.length);
           this.wards$.next(data);
         },
         error: error => {
-          console.error('[LocationService] Error loading wards:', error);
+          // Error loading wards
         },
       });
   }

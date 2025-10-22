@@ -5,31 +5,7 @@ import { map, switchMap } from 'rxjs/operators';
 import { ApiResponse } from '../interface/response.type';
 import { environment } from '../../../../environments/environment';
 import { REQUIRE_AUTH } from '../../utils/interceptor/interceptors';
-
-export interface AddToCartRequest {
-  productSkuId: string;
-  quantity: number;
-}
-
-export interface CartItem {
-  id: number | string;
-  cartItemId?: number | string; // Cart item unique ID for delete/update operations
-  productSpuId: string;
-  productSkuId: string;
-  name: string;
-  thumbnail: string;
-  variant: string;
-  price: number;
-  quantity: number;
-  totalPrice: number;
-}
-
-export interface CartResponse {
-  cartItems: CartItem[];
-  distinctProductCount: number;
-  totalAmount: number;
-  totalQuantity: number;
-}
+import { AddToCartRequest, CartItem, CartResponse } from '../model/cart.model';
 
 @Injectable({
   providedIn: 'root',
@@ -67,9 +43,6 @@ export class CartService {
     cartItemId: string,
     quantity: number
   ): Observable<ApiResponse<CartResponse>> {
-    console.log('📝 CartService: updateCartItem called');
-    console.log('📝 cartItemId:', cartItemId);
-    console.log('📝 quantity:', quantity);
     return this.http.put<ApiResponse<CartResponse>>(
       this.apiUrl,
       {},
@@ -88,9 +61,6 @@ export class CartService {
    */
   removeFromCart(cartItemId: string): Observable<ApiResponse<CartResponse>> {
     const url = `${this.apiUrl}/item`;
-    console.log('🗑️ CartService: removeFromCart called');
-    console.log('🗑️ cartItemId:', cartItemId);
-    console.log('🗑️ Full URL with param:', url + '?cartItemId=' + cartItemId);
     return this.http.delete<ApiResponse<CartResponse>>(url, {
       params: { cartItemId },
       context: new HttpContext().set(REQUIRE_AUTH, true),
@@ -122,13 +92,7 @@ export class CartService {
    * Add item to local cart (for unauthenticated users)
    */
   addToLocalCart(item: CartItem): void {
-    console.log('💾 addToLocalCart called with item:', item);
-    console.log('💾 item.price:', item.price);
-    console.log('💾 item.quantity:', item.quantity);
-    console.log('💾 item.totalPrice:', item.totalPrice);
-
     const localCart = this.getLocalCartItems();
-    console.log('💾 Current local cart:', localCart);
 
     // Check if item already exists
     const existingIndex = localCart.findIndex(
@@ -137,23 +101,15 @@ export class CartService {
 
     if (existingIndex > -1) {
       // Update quantity if exists
-      console.log('💾 Item exists, updating quantity');
       localCart[existingIndex].quantity += item.quantity;
       localCart[existingIndex].totalPrice =
         localCart[existingIndex].price * localCart[existingIndex].quantity;
-      console.log('💾 Updated item:', localCart[existingIndex]);
     } else {
       // Add new item
-      console.log('💾 New item, adding to cart');
       localCart.push(item);
     }
 
     localStorage.setItem(this.LOCAL_CART_KEY, JSON.stringify(localCart));
-    console.log('💾 Item added to local cart:', item);
-    console.log(
-      '💾 localStorage after save:',
-      localStorage.getItem(this.LOCAL_CART_KEY)
-    );
   }
 
   /**
@@ -161,7 +117,6 @@ export class CartService {
    */
   clearLocalCart(): void {
     localStorage.removeItem(this.LOCAL_CART_KEY);
-    console.log('🗑️ Local cart cleared');
   }
 
   /**
@@ -173,7 +128,6 @@ export class CartService {
       item => String(item.id) !== String(itemId)
     );
     localStorage.setItem(this.LOCAL_CART_KEY, JSON.stringify(filteredCart));
-    console.log('🗑️ Item removed from local cart:', itemId);
   }
 
   /**
@@ -189,12 +143,6 @@ export class CartService {
       item.quantity = newQuantity;
       item.totalPrice = item.price * newQuantity;
       localStorage.setItem(this.LOCAL_CART_KEY, JSON.stringify(localCart));
-      console.log(
-        '📝 Item updated in local cart:',
-        itemId,
-        'new quantity:',
-        newQuantity
-      );
     }
   }
 
@@ -206,11 +154,8 @@ export class CartService {
     const localItems = this.getLocalCartItems();
 
     if (localItems.length === 0) {
-      console.log('✅ No local cart items to sync');
       return from([null]); // Return empty observable
     }
-
-    console.log('🔄 Syncing local cart to server:', localItems);
 
     // Create array of add to cart requests
     const addRequests = localItems.map(item =>
@@ -223,7 +168,6 @@ export class CartService {
     // Send all requests and wait for completion
     return forkJoin(addRequests).pipe(
       switchMap(() => {
-        console.log('✅ All items synced to server');
         // Clear local cart after successful sync
         this.clearLocalCart();
         return from([true]);

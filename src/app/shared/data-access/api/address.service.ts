@@ -4,55 +4,13 @@ import { Observable, catchError, throwError } from 'rxjs';
 import { ApiResponse } from '../interface/response.type';
 import { environment } from '../../../../environments/environment';
 import { REQUIRE_AUTH } from '../../utils/interceptor/interceptors';
-
-export interface Address {
-  id: string;
-  name: string;
-  phoneNumber: string;
-  detailAddress: string;
-  default: boolean;
-  wardId?: string;
-  province?: {
-    id: string;
-    name: string;
-  };
-  district?: {
-    id: string;
-    name: string;
-    provinceId: string;
-  };
-  ward?: {
-    id: string;
-    name: string;
-    districtId: string;
-  };
-}
-
-export interface CreateAddressRequest {
-  wardId: string;
-  detailAddress: string;
-  phoneNumber: string;
-  name: string;
-  isDefault: boolean | string; // backend sẽ nhận boolean hoặc "true"/"false"
-  addressType?: string; // Optional: nếu backend cần
-}
-
-export interface Province {
-  id: string;
-  name: string;
-}
-
-export interface District {
-  id: string;
-  name: string;
-  provinceId: string;
-}
-
-export interface Ward {
-  id: string;
-  name: string;
-  districtId: string;
-}
+import {
+  Address,
+  CreateAddressRequest,
+  Province,
+  District,
+  Ward,
+} from '../model/address.model';
 
 @Injectable({
   providedIn: 'root',
@@ -71,7 +29,6 @@ export class AddressService {
       >(`${this.API_URL}/customer/address`, { context: new HttpContext().set(REQUIRE_AUTH, true) })
       .pipe(
         catchError(error => {
-          console.error('Get Addresses Error:', error);
           return throwError(() => error);
         })
       );
@@ -89,7 +46,6 @@ export class AddressService {
       >(`${this.API_URL}/customer/address`, address, { context: new HttpContext().set(REQUIRE_AUTH, true) })
       .pipe(
         catchError(error => {
-          console.error('Create Address Error:', error);
           return throwError(() => error);
         })
       );
@@ -108,7 +64,6 @@ export class AddressService {
       >(`${this.API_URL}/customer/address/${id}`, address, { context: new HttpContext().set(REQUIRE_AUTH, true) })
       .pipe(
         catchError(error => {
-          console.error('Update Address Error:', error);
           return throwError(() => error);
         })
       );
@@ -124,7 +79,6 @@ export class AddressService {
       >(`${this.API_URL}/customer/address/${id}`, { context: new HttpContext().set(REQUIRE_AUTH, true) })
       .pipe(
         catchError(error => {
-          console.error('Delete Address Error:', error);
           return throwError(() => error);
         })
       );
@@ -140,7 +94,6 @@ export class AddressService {
       >(`${this.API_URL}/locations/provinces`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
       .pipe(
         catchError(error => {
-          console.error('Get Provinces Error:', error);
           return throwError(() => error);
         })
       );
@@ -156,7 +109,6 @@ export class AddressService {
       >(`${this.API_URL}/locations/provinces/${provinceId}/districts`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
       .pipe(
         catchError(error => {
-          console.error('Get Districts Error:', error);
           return throwError(() => error);
         })
       );
@@ -172,7 +124,6 @@ export class AddressService {
       >(`${this.API_URL}/locations/districts/${districtId}/wards`, { context: new HttpContext().set(REQUIRE_AUTH, false) })
       .pipe(
         catchError(error => {
-          console.error('Get Wards Error:', error);
           return throwError(() => error);
         })
       );

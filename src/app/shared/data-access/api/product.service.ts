@@ -35,14 +35,7 @@ export class ProductService {
     // ALWAYS add categoryId if it's provided and not empty
     if (categoryId && categoryId.trim() !== '') {
       params = params.set('categoryId', categoryId);
-      console.log(
-        '🎯 ProductService - Adding categoryId to params:',
-        categoryId
-      );
     } else {
-      console.log(
-        '⚠️ ProductService - No valid categoryId provided, will return empty result'
-      );
       // Don't make API call if no valid categoryId
       throw new Error('No valid categoryId provided');
     }
@@ -61,19 +54,6 @@ export class ProductService {
     }
 
     const finalUrl = `${this.apiUrl}?${params.toString()}`;
-    console.log('📡 ProductService - Final API URL:', finalUrl);
-    console.log(
-      '📄 ProductService - Page:',
-      page,
-      'Size:',
-      size,
-      'MinPrice:',
-      minPrice,
-      'MaxPrice:',
-      maxPrice,
-      'BrandId:',
-      brandId
-    );
 
     return this.http.get<ApiResponse<ProductListResult>>(this.apiUrl, {
       params,
@@ -82,12 +62,10 @@ export class ProductService {
 
   getProductDetail(productId: string): Observable<ApiResponse<ProductDetail>> {
     const url = `${this.apiUrl}/detail/${productId}`;
-    console.log('📡 ProductService - Getting product detail:', url);
     return this.http.get<ApiResponse<ProductDetail>>(url);
   }
 
   getBrands(): Observable<ApiResponse<any>> {
-    console.log('📡 ProductService - Getting brands');
     return this.http.get<ApiResponse<any>>(this.brandApiUrl);
   }
 }

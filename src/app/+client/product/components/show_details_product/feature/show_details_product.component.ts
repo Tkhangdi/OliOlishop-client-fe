@@ -15,10 +15,8 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { ProductService } from '../../../../../shared/data-access/api/product.service';
-import {
-  CartService,
-  CartItem,
-} from '../../../../../shared/data-access/api/cart.service';
+import { CartService } from '../../../../../shared/data-access/api/cart.service';
+import { CartItem } from '../../../../../shared/data-access/model/cart.model';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
 import { AuthService } from '../../../../../shared/data-access/api/auth.service';
 import {
@@ -96,8 +94,6 @@ export class ShowDetailsProductComponent implements OnInit {
 
     this.productService.getProductDetail(productId).subscribe({
       next: response => {
-        console.log('✅ Product detail loaded:', response);
-
         // Kiểm tra code response
         if (response.code === 1000 && response.result) {
           this.productDetail = response.result;
@@ -119,8 +115,6 @@ export class ShowDetailsProductComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: error => {
-        console.error('❌ Error loading product detail:', error);
-
         // Xử lý các loại lỗi khác nhau
         if (error.code === 3007 || error.status === 404) {
           this.error = 'Sản phẩm không tồn tại hoặc đã bị xóa';
@@ -280,8 +274,6 @@ export class ShowDetailsProductComponent implements OnInit {
   }
 
   onSkuAttrChange(attrName: string, attrId: string): void {
-    console.log('🎨 Attribute changed:', attrName, attrId);
-
     // Update selected attribute
     this.selectedSkuAttrs.set(attrName, attrId);
 
@@ -289,19 +281,15 @@ export class ShowDetailsProductComponent implements OnInit {
     const selectedAttr = this.productDetail?.skuAttrs.find(
       a => a.id === attrId
     );
-    console.log('🖼️ Selected attribute:', selectedAttr);
 
     if (
       selectedAttr &&
       selectedAttr.image &&
       selectedAttr.showPreviewImage === 'true'
     ) {
-      console.log('📸 Attribute has image:', selectedAttr.image);
-
       // Set ảnh attribute làm ảnh chính
       this.currentImageUrl = this.getImagePath(selectedAttr.image);
       this.currentImageIndex = -1; // -1 để đánh dấu đang dùng custom image
-      console.log('✅ Set custom image URL:', this.currentImageUrl);
 
       this.cdr.detectChanges();
     }
@@ -379,7 +367,6 @@ export class ShowDetailsProductComponent implements OnInit {
     }
 
     const isLoggedIn = this.authService.isAuthenticated();
-    console.log('🔐 isLoggedIn:', isLoggedIn);
 
     // Build variant display text from selected attributes
     // Get attribute names from selectedSkuAttrs (keys) and lookup their display values
@@ -413,27 +400,12 @@ export class ShowDetailsProductComponent implements OnInit {
       totalPrice: skuPrice * this.quantity,
     };
 
-    console.log('🛒 CartItem to add:', cartItem);
-    console.log('🛒 selectedSku:', this.selectedSku);
-    console.log(
-      '🛒 selectedSku.originalPrice:',
-      this.selectedSku.originalPrice
-    );
-    console.log('🛒 quantity:', this.quantity);
-    console.log('🛒 totalPrice calc:', skuPrice * this.quantity);
-
     if (!isLoggedIn) {
       // Add to local cart for unauthenticated users
-      console.log('📱 Adding to local cart...');
       this.cartService.addToLocalCart(cartItem);
-      console.log(
-        '📱 After adding to local cart, localStorage:',
-        localStorage.getItem('local_cart_items')
-      );
       this.message.success('Đã thêm vào giỏ hàng của bạn!');
       this.quantity = 1;
       // Open cart preview
-      console.log('📖 Opening preview...');
       this.cartPreviewService.openPreview();
       this.cdr.detectChanges();
       return;
@@ -444,25 +416,19 @@ export class ShowDetailsProductComponent implements OnInit {
       productSkuId: this.selectedSku.id,
       quantity: this.quantity,
     };
-
-    console.log('🛒 Adding to server cart:', request);
     this.cartService.addToCart(request).subscribe({
       next: (response: any) => {
-        console.log('✅ Add to cart response:', response);
         if (response.code === 1000) {
-          console.log('✅ Product added to cart successfully');
           this.message.success('Đã thêm vào giỏ hàng!');
           // Reset quantity to 1 for next add
           this.quantity = 1;
           // Open cart preview
-          console.log('📖 Opening preview...');
           this.cartPreviewService.openPreview();
         } else {
           this.message.error(response.message || 'Thêm vào giỏ hàng thất bại');
         }
       },
       error: (error: any) => {
-        console.error('Error adding to cart:', error);
         this.message.error(
           'Lỗi: ' + (error?.error?.message || 'Không thể thêm vào giỏ hàng')
         );
@@ -547,7 +513,6 @@ export class ShowDetailsProductComponent implements OnInit {
     this.cartService.addToCart(request).subscribe({
       next: (response: any) => {
         if (response.code === 1000) {
-          console.log('✅ Product added to cart and redirecting to checkout');
           // Navigate directly to checkout/cart
           this.router.navigate(['/cart']);
         } else {
@@ -555,7 +520,6 @@ export class ShowDetailsProductComponent implements OnInit {
         }
       },
       error: (error: any) => {
-        console.error('Error adding to cart:', error);
         alert(
           'Lỗi: ' + (error?.error?.message || 'Không thể thêm vào giỏ hàng')
         );

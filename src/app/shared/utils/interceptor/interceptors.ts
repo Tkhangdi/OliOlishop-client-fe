@@ -51,16 +51,14 @@ export const interceptors: HttpInterceptorFn = (
   const requireAuth = req.context.get(REQUIRE_AUTH);
   const apiDomain = environment.API_DOMAIN;
 
-  if (req.url.includes('profile')) {
-    console.log('Profile request - requireAuth:', requireAuth, 'token:', token);
-  }
-
+  // Clone request và thêm headers, vẫn giữ withCredentials nếu có
   req = req.clone({
     url: !req.url.includes('http') ? apiDomain + req.url : req.url,
     setHeaders: {
       ...(requireAuth && token ? { Authorization: `Bearer ${token}` } : {}),
       StandardTimeZoneName: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
+    withCredentials: true, // ← Luôn gửi cookie
   });
 
   runIf(showLoading, () => {});
@@ -130,34 +128,26 @@ export const interceptors: HttpInterceptorFn = (
 
           // Nếu không phải refresh endpoint, thử refresh token
           if (!req.url.includes('/auth/refresh')) {
-            console.log(
-              '🔄 401 Error - Attempting to refresh token for:',
-              req.url
-            );
-
             // Nếu đã có request refresh đang chạy, đợi nó hoàn tất trước khi retry
             if (!isRefreshing$.value) {
               isRefreshing$.next(true);
 
               return authService.refreshToken().pipe(
                 switchMap(response => {
-                  console.log(
-                    '✅ Token refreshed successfully, retrying request'
-                  );
                   isRefreshing$.next(false);
                   // Lấy token mới
                   const newToken = localStorage.getItem('client_access_token');
-                  // Clone request với token mới
+                  // Clone request với token mới - vẫn giữ withCredentials
                   const newReq = req.clone({
                     setHeaders: {
                       Authorization: `Bearer ${newToken}`,
                     },
+                    withCredentials: true,
                   });
                   // Retry request
                   return next(newReq);
                 }),
                 catchError(refreshError => {
-                  console.log('❌ Token refresh failed, redirecting to login');
                   isRefreshing$.next(false);
                   // Refresh token failed, clear storage và redirect
                   localStorage.removeItem('client_access_token');
@@ -172,17 +162,16 @@ export const interceptors: HttpInterceptorFn = (
                 filter(isRefreshing => !isRefreshing),
                 take(1),
                 switchMap(() => {
-                  console.log('✅ Token already refreshed, retrying request');
                   const newToken = localStorage.getItem('client_access_token');
                   const newReq = req.clone({
                     setHeaders: {
                       Authorization: `Bearer ${newToken}`,
                     },
+                    withCredentials: true,
                   });
                   return next(newReq);
                 }),
                 catchError(retryError => {
-                  console.log('❌ Retry after refresh failed');
                   router.navigate(['/auth/login']);
                   return EMPTY;
                 })

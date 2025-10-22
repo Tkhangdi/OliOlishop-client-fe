@@ -18,11 +18,11 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { CartService } from '../../shared/data-access/api/cart.service';
 import {
-  CartService,
   CartItem,
   CartResponse,
-} from '../../shared/data-access/api/cart.service';
+} from '../../shared/data-access/model/cart.model';
 import { ProductService } from '../../shared/data-access/api/product.service';
 import { AuthService } from '../../shared/data-access/api/auth.service';
 import { environment } from '../../../environments/environment';

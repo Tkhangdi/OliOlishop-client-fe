@@ -3,24 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
 import { ApiResponse } from '../interface/response.type';
 import { environment } from '../../../../environments/environment';
-
-export interface SendOtpRequest {
-  email: string;
-  type: string; // RESET_PASSWORD
-}
-
-export interface VerifyOtpRequest {
-  email: string;
-  otp: string;
-  type: string; // RESET_PASSWORD
-}
-
-export interface ResetPasswordRequest {
-  email: string;
-  newPassword: string;
-  reNewPassword: string;
-  type: string; // RESET_PASSWORD
-}
+import {
+  SendOtpRequest,
+  VerifyOtpRequest,
+  ResetPasswordRequest,
+} from '../model/reset-password.model';
 
 @Injectable({
   providedIn: 'root',
@@ -34,7 +21,6 @@ export class ResetPasswordService {
       .post<ApiResponse<any>>(`${this.API_URL}/auth/send-otp`, request)
       .pipe(
         catchError(error => {
-          console.error('Send OTP Error:', error);
           return throwError(() => error);
         })
       );
@@ -45,7 +31,6 @@ export class ResetPasswordService {
       .post<ApiResponse<any>>(`${this.API_URL}/auth/verify-otp`, request)
       .pipe(
         catchError(error => {
-          console.error('Verify OTP Error:', error);
           return throwError(() => error);
         })
       );
@@ -56,7 +41,6 @@ export class ResetPasswordService {
       .post<ApiResponse<any>>(`${this.API_URL}/auth/reset-password`, request)
       .pipe(
         catchError(error => {
-          console.error('Reset Password Error:', error);
           return throwError(() => error);
         })
       );

@@ -12,11 +12,11 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 
+import { AddressService } from '../../../../shared/data-access/api/address.service';
 import {
-  AddressService,
   Address,
   CreateAddressRequest,
-} from '../../../../shared/data-access/api/address.service';
+} from '../../../../shared/data-access/model/address.model';
 import { NotificationService } from '../../../../shared/data-access/service/notification.service';
 import { CreateAddressComponent } from './create-address/create-address.component';
 
@@ -49,58 +49,22 @@ export class AddressComponent implements OnInit {
   submitting = false; // Loading state for submit
 
   ngOnInit(): void {
-    const initStart = performance.now();
-    console.log(
-      '[AddressComponent] ⏱️ ngOnInit START at:',
-      new Date().toLocaleTimeString()
-    );
     this.loadAddresses();
-    const initEnd = performance.now();
-    console.log(
-      '[AddressComponent] ⏱️ ngOnInit END at:',
-      new Date().toLocaleTimeString(),
-      '- took',
-      (initEnd - initStart).toFixed(2),
-      'ms'
-    );
   }
 
   /**
    * Load all addresses
    */
   private loadAddresses(): void {
-    const loadStart = performance.now();
-    console.log(
-      '[AddressComponent] ⏱️ loadAddresses START at:',
-      new Date().toLocaleTimeString()
-    );
     this.loading = true;
     this.cdr.markForCheck();
     this.addressService.getAddresses().subscribe({
       next: response => {
-        const loadEnd = performance.now();
-        console.log(
-          '[AddressComponent] ⏱️ API response received - took',
-          (loadEnd - loadStart).toFixed(2),
-          'ms'
-        );
-        console.log(
-          '[AddressComponent] ⏱️ Addresses count:',
-          response.result?.length || 0
-        );
         this.addresses = response.result || [];
         this.loading = false;
         this.cdr.markForCheck();
-        console.log('[AddressComponent] ⏱️ UI updated - loading=false');
       },
       error: error => {
-        const loadEnd = performance.now();
-        console.error(
-          '[AddressComponent] ⏱️ API error - took',
-          (loadEnd - loadStart).toFixed(2),
-          'ms',
-          error
-        );
         this.notificationService.error('Lỗi khi tải danh sách địa chỉ');
         this.loading = false;
         this.cdr.markForCheck();
@@ -112,27 +76,9 @@ export class AddressComponent implements OnInit {
    * Show form modal
    */
   showModal(address?: Address): void {
-    const showStart = performance.now();
-    console.log(
-      '[AddressComponent] ⏱️ showModal called at:',
-      new Date().toLocaleTimeString()
-    );
     this.editingAddress = address || null;
-    console.log(
-      '[AddressComponent] editingAddress set to:',
-      address ? address.id : 'null (new)'
-    );
     this.isModalVisible = true;
     this.submitting = false;
-    console.log(
-      '[AddressComponent] ⏱️ isModalVisible set to true, submitting=false'
-    );
-    const showEnd = performance.now();
-    console.log(
-      '[AddressComponent] ⏱️ showModal complete - took',
-      (showEnd - showStart).toFixed(2),
-      'ms'
-    );
   }
 
   /**
@@ -147,10 +93,6 @@ export class AddressComponent implements OnInit {
    * Handle form submitted
    */
   onFormSubmitted(addressData: CreateAddressRequest): void {
-    console.log('[AddressComponent] Form submitted', {
-      editing: !!this.editingAddress,
-      data: addressData,
-    });
     this.submitting = true;
 
     // Logic for isDefault:
@@ -168,39 +110,30 @@ export class AddressComponent implements OnInit {
 
     if (this.editingAddress) {
       // Update existing address
-      console.log(
-        '[AddressComponent] Calling updateAddress for:',
-        this.editingAddress.id
-      );
       this.addressService
         .updateAddress(this.editingAddress.id, addressData)
         .subscribe({
           next: response => {
-            console.log('[AddressComponent] updateAddress success');
             this.notificationService.success('Cập nhật địa chỉ thành công');
             this.submitting = false;
             this.closeModal();
             this.loadAddresses();
           },
           error: error => {
-            console.error('[AddressComponent] updateAddress error:', error);
             this.notificationService.error('Lỗi khi cập nhật địa chỉ');
             this.submitting = false;
           },
         });
     } else {
       // Create new address
-      console.log('[AddressComponent] Calling createAddress');
       this.addressService.createAddress(addressData).subscribe({
         next: response => {
-          console.log('[AddressComponent] createAddress success');
           this.notificationService.success('Thêm địa chỉ thành công');
           this.submitting = false;
           this.closeModal();
           this.loadAddresses();
         },
         error: error => {
-          console.error('[AddressComponent] createAddress error:', error);
           this.notificationService.error('Lỗi khi thêm địa chỉ');
           this.submitting = false;
         },
@@ -218,7 +151,6 @@ export class AddressComponent implements OnInit {
         this.loadAddresses();
       },
       error: error => {
-        console.error('Delete address error:', error);
         this.notificationService.error('Lỗi khi xóa địa chỉ');
       },
     });
@@ -246,7 +178,6 @@ export class AddressComponent implements OnInit {
           this.loadAddresses();
         },
         error: error => {
-          console.error('Set default address error:', error);
           this.notificationService.error('Lỗi khi đặt địa chỉ mặc định');
         },
       });

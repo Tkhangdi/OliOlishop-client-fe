@@ -14,15 +14,12 @@ export class CategoryService {
   // TODO: Xác nhận endpoint đúng với user
   getCategories(): Observable<CategoryResponse> {
     const url = `${this.API_URL}/category`;
-    console.log('🌐 Making API call to:', url);
-    console.log('🔧 API_URL from environment:', this.API_URL);
     return this.http.get<CategoryResponse>(url);
   }
 
   // Get children categories by parent ID
   getCategoryChildren(parentId: string): Observable<CategoryResponse> {
     const url = `${this.API_URL}/category/${parentId}`;
-    console.log('🌿 Getting children for category:', parentId, 'URL:', url);
     return this.http.get<CategoryResponse>(url);
   }
 

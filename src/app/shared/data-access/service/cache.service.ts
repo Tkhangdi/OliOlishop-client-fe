@@ -32,11 +32,9 @@ export class CacheService {
     // Check if cache has expired
     if (Date.now() > entry.expiryTime) {
       this.cache.delete(key);
-      console.log('🗑️ Cache expired and removed:', key);
       return null;
     }
 
-    console.log('✅ Cache hit:', key);
     return entry.data;
   }
 
@@ -51,14 +49,6 @@ export class CacheService {
       timestamp: Date.now(),
       expiryTime,
     });
-
-    console.log(
-      '💾 Cache set:',
-      key,
-      'expires in',
-      (cacheTimeMs || this.DEFAULT_CACHE_TIME) / 1000,
-      'seconds'
-    );
   }
 
   /**
@@ -66,7 +56,6 @@ export class CacheService {
    */
   remove(key: string): void {
     this.cache.delete(key);
-    console.log('🗑️ Cache removed:', key);
   }
 
   /**
@@ -74,7 +63,6 @@ export class CacheService {
    */
   clear(): void {
     this.cache.clear();
-    console.log('🗑️ All cache cleared');
   }
 
   /**
@@ -106,10 +94,6 @@ export class CacheService {
         this.cache.delete(key);
         removedCount++;
       }
-    }
-
-    if (removedCount > 0) {
-      console.log('🧹 Cleaned', removedCount, 'expired cache entries');
     }
   }
 

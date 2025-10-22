@@ -32,8 +32,8 @@ import {
   Province,
   District,
   Ward,
-  AddressService,
-} from '../../../../../shared/data-access/api/address.service';
+} from '../../../../../shared/data-access/model/address.model';
+import { AddressService } from '../../../../../shared/data-access/api/address.service';
 
 @Component({
   selector: 'app-create-address',
@@ -184,10 +184,19 @@ export class CreateAddressComponent implements OnInit, OnChanges {
         '',
         [Validators.required, Validators.pattern(/^0[2-9]\d{8,9}$/)],
       ],
-      province: [''], // Tỉnh thành
-      district: [''], // Quận huyện
+      province: ['', Validators.required], // Tỉnh thành - required
+      district: ['', Validators.required], // Quận huyện - required
       wardId: ['', Validators.required], // Mã phường/xã
-      detailAddress: ['', [Validators.required, Validators.minLength(5)]],
+      // Chi tiết địa chỉ: không cho phép dấu phẩy, dấu chấm, dấu chấm phẩy
+      // Regex: ^(?!.*[,.;]).*$ = không chứa dấu phẩy, dấu chấm, hay dấu chấm phẩy
+      detailAddress: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(5),
+          Validators.pattern(/^(?!.*[,.;]).*$/),
+        ],
+      ],
       addressType: ['home'], // mặc định nhà riêng
       isDefault: [false],
     });
@@ -473,11 +482,29 @@ export class CreateAddressComponent implements OnInit, OnChanges {
           formValue.isDefault === true || formValue.isDefault === 'true';
       }
 
+      // Build full address logic:
+      // - Nếu là tạo mới: luôn nối (detailAddress + ward + district + province)
+      // - Nếu là cập nhật: chỉ lưu detailAddress đơn (người dùng nhập)
+      let detailAddress = formValue.detailAddress.trim();
+
+      if (!this.editingAddress) {
+        // Tạo mới: kết hợp địa chỉ
+        console.log(
+          '[CreateAddressComponent] Creating new address - building full address'
+        );
+        detailAddress = this.buildFullAddress(formValue);
+      } else {
+        // Cập nhật: chỉ lưu chuỗi đơn
+        console.log(
+          '[CreateAddressComponent] Updating address - keeping simple address'
+        );
+      }
+
       const addressData: CreateAddressRequest = {
         name: formValue.name,
         phoneNumber: formValue.phoneNumber,
         wardId: formValue.wardId,
-        detailAddress: formValue.detailAddress,
+        detailAddress: detailAddress,
         isDefault: isDefault,
       };
       console.log(
@@ -496,6 +523,44 @@ export class CreateAddressComponent implements OnInit, OnChanges {
   }
 
   /**
+   * Build full address by combining street address + ward + district + province
+   * Example: "54 Bạch Đằng, Phường An Lợi Đông, Quận 2, Hồ Chí Minh"
+   * Only used when creating new address
+   */
+  private buildFullAddress(formValue: any): string {
+    const parts: string[] = [];
+
+    // 1. Add street address (số nhà, tên đường)
+    if (formValue.detailAddress) {
+      parts.push(formValue.detailAddress.trim());
+    }
+
+    // 2. Add ward name
+    const wardId = formValue.wardId;
+    const ward = this.wards.find(w => w.id === wardId);
+    if (ward) {
+      parts.push(ward.name);
+    }
+
+    // 3. Add district name
+    const districtId = formValue.district;
+    const district = this.districts.find(d => d.id === districtId);
+    if (district) {
+      parts.push(district.name);
+    }
+
+    // 4. Add province name
+    const provinceId = formValue.province;
+    const province = this.provinces.find(p => p.id === provinceId);
+    if (province) {
+      parts.push(province.name);
+    }
+
+    // Join all parts with ", "
+    return parts.join(', ');
+  }
+
+  /**
    * Check if field có lỗi
    */
   getFieldError(fieldName: string): string {
@@ -505,6 +570,9 @@ export class CreateAddressComponent implements OnInit, OnChanges {
     }
     if (fieldName === 'phoneNumber' && control?.hasError('pattern')) {
       return 'Số điện thoại phải bắt đầu bằng 02-09 và có 10-11 chữ số';
+    }
+    if (fieldName === 'detailAddress' && control?.hasError('pattern')) {
+      return 'Địa chỉ không được chứa dấu phẩy, dấu chấm hoặc dấu chấm phẩy';
     }
     if (control?.hasError('minlength')) {
       return `${fieldName} phải có ít nhất ${control.getError('minlength').requiredLength} ký tự`;
