@@ -10,15 +10,10 @@ export class CartPreviewService {
   public isOpen$: Observable<boolean> = this.isOpenSubject.asObservable();
 
   openPreview(): void {
-    console.log(
-      '🎯 CartPreviewService: openPreview called, current state:',
-      this.isOpenSubject.value
-    );
     this.isOpenSubject.next(true);
   }
 
   closePreview(): void {
-    console.log('🎯 CartPreviewService: closePreview called');
     this.isOpenSubject.next(false);
   }
 
