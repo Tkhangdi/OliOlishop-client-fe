@@ -86,38 +86,26 @@ export class LoginComponent implements OnInit {
     this.loading = true;
     const loginData: LoginRequest = this.buildLoginRequest();
 
-    console.log('=== LOGIN START ===');
-    console.log('Login Request Data:', loginData);
-
     this.authService
       .login(loginData)
       .pipe(
         finalize(() => {
-          console.log('=== FINALIZE - Always runs ===');
           this.loading = false;
           this.cdr.markForCheck();
         })
       )
       .subscribe({
         next: response => {
-          console.log('=== NEXT HANDLER ===');
-          console.log('Response:', response);
-
           // Kiểm tra response code
           if (response.code === 1000) {
-            console.log('Login SUCCESS');
             this.message.success('Đăng nhập thành công!');
           } else {
             // Response trả về nhưng không thành công
-            console.log('Login FAILED - Code:', response.code);
             const errorMsg = response.message || 'Đăng nhập thất bại!';
             this.message.error(errorMsg);
           }
         },
         error: error => {
-          console.log('=== ERROR HANDLER ===');
-          console.log('Error:', error);
-
           // Error message có thể nằm ở nhiều chỗ khác nhau
           let errorMessage = 'Đăng nhập thất bại!';
 
@@ -129,12 +117,9 @@ export class LoginComponent implements OnInit {
             errorMessage = error.statusText;
           }
 
-          console.log('Final error message:', errorMessage);
           this.message.error(errorMessage);
         },
-        complete: () => {
-          console.log('=== COMPLETE ===');
-        },
+        complete: () => {},
       });
   }
 

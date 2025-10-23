@@ -163,17 +163,11 @@ export class RegisterComponent implements OnInit {
       error: error => {
         this.loading = false;
 
-        // Debug: Log toàn bộ error object
-        console.log('Full Error Object:', error);
-        console.log('error.message:', error.message);
-        console.log('error.error:', error.error);
-
         // Message có thể nằm ở error.message hoặc error.error.message
         const errorMessage =
           error.message ||
           error.error?.message ||
           'Đăng ký thất bại! Vui lòng thử lại.';
-        console.log('Error message to display:', errorMessage);
 
         this.message.error(errorMessage);
         this.cdr.markForCheck();

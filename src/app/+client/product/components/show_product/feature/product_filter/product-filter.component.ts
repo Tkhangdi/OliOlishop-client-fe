@@ -77,19 +77,12 @@ export class ProductFilterComponent implements OnInit, OnDestroy {
     this.loadingBrands = true;
     this.cdr.markForCheck();
 
-    console.log('🔍 Starting to load brands...');
-
     this.productService
       .getBrands()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
-          console.log('✅ Brands API response:', response);
-          console.log('Response type:', typeof response);
-          console.log('Response keys:', Object.keys(response));
-
           if (response && response.result) {
-            console.log('📦 Found result field:', response.result);
             // result có thể là array hoặc object có chứa array
             if (Array.isArray(response.result)) {
               this.brands = response.result;
@@ -98,22 +91,15 @@ export class ProductFilterComponent implements OnInit, OnDestroy {
             } else {
               this.brands = response.result;
             }
-            console.log('✅ Final brands array:', this.brands);
           } else if (response && Array.isArray(response)) {
             this.brands = response;
-            console.log('✅ Response is direct array:', this.brands);
           } else {
-            console.warn('⚠️ Unexpected response format:', response);
             this.brands = [];
           }
           this.loadingBrands = false;
           this.cdr.markForCheck();
         },
         error: (error: any) => {
-          console.error('❌ Error loading brands - Full error:', error);
-          console.error('Error status:', error.status);
-          console.error('Error message:', error.message);
-          console.error('Error response:', error.error);
           this.brands = [];
           this.loadingBrands = false;
           this.cdr.markForCheck();
@@ -144,7 +130,6 @@ export class ProductFilterComponent implements OnInit, OnDestroy {
   }
 
   onBrandChange(): void {
-    console.log('Brand changed to:', this.selectedBrandId);
     this.cdr.markForCheck();
   }
 
@@ -159,7 +144,6 @@ export class ProductFilterComponent implements OnInit, OnDestroy {
       filters.brandId = this.selectedBrandId;
     }
 
-    console.log('🔍 Applying filters:', filters);
     this.filterLoading = true;
     this.cdr.markForCheck();
 
@@ -176,6 +160,5 @@ export class ProductFilterComponent implements OnInit, OnDestroy {
     this.maxPrice = 10000000;
     this.selectedBrandId = null;
     this.cdr.markForCheck();
-    console.log('🔄 Filters reset');
   }
 }

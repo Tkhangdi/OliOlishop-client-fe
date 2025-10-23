@@ -36,7 +36,7 @@
         <div *ngFor="let address of addresses" class="address-item">
           <div class="address-content">
             <!-- Badge for default address (top-right corner) -->
-            <div *ngIf="address.default" class="default-badge-corner">
+            <div *ngIf="address.defaultAddress" class="default-badge-corner">
               Mặc Định
             </div>
 
@@ -48,7 +48,11 @@
             </div>
 
             <div class="address-details">
-              <p class="address-text">{{ address.detailAddress }}</p>
+              <p class="address-text">
+                {{ address.detailAddress }}, {{ address.ward?.name || '' }},
+                {{ address.district?.name || '' }},
+                {{ address.province?.name || '' }}
+              </p>
             </div>
 
             <div class="divider"></div>

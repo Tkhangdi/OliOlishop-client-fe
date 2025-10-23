@@ -79,20 +79,9 @@ export class CreateAddressComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     const initStart = performance.now();
-    console.log(
-      '[CreateAddressComponent] ⏱️ ngOnInit START at:',
-      new Date().toLocaleTimeString()
-    );
     this.initializeForm();
     this.loadProvinces();
     const initEnd = performance.now();
-    console.log(
-      '[CreateAddressComponent] ⏱️ ngOnInit END at:',
-      new Date().toLocaleTimeString(),
-      '- took',
-      (initEnd - initStart).toFixed(2),
-      'ms'
-    );
   }
 
   /**
@@ -102,58 +91,27 @@ export class CreateAddressComponent implements OnInit, OnChanges {
     this.addressService.getProvinces().subscribe({
       next: response => {
         this.provinces = response.result || [];
-        console.log(
-          '[CreateAddressComponent] Provinces loaded:',
-          this.provinces.length
-        );
         this.cdr.markForCheck();
       },
-      error: error => {
-        console.error(
-          '[CreateAddressComponent] Error loading provinces:',
-          error
-        );
-      },
+      error: error => {},
     });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     const changesStart = performance.now();
-    console.log(
-      '[CreateAddressComponent] ⏱️ ngOnChanges START at:',
-      new Date().toLocaleTimeString()
-    );
-    console.log('[CreateAddressComponent] Changes:', Object.keys(changes));
 
     // Khi modal mở (isVisible thay đổi từ false -> true)
     if (changes['isVisible']?.currentValue === true) {
       const isVisStart = performance.now();
-      console.log(
-        '[CreateAddressComponent] ⏱️ isVisible changed to true at:',
-        new Date().toLocaleTimeString()
-      );
       this.initializeForm(); // Luôn reset form khi mở modal
       const isVisFormInit = performance.now();
-      console.log(
-        '[CreateAddressComponent] ⏱️ initializeForm took:',
-        (isVisFormInit - isVisStart).toFixed(2),
-        'ms'
-      );
 
       this.cdr.markForCheck();
       if (this.editingAddress) {
-        console.log(
-          '[CreateAddressComponent] ⏱️ editingAddress exists, will populate'
-        );
         setTimeout(() => {
           const populateStart = performance.now();
           this.populateForm();
           const populateEnd = performance.now();
-          console.log(
-            '[CreateAddressComponent] ⏱️ populateForm done (took',
-            (populateEnd - populateStart).toFixed(2),
-            'ms)'
-          );
           this.cdr.markForCheck();
         }, 0); // Populate sau khi form khởi tạo
       }
@@ -161,17 +119,11 @@ export class CreateAddressComponent implements OnInit, OnChanges {
 
     // Khi chọn địa chỉ để chỉnh sửa
     if (changes['editingAddress'] && this.editingAddress && this.addressForm) {
-      console.log('[CreateAddressComponent] ⏱️ editingAddress changed');
       this.populateForm();
       this.cdr.markForCheck();
     }
 
     const changesEnd = performance.now();
-    console.log(
-      '[CreateAddressComponent] ⏱️ ngOnChanges END - took',
-      (changesEnd - changesStart).toFixed(2),
-      'ms'
-    );
   }
 
   /**
@@ -222,21 +174,13 @@ export class CreateAddressComponent implements OnInit, OnChanges {
   private populateForm(): void {
     if (this.editingAddress) {
       const startTime = performance.now();
-      console.log(
-        '[CreateAddressComponent] ⏱️ populateForm START at:',
-        new Date().toLocaleTimeString()
-      );
-      console.log(
-        '[CreateAddressComponent] Editing address:',
-        this.editingAddress
-      );
 
       // Set basic form values
       this.addressForm.patchValue({
         name: this.editingAddress.name,
         phoneNumber: this.editingAddress.phoneNumber,
         detailAddress: this.editingAddress.detailAddress,
-        isDefault: this.editingAddress.default,
+        isDefault: this.editingAddress.defaultAddress,
         wardId:
           this.editingAddress.ward?.id || this.editingAddress.wardId || '',
       });
@@ -247,10 +191,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
         this.editingAddress.district &&
         this.editingAddress.ward
       ) {
-        console.log(
-          '[CreateAddressComponent] Using province/district/ward objects from API response'
-        );
-
         const provinceId = this.editingAddress.province.id;
         const districtId = this.editingAddress.district.id;
         const wardId = this.editingAddress.ward.id;
@@ -267,10 +207,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
         this.addressService.getDistricts(parseInt(provinceId)).subscribe({
           next: response => {
             this.districts = response.result || [];
-            console.log(
-              '[CreateAddressComponent] Districts loaded:',
-              this.districts.length
-            );
 
             // Set district value
             this.addressForm.patchValue({
@@ -281,10 +217,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
             this.addressService.getWards(parseInt(districtId)).subscribe({
               next: wardsResponse => {
                 this.wards = wardsResponse.result || [];
-                console.log(
-                  '[CreateAddressComponent] Wards loaded:',
-                  this.wards.length
-                );
 
                 // Set ward value
                 this.addressForm.patchValue({
@@ -293,28 +225,15 @@ export class CreateAddressComponent implements OnInit, OnChanges {
 
                 this.cdr.markForCheck();
               },
-              error: error => {
-                console.error(
-                  '[CreateAddressComponent] Error loading wards:',
-                  error
-                );
-              },
+              error: error => {},
             });
 
             this.cdr.markForCheck();
           },
-          error: error => {
-            console.error(
-              '[CreateAddressComponent] Error loading districts:',
-              error
-            );
-          },
+          error: error => {},
         });
       } else if (this.editingAddress.wardId) {
         // Fallback: Use wardId to find province and district
-        console.log(
-          '[CreateAddressComponent] Fallback: Looking up province/district from wardId'
-        );
         this.addressService
           .getLocationByWardId(this.editingAddress.wardId)
           .subscribe({
@@ -332,10 +251,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
                 .subscribe({
                   next: response => {
                     this.districts = response.result || [];
-                    console.log(
-                      '[CreateAddressComponent] Districts loaded:',
-                      this.districts.length
-                    );
 
                     // Load wards
                     this.addressService
@@ -343,47 +258,19 @@ export class CreateAddressComponent implements OnInit, OnChanges {
                       .subscribe({
                         next: wardsResponse => {
                           this.wards = wardsResponse.result || [];
-                          console.log(
-                            '[CreateAddressComponent] Wards loaded:',
-                            this.wards.length
-                          );
                           this.cdr.markForCheck();
                         },
-                        error: error => {
-                          console.error(
-                            '[CreateAddressComponent] Error loading wards:',
-                            error
-                          );
-                        },
+                        error: error => {},
                       });
                   },
-                  error: error => {
-                    console.error(
-                      '[CreateAddressComponent] Error loading districts:',
-                      error
-                    );
-                  },
+                  error: error => {},
                 });
             },
-            error: error => {
-              console.error(
-                '[CreateAddressComponent] Error looking up location:',
-                error
-              );
-            },
+            error: error => {},
           });
       }
 
       const endTime = performance.now();
-      console.log(
-        '[CreateAddressComponent] ⏱️ populateForm COMPLETE at:',
-        new Date().toLocaleTimeString()
-      );
-      console.log(
-        '[CreateAddressComponent] ⏱️ Time taken:',
-        (endTime - startTime).toFixed(2),
-        'ms'
-      );
       this.cdr.markForCheck();
     }
   }
@@ -405,7 +292,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
    * Handle province change
    */
   onProvinceChange(provinceId: string): void {
-    console.log('[CreateAddressComponent] Province selected:', provinceId);
     this.selectedProvinceId = provinceId;
     this.selectedDistrictId = null;
     this.districts = [];
@@ -416,18 +302,9 @@ export class CreateAddressComponent implements OnInit, OnChanges {
     this.addressService.getDistricts(parseInt(provinceId)).subscribe({
       next: response => {
         this.districts = response.result || [];
-        console.log(
-          '[CreateAddressComponent] Districts loaded:',
-          this.districts.length
-        );
         this.cdr.markForCheck();
       },
-      error: error => {
-        console.error(
-          '[CreateAddressComponent] Error loading districts:',
-          error
-        );
-      },
+      error: error => {},
     });
   }
 
@@ -435,7 +312,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
    * Handle district change
    */
   onDistrictChange(districtId: string): void {
-    console.log('[CreateAddressComponent] District selected:', districtId);
     this.selectedDistrictId = districtId;
     this.wards = [];
     this.addressForm.patchValue({ wardId: '' });
@@ -444,15 +320,9 @@ export class CreateAddressComponent implements OnInit, OnChanges {
     this.addressService.getWards(parseInt(districtId)).subscribe({
       next: response => {
         this.wards = response.result || [];
-        console.log(
-          '[CreateAddressComponent] Wards loaded:',
-          this.wards.length
-        );
         this.cdr.markForCheck();
       },
-      error: error => {
-        console.error('[CreateAddressComponent] Error loading wards:', error);
-      },
+      error: error => {},
     });
   }
 
@@ -462,7 +332,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
   submitForm(): void {
     if (this.addressForm.valid) {
       const formValue = this.addressForm.value;
-      console.log('[CreateAddressComponent] Form value:', formValue);
 
       // Xác định isDefault:
       // - Khi tạo mới + chưa có địa chỉ nào: auto set isDefault = true
@@ -489,15 +358,9 @@ export class CreateAddressComponent implements OnInit, OnChanges {
 
       if (!this.editingAddress) {
         // Tạo mới: kết hợp địa chỉ
-        console.log(
-          '[CreateAddressComponent] Creating new address - building full address'
-        );
         detailAddress = this.buildFullAddress(formValue);
       } else {
         // Cập nhật: chỉ lưu chuỗi đơn
-        console.log(
-          '[CreateAddressComponent] Updating address - keeping simple address'
-        );
       }
 
       const addressData: CreateAddressRequest = {
@@ -507,10 +370,6 @@ export class CreateAddressComponent implements OnInit, OnChanges {
         detailAddress: detailAddress,
         isDefault: isDefault,
       };
-      console.log(
-        '[CreateAddressComponent] Submitting address data:',
-        addressData
-      );
       this.submitted.emit(addressData);
       this.cdr.markForCheck();
     } else {

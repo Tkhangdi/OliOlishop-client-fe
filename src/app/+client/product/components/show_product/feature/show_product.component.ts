@@ -59,35 +59,25 @@ export class ShowProductComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    console.log(
-      '🚀 ShowProductComponent initialized with selectedCategoryId:',
-      this.selectedCategoryId
-    );
     // DO NOT auto-load products - wait for category selection from parent component
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedCategoryId']) {
-      console.log('Loading products for category:', this.selectedCategoryId);
       this.currentPage = 1;
       this.loadProducts();
     }
   }
 
   loadProducts(): void {
-    console.log('🔍 Loading products for category:', this.selectedCategoryId);
-
     // Don't load if no valid categoryId
     if (!this.selectedCategoryId || this.selectedCategoryId.trim() === '') {
-      console.log('⚠️ No valid categoryId, skipping product load');
       this.products = [];
       this.total = 0;
       this.loading = false;
       this.cdr.detectChanges();
       return;
     }
-
-    console.log('📄 Page:', this.currentPage - 1, 'Size:', this.pageSize);
 
     this.loading = true;
     this.products = []; // Clear previous products
@@ -102,7 +92,6 @@ export class ShowProductComponent implements OnInit, OnChanges {
       maxPrice: this.maxPrice,
       brandId: this.selectedBrandId,
     };
-    console.log('🌐 API call parameters:', apiParams);
 
     this.productService
       .getProductsByCategory(
@@ -115,23 +104,13 @@ export class ShowProductComponent implements OnInit, OnChanges {
       )
       .subscribe({
         next: response => {
-          console.log('✅ Products API response:', response);
-          console.log('📦 Products array:', response.result.content);
-          console.log('📊 Total elements:', response.result.totalElements);
-          console.log('📄 Current page:', response.result.page);
-          console.log('📏 Page size:', response.result.size);
-
           this.products = response.result.content || [];
           this.total = response.result.totalElements || 0;
           this.loading = false;
 
-          console.log('🏪 Final products in component:', this.products);
-          console.log('📈 Products length:', this.products.length);
-
           this.cdr.detectChanges();
         },
         error: error => {
-          console.error('❌ Error loading products:', error);
           this.products = [];
           this.total = 0;
           this.loading = false;
@@ -141,13 +120,11 @@ export class ShowProductComponent implements OnInit, OnChanges {
   }
 
   onPageChange(page: number): void {
-    console.log('Page changed to:', page);
     this.currentPage = page;
     this.loadProducts();
   }
 
   onFilterChange(filters: any): void {
-    console.log('🔍 Filter changed:', filters);
     this.minPrice = filters.minPrice;
     this.maxPrice = filters.maxPrice;
     this.selectedBrandId = filters.brandId;
@@ -156,20 +133,17 @@ export class ShowProductComponent implements OnInit, OnChanges {
   }
 
   onAddToCart(product: Product): void {
-    console.log('Buy now clicked for product:', product);
     // Navigate to product detail page
     this.router.navigate(['/product', product.id]);
   }
 
   onImageLoad(event: Event): void {
-    console.log('✅ Image loaded successfully');
     this.imageLoaded = true;
   }
 
   onImageError(event: Event): void {
     const target = event.target as HTMLImageElement;
     if (target) {
-      console.log('❌ Image failed to load, using fallback');
       target.src = 'assets/images/no-image.svg';
       this.imageLoaded = true; // Stop loading spinner
     }
@@ -183,7 +157,6 @@ export class ShowProductComponent implements OnInit, OnChanges {
     // Image path from API is relative like "gang-tay-nam/141129832_0.jpg"
     // Build full API URL: http://localhost:8080/oliolishop/api/image/{imagePath}
     const fullImageUrl = `${environment.API_DOMAIN}/image/${imagePath}`;
-    console.log('🖼️ Image URL:', fullImageUrl);
     return fullImageUrl;
   }
 

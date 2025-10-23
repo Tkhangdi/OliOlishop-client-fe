@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
+import { Observable, catchError, throwError, map } from 'rxjs';
 import { ApiResponse } from '../interface/response.type';
 import { environment } from '../../../../environments/environment';
 import { REQUIRE_AUTH } from '../../utils/interceptor/interceptors';
@@ -25,9 +25,20 @@ export class AddressService {
   getAddresses(): Observable<ApiResponse<Address[]>> {
     return this.http
       .get<
-        ApiResponse<Address[]>
+        ApiResponse<any[]>
       >(`${this.API_URL}/customer/address`, { context: new HttpContext().set(REQUIRE_AUTH, true) })
       .pipe(
+        map(response => {
+          // Map API response: isDefault -> default
+          if (response.result && Array.isArray(response.result)) {
+            response.result = response.result.map(addr => ({
+              ...addr,
+              default:
+                addr.isDefault !== undefined ? addr.isDefault : addr.default,
+            }));
+          }
+          return response as ApiResponse<Address[]>;
+        }),
         catchError(error => {
           return throwError(() => error);
         })

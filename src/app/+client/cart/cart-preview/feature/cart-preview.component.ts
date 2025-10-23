@@ -61,9 +61,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
     private productService: ProductService,
     private router: Router,
     private cdr: ChangeDetectorRef
-  ) {
-    console.log('🎯 CartPreviewComponent constructor - isOpen:', this.isOpen);
-  }
+  ) {}
 
   ngOnInit(): void {
     // Subscribe to state changes for rendering the panel
@@ -71,13 +69,10 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
     this.cartPreviewService.isOpen$
       .pipe(distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe(isOpen => {
-        console.log('🎯 Cart preview isOpen changed to:', isOpen);
         this.isOpen = isOpen;
-        console.log('🎯 this.isOpen is now:', this.isOpen);
         this.cdr.markForCheck(); // Manually trigger change detection
         // Load cart when opening
         if (isOpen) {
-          console.log('📖 isOpen is true, loading cart...');
           this.loadCart();
         }
       });
@@ -95,14 +90,11 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
   loadCart(): void {
     this.loading = true;
     this.cdr.markForCheck();
-    console.log('🔄 Loading cart...');
 
     const isLoggedIn = this.authService.isAuthenticated();
-    console.log('🔐 isLoggedIn:', isLoggedIn);
 
     if (!isLoggedIn) {
       // Show local cart for unauthenticated users
-      console.log('📱 Showing local cart...');
       this.loadLocalCart();
       return;
     }
@@ -110,17 +102,14 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
     // Check if we need to sync local cart to server
     const localCartItems = this.cartService.getLocalCartItems();
     if (localCartItems.length > 0) {
-      console.log('🔄 Syncing local cart to server...');
       this.cartService
         .syncLocalCartToServer()
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: () => {
-            console.log('✅ Local cart synced, loading server cart...');
             this.loadServerCart();
           },
           error: (error: any) => {
-            console.error('❌ Error syncing local cart:', error);
             this.message.error('Lỗi đồng bộ giỏ hàng');
             this.loading = false;
             this.cdr.markForCheck();
@@ -134,11 +123,6 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
   private loadLocalCart(): void {
     try {
       const localItems = this.cartService.getLocalCartItems();
-      console.log('📱 Local cart items:', localItems);
-      console.log(
-        '📱 localStorage raw:',
-        localStorage.getItem('local_cart_items')
-      );
 
       if (localItems && localItems.length > 0) {
         // Convert local items to CartResponse format
@@ -146,27 +130,12 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
         let totalQuantity = 0;
 
         localItems.forEach((item, index) => {
-          console.log(`📱 Item ${index}:`, item);
-          console.log(`📱 Item ${index} price:`, item.price);
-          console.log(`📱 Item ${index} quantity:`, item.quantity);
-          console.log(
-            `📱 Item ${index} totalPrice before calc:`,
-            item.totalPrice
-          );
-
           // Ensure totalPrice is calculated correctly
           item.totalPrice = (item.price || 0) * (item.quantity || 1);
-          console.log(
-            `📱 Item ${index} totalPrice after calc:`,
-            item.totalPrice
-          );
 
           totalAmount += item.totalPrice || 0;
           totalQuantity += item.quantity || 0;
         });
-
-        console.log('📱 Total amount:', totalAmount);
-        console.log('📱 Total quantity:', totalQuantity);
 
         this.cartData = {
           cartItems: localItems,
@@ -179,16 +148,9 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
         localItems.forEach(item => {
           const cartItemId = item.id;
           this.quantityBeforeEdit.set(cartItemId, item.quantity);
-          console.log(
-            '💾 Saved initial quantity for local item',
-            cartItemId,
-            ':',
-            item.quantity
-          );
         });
 
         this.cdr.markForCheck();
-        console.log('📦 Local cart data set:', this.cartData);
       } else {
         this.cartData = {
           cartItems: [],
@@ -201,7 +163,6 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       this.loading = false;
       this.cdr.markForCheck();
     } catch (error) {
-      console.error('❌ Error loading local cart:', error);
       this.loading = false;
       this.cdr.markForCheck();
     }
@@ -213,7 +174,6 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
-          console.log('✅ Cart loaded:', response);
           if (response.code === 1000 && response.result) {
             // Assign directly without deep copy
             this.cartData = response.result;
@@ -223,31 +183,21 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
               this.cartData.cartItems.forEach((item: CartItem) => {
                 const cartItemId = item.cartItemId || item.id;
                 this.quantityBeforeEdit.set(cartItemId, item.quantity);
-                console.log(
-                  '💾 Saved initial quantity for item',
-                  cartItemId,
-                  ':',
-                  item.quantity
-                );
               });
             }
 
             this.cdr.markForCheck();
-            console.log('📦 Cart data set:', this.cartData);
-            console.log('📦 Items count:', this.cartData?.cartItems?.length);
             if (
               this.cartData &&
               this.cartData.cartItems &&
               this.cartData.cartItems.length > 0
             ) {
-              console.log('📦 First item:', this.cartData.cartItems[0]);
             }
           }
           this.loading = false;
           this.cdr.markForCheck();
         },
         error: (error: any) => {
-          console.error('❌ Error loading cart:', error);
           this.loading = false;
           this.cdr.markForCheck();
         },
@@ -255,13 +205,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
   }
 
   updateItemQuantity(item: any, quantity: number): void {
-    console.log('📝 updateItemQuantity called');
-    console.log('📝 item.cartItemId:', item.cartItemId);
-    console.log('📝 item.id:', item.id);
-    console.log('📝 new quantity:', quantity);
-
     if (quantity <= 0) {
-      console.log('📝 quantity <= 0, removing item');
       this.removeItem(item.cartItemId || item.id);
       return;
     }
@@ -274,7 +218,6 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
 
     if (!isLoggedIn) {
       // Update local cart
-      console.log('📱 Updating local cart...');
       this.cartService.updateLocalCartItem(String(cartItemId), quantity);
       item.quantity = quantity;
       item.totalPrice = item.price * quantity;
@@ -286,14 +229,11 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
 
     // For server cart, check stock before updating
     const skuId = item.productSkuId;
-    console.log('📝 Checking stock for SKU:', skuId);
 
     // Check if we have cached stock info
     if (this.skuStockCache.has(skuId)) {
       const stock = this.skuStockCache.get(skuId)!;
-      console.log('📝 Cached stock for SKU:', stock);
       if (quantity > stock) {
-        console.log('❌ Quantity exceeds stock, reverting...');
         this.message.error(`Không đủ hàng. Chỉ còn lại ${stock} sản phẩm`);
         item.quantity = oldQuantity; // Revert to old quantity
         this.cdr.markForCheck();
@@ -303,7 +243,6 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       this.performQuantityUpdate(item, quantity, oldQuantity, cartItemId);
     } else {
       // Fetch product detail to get stock info
-      console.log('📝 Fetching product detail to check stock...');
       this.productService
         .getProductDetail(item.productSpuId)
         .pipe(takeUntil(this.destroy$))
@@ -321,11 +260,9 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
 
               // Cache the stock
               this.skuStockCache.set(skuId, stock);
-              console.log('📝 Fetched stock for SKU', skuId, ':', stock);
 
               // Check if quantity exceeds stock
               if (quantity > stock) {
-                console.log('❌ Quantity exceeds stock, reverting...');
                 this.message.error(
                   `Không đủ hàng. Chỉ còn lại ${stock} sản phẩm`
                 );
@@ -344,7 +281,6 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
             }
           },
           error: (error: any) => {
-            console.error('❌ Error fetching product details:', error);
             // Don't allow update if we can't verify stock
             this.message.error('Lỗi kiểm tra số lượng tồn. Vui lòng thử lại');
             item.quantity = oldQuantity; // Revert to old quantity
@@ -363,12 +299,9 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
   ): void {
     // Calculate delta (change amount): new - old
     const delta = quantity - oldQuantity;
-    console.log('📝 oldQuantity:', oldQuantity, 'newQuantity:', quantity);
-    console.log('📝 delta:', delta, '(', quantity, '-', oldQuantity, ')');
 
     // If no change, don't call API
     if (delta === 0) {
-      console.log('📝 No change in quantity, skipping update');
       return;
     }
 
@@ -378,19 +311,14 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
-          console.log('✅ updateCartItem response:', response);
-          console.log('✅ Response code:', response.code);
           if (response.code === 1000) {
-            console.log('✅ Update successful');
             // Update local item with NEW quantity (not delta)
             item.quantity = quantity;
             item.totalPrice = item.price * quantity;
             this.quantityBeforeEdit.set(cartItemId, quantity); // Update map for future changes
             this.message.success('Cập nhật số lượng thành công!');
             this.cdr.markForCheck();
-            console.log('✅ UI updated with new quantity:', quantity);
           } else {
-            console.error('❌ Response code is not 1000');
             // Revert quantity if failed
             item.quantity = oldQuantity;
             this.message.error('Cập nhật thất bại!');
@@ -398,9 +326,6 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
           }
         },
         error: (error: any) => {
-          console.error('❌ Error updating quantity:', error);
-          console.error('❌ Error status:', error.status);
-          console.error('❌ Error URL:', error.url);
           // Revert quantity if failed
           item.quantity = oldQuantity;
           this.message.error('Lỗi cập nhật số lượng!');
@@ -410,16 +335,11 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
   }
 
   removeItem(itemId: string | number): void {
-    console.log('🗑️ Removing item:', itemId);
-    console.log('🗑️ itemId type:', typeof itemId);
-    console.log('🗑️ Converting to string:', String(itemId));
-
     const isLoggedIn = this.authService.isAuthenticated();
     const idToDelete = String(itemId);
 
     if (!isLoggedIn) {
       // Remove from local cart
-      console.log('📱 Removing from local cart...');
       this.cartService.removeFromLocalCart(idToDelete);
       this.loadLocalCart();
       this.message.success('Đã xóa khỏi giỏ hàng!');
@@ -432,22 +352,13 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
-          console.log('✅ Item removed response:', response);
-          console.log('✅ Response code:', response.code);
           if (response.code === 1000) {
-            console.log('✅ Removal successful, reloading cart...');
             // Reload cart data to sync
             this.loadCart();
           } else {
-            console.error('❌ Response code is not 1000');
           }
         },
-        error: (error: any) => {
-          console.error('❌ Error removing item:', error);
-          console.error('❌ Error status:', error.status);
-          console.error('❌ Error URL:', error.url);
-          console.error('❌ Full error:', error);
-        },
+        error: (error: any) => {},
       });
   }
 

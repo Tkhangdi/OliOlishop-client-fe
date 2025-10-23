@@ -29,6 +29,7 @@ export class AuthService {
 
   private readonly API_URL = environment.API_DOMAIN;
   private readonly TOKEN_KEY = 'client_access_token';
+  private readonly REFRESH_TOKEN_KEY = 'client_refresh_token';
   private readonly USER_KEY = 'client_user_info';
 
   private currentUserSubject = new BehaviorSubject<any>(
@@ -73,6 +74,7 @@ export class AuthService {
       .pipe(
         tap(() => {
           localStorage.removeItem(this.TOKEN_KEY);
+          localStorage.removeItem(this.REFRESH_TOKEN_KEY);
           localStorage.removeItem(this.USER_KEY);
           this.currentUserSubject.next(null);
           this.router.navigate(['/auth/login']);
@@ -80,6 +82,7 @@ export class AuthService {
         catchError(error => {
           // Vẫn clear local storage nếu lỗi
           localStorage.removeItem(this.TOKEN_KEY);
+          localStorage.removeItem(this.REFRESH_TOKEN_KEY);
           localStorage.removeItem(this.USER_KEY);
           this.currentUserSubject.next(null);
           this.router.navigate(['/auth/login']);
@@ -94,6 +97,10 @@ export class AuthService {
 
   setToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
+  }
+
+  setRefreshToken(refreshToken: string): void {
+    localStorage.setItem(this.REFRESH_TOKEN_KEY, refreshToken);
   }
 
   setUser(user: any): void {
@@ -127,13 +134,13 @@ export class AuthService {
         tap(response => {
           if (response.code === 1000 && response.result.accessToken) {
             this.setToken(response.result.accessToken);
+            if (response.result.refreshToken) {
+              this.setRefreshToken(response.result.refreshToken);
+            }
             // Update user info nếu cần
             const currentUser = this.getCurrentUser();
             if (currentUser) {
               currentUser.accessToken = response.result.accessToken;
-              if (response.result.refreshToken) {
-                currentUser.refreshToken = response.result.refreshToken;
-              }
               this.setUser(currentUser);
               this.currentUserSubject.next(currentUser);
             }
@@ -142,6 +149,7 @@ export class AuthService {
         catchError(error => {
           // Nếu refresh token hết hạn, logout
           localStorage.removeItem(this.TOKEN_KEY);
+          localStorage.removeItem(this.REFRESH_TOKEN_KEY);
           localStorage.removeItem(this.USER_KEY);
           this.currentUserSubject.next(null);
           this.router.navigate(['/auth/login']);

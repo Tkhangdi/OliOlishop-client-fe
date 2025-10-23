@@ -40,50 +40,41 @@ export class CategoryComponent implements OnInit {
   loading = false;
 
   ngOnInit() {
-    console.log('🎯 Category component initialized');
     this.loadCategories();
 
     // Listen to query params for categoryId
     this.route.queryParams.subscribe(params => {
       const categoryId = params['categoryId'];
       if (categoryId && this.categories.length > 0) {
-        console.log('🔍 Query param categoryId detected:', categoryId);
         this.selectCategoryById(categoryId);
       }
     });
   }
 
   loadCategories() {
-    console.log('📥 Starting to load categories...');
     this.loading = true;
     this.cdr.detectChanges();
 
     this.categoryService.getCategories().subscribe({
       next: response => {
-        console.log('✅ Categories response received:', response);
         if (response.code === 1000) {
           // Process the full category tree with nested children
           this.categories = this.processCategories(response.result);
-          console.log('📋 Categories loaded:', this.categories.length, 'items');
-          console.log('🌳 Full category tree:', this.categories);
 
           // Check if there's a categoryId in query params
           const categoryId = this.route.snapshot.queryParams['categoryId'];
           if (categoryId) {
-            console.log('🔍 Initial categoryId from query param:', categoryId);
             this.selectCategoryById(categoryId);
           } else {
             // Auto-select first leaf category for better UX
             this.autoSelectFirstLeafCategory();
           }
         } else {
-          console.warn('⚠️ Response code is not 1000:', response.code);
         }
         this.loading = false;
         this.cdr.detectChanges();
       },
       error: error => {
-        console.error('❌ Error loading categories:', error);
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -103,7 +94,6 @@ export class CategoryComponent implements OnInit {
   private autoSelectFirstLeafCategory() {
     const firstLeaf = this.findFirstLeafCategory(this.categories);
     if (firstLeaf) {
-      console.log('🎯 Auto-selecting first leaf category:', firstLeaf.name);
       this.selectCategoryWithPath(firstLeaf);
     }
   }
@@ -135,14 +125,6 @@ export class CategoryComponent implements OnInit {
     // Auto-expand parent categories to show the selected category
     this.expandPathToCategory(category.id);
 
-    console.log(
-      '🥖 Category breadcrumb path:',
-      this.categoryPath.map(c => c.name).join(' → ')
-    );
-    console.log(
-      '📦 Sending to show-product component:',
-      this.selectedCategoryId
-    );
     this.cdr.detectChanges();
   }
 
@@ -222,10 +204,6 @@ export class CategoryComponent implements OnInit {
 
     // Toggle expand/collapse for non-leaf categories
     category.expanded = !category.expanded;
-    console.log(
-      category.expanded ? '� Expanded category:' : '📉 Collapsed category:',
-      category.name
-    );
 
     this.cdr.detectChanges();
   }
@@ -242,7 +220,6 @@ export class CategoryComponent implements OnInit {
       categories.forEach(cat => {
         if (cat.id !== targetId && cat.expanded) {
           cat.expanded = false;
-          console.log('📉 Auto-closed sibling category:', cat.name);
         }
       });
       return true; // Found and processed
@@ -272,10 +249,8 @@ export class CategoryComponent implements OnInit {
   private selectCategoryById(categoryId: string) {
     const category = this.findCategoryInTree(this.categories, categoryId);
     if (category) {
-      console.log('✅ Found category by ID:', category.name);
       this.selectCategoryWithPath(category);
     } else {
-      console.warn('⚠️ Category not found for ID:', categoryId);
       // Fallback to auto-select first leaf
       this.autoSelectFirstLeafCategory();
     }

@@ -38,40 +38,40 @@ export class LocationService {
   /**
    * Load all location data from JSON files (on demand only)
    */
-  private loadAllData(): void {
-    this.http
-      .get<Province[]>('/oliolishop/assets/location/ghn_provinces.json')
-      .subscribe({
-        next: data => {
-          this.provinces$.next(data);
-        },
-        error: error => {
-          // Error loading provinces
-        },
-      });
+  // private loadAllData(): void {
+  //   this.http
+  //     .get<Province[]>('/oliolishop/assets/location/ghn_provinces.json')
+  //     .subscribe({
+  //       next: data => {
+  //         this.provinces$.next(data);
+  //       },
+  //       error: error => {
+  //         // Error loading provinces
+  //       },
+  //     });
 
-    this.http
-      .get<District[]>('/oliolishop/assets/location/ghn_districts.json')
-      .subscribe({
-        next: data => {
-          this.districts$.next(data);
-        },
-        error: error => {
-          // Error loading districts
-        },
-      });
+  //   this.http
+  //     .get<District[]>('/oliolishop/assets/location/ghn_districts.json')
+  //     .subscribe({
+  //       next: data => {
+  //         this.districts$.next(data);
+  //       },
+  //       error: error => {
+  //         // Error loading districts
+  //       },
+  //     });
 
-    this.http
-      .get<Ward[]>('/oliolishop/assets/location/ghn_wards.json')
-      .subscribe({
-        next: data => {
-          this.wards$.next(data);
-        },
-        error: error => {
-          // Error loading wards
-        },
-      });
-  }
+  //   this.http
+  //     .get<Ward[]>('/oliolishop/assets/location/ghn_wards.json')
+  //     .subscribe({
+  //       next: data => {
+  //         this.wards$.next(data);
+  //       },
+  //       error: error => {
+  //         // Error loading wards
+  //       },
+  //     });
+  // }
 
   /**
    * Get all provinces

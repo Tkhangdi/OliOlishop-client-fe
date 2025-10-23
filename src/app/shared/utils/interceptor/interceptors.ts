@@ -45,9 +45,8 @@ export const interceptors: HttpInterceptorFn = (
   const showLoading = req.context.get(SHOW_LOADING);
   const showApiMessage = req.context.get(SHOW_API_MESSAGE);
   const showApiErrorMessage = req.context.get(SHOW_API_ERROR_MESSAGE);
-  // Get token từ localStorage trực tiếp hoặc từ lsStore
-  const token =
-    localStorage.getItem('client_access_token') || lsStore.get('token');
+  // Get token từ localStorage
+  const token = localStorage.getItem('client_access_token');
   const requireAuth = req.context.get(REQUIRE_AUTH);
   const apiDomain = environment.API_DOMAIN;
 
@@ -151,7 +150,7 @@ export const interceptors: HttpInterceptorFn = (
                   isRefreshing$.next(false);
                   // Refresh token failed, clear storage và redirect
                   localStorage.removeItem('client_access_token');
-                  lsStore.remove('token');
+                  localStorage.removeItem('client_refresh_token');
                   router.navigate(['/auth/login']);
                   return EMPTY;
                 })
@@ -181,7 +180,7 @@ export const interceptors: HttpInterceptorFn = (
 
           // Nếu là refresh endpoint mà vẫn 401, logout
           localStorage.removeItem('client_access_token');
-          lsStore.remove('token');
+          localStorage.removeItem('client_refresh_token');
           router.navigate(['/auth/login']);
           return EMPTY;
         }

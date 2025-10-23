@@ -3,7 +3,7 @@ export interface Address {
   name: string;
   phoneNumber: string;
   detailAddress: string;
-  default: boolean;
+  defaultAddress: boolean;
   wardId?: string;
   province?: {
     id: string;
