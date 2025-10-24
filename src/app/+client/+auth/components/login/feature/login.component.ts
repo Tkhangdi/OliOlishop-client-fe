@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   inject,
   OnInit,
@@ -14,6 +15,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { NzMessageModule, NzMessageService } from 'ng-zorro-antd/message';
+import { finalize } from 'rxjs';
 
 import { FormValidationService } from '../../../../../shared/data-access/service/form-validation.service';
 import { LoginRequest } from '../../../../../shared/data-access/model/login.model';
@@ -23,6 +25,7 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -39,6 +42,7 @@ import { NzDividerModule } from 'ng-zorro-antd/divider';
     NzCheckboxModule,
     NzMessageModule,
     NzDividerModule,
+    RouterModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,6 +51,7 @@ export class LoginComponent implements OnInit {
   passwordVisible = false;
   loading = false;
   private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
 
   constructor(
     private fb: FormBuilder,
@@ -81,23 +86,41 @@ export class LoginComponent implements OnInit {
     this.loading = true;
     const loginData: LoginRequest = this.buildLoginRequest();
 
-    this.authService.login(loginData).subscribe({
-      next: response => {
-        this.loading = false;
-        this.message.success('Đăng nhập thành công!');
-        // AuthService sẽ tự động chuyển hướng đến /home
-      },
-      error: error => {
-        this.loading = false;
-        const errorMessage =
-          error.error?.message ||
-          'Đăng nhập thất bại! Vui lòng kiểm tra lại thông tin đăng nhập.';
-        this.message.error(errorMessage);
-      },
-    });
-  }
-  onForgotPassword(): void {
-    this.message.info('Chức năng quên mật khẩu sẽ được triển khai sớm!');
+    this.authService
+      .login(loginData)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: response => {
+          // Kiểm tra response code
+          if (response.code === 1000) {
+            this.message.success('Đăng nhập thành công!');
+          } else {
+            // Response trả về nhưng không thành công
+            const errorMsg = response.message || 'Đăng nhập thất bại!';
+            this.message.error(errorMsg);
+          }
+        },
+        error: error => {
+          // Error message có thể nằm ở nhiều chỗ khác nhau
+          let errorMessage = 'Đăng nhập thất bại!';
+
+          if (error.error?.message) {
+            errorMessage = error.error.message;
+          } else if (error.message && !error.message.includes('Http failure')) {
+            errorMessage = error.message;
+          } else if (error.statusText) {
+            errorMessage = error.statusText;
+          }
+
+          this.message.error(errorMessage);
+        },
+        complete: () => {},
+      });
   }
 
   onGoogleLogin(): void {

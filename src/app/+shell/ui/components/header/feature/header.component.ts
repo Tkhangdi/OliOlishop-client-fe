@@ -3,29 +3,72 @@ import {
   ChangeDetectionStrategy,
   signal,
   inject,
+  OnInit,
+  OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzHeaderComponent } from 'ng-zorro-antd/layout';
+import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
+import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { HeaderMenuEnum } from '../data-access/enum/header.enum';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../../../shared/data-access/api/auth.service';
+import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, NzDrawerModule, NzIconModule, NzHeaderComponent],
+  imports: [
+    CommonModule,
+    NzDrawerModule,
+    NzIconModule,
+    NzHeaderComponent,
+    NzDropDownModule,
+    NzAvatarModule,
+  ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit, OnDestroy {
   readonly HeaderMenuEnum = HeaderMenuEnum;
   private router = inject(Router);
+  private authService = inject(AuthService);
+  private cartPreviewService = inject(CartPreviewService);
+  private destroy$ = new Subject<void>();
 
   cartCount = signal(0);
   drawerVisible = signal(false);
   activeMenu = signal(HeaderMenuEnum.HOME);
+  currentUser = signal<any>(null);
+  isLoggedIn = signal(false);
+
+  ngOnInit(): void {
+    // Subscribe to auth state changes
+    this.authService.currentUser$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(user => {
+        this.currentUser.set(user);
+        this.isLoggedIn.set(!!user);
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  getUserAvatar(): string {
+    const username = this.currentUser()?.username || 'User';
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=7e22ce&color=fff`;
+  }
+
+  getUserDisplayName(): string {
+    return this.currentUser()?.username || 'User';
+  }
 
   openDrawer(): void {
     this.drawerVisible.set(true);
@@ -54,5 +97,27 @@ export class HeaderComponent {
 
   navigateToLogin(): void {
     this.router.navigate(['/auth/login']);
+  }
+
+  navigateToProfile(): void {
+    this.router.navigate(['/profile']);
+  }
+
+  onLogout(): void {
+    this.authService.logout().subscribe({
+      next: () => {
+        // Logout successful, navigation handled in auth service
+      },
+      error: () => {
+        // Error handling in auth service
+      },
+    });
+  }
+
+  toggleCartPreview(): void {
+    // Only toggle preview if not already on cart page
+    if (!this.router.url.includes('/cart')) {
+      this.cartPreviewService.togglePreview();
+    }
   }
 }

@@ -8,6 +8,7 @@ import {
   HttpClient,
   provideHttpClient,
   withInterceptors,
+  withXsrfConfiguration,
 } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 
@@ -26,7 +27,13 @@ export const shellConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(shellRoutes),
     provideAnimations(),
-    provideHttpClient(withInterceptors([interceptors])),
+    provideHttpClient(
+      withInterceptors([interceptors])
+      // withXsrfConfiguration({
+      //   cookieName: 'XSRF-TOKEN',
+      //   headerName: 'X-XSRF-TOKEN',
+      // })
+    ),
     provideNzI18n(en_US),
     provideNzIcons(icons),
   ],

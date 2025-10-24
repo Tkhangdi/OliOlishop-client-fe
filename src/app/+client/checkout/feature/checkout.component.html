@@ -1,0 +1,259 @@
+<div class="checkout-container" *ngIf="!loading; else loadingTemplate">
+  <div class="checkout-content">
+    <!-- Header -->
+    <div class="checkout-header">
+      <h2>Đơn hàng của bạn</h2>
+    </div>
+
+    <!-- Main Content -->
+    <div class="checkout-main">
+      <!-- Left Column: Products, Address, Voucher -->
+      <div class="checkout-left">
+        <!-- Address Section -->
+        <div class="section">
+          <div class="section-header">
+            <h3>Địa chỉ nhận hàng</h3>
+            <button nz-button nzType="link" (click)="toggleAddressList()">
+              {{ showAddressList ? 'Ẩn' : 'Thay đổi' }}
+            </button>
+          </div>
+          <div class="address-list-container" *ngIf="showAddressList">
+            <div
+              class="address-item"
+              *ngFor="let addr of addresses"
+              (click)="selectAddress(addr)"
+            >
+              <div class="radio-wrapper">
+                <input
+                  type="radio"
+                  [checked]="selectedAddress?.id === addr.id"
+                  (change)="selectAddress(addr)"
+                  [id]="'address-' + addr.id"
+                />
+                <label [for]="'address-' + addr.id"></label>
+              </div>
+              <div class="address-content">
+                <div class="address-header">
+                  <p class="address-name">{{ addr.name }}</p>
+                  <p class="address-phone">{{ addr.phoneNumber }}</p>
+                </div>
+                <p class="address-detail">
+                  {{ addr.detailAddress }}, {{ addr.ward?.name }},
+                  {{ addr.district?.name }}, {{ addr.province?.name }}
+                </p>
+                <span class="badge" *ngIf="addr.defaultAddress">Mặc định</span>
+              </div>
+              <button nz-button nzType="link" class="update-btn">
+                Cập nhật
+              </button>
+            </div>
+          </div>
+          <div
+            class="address-selected"
+            *ngIf="!showAddressList && selectedAddress"
+          >
+            <div class="address-content-summary">
+              <p class="address-name">{{ selectedAddress.name }}</p>
+              <p class="address-phone">{{ selectedAddress.phoneNumber }}</p>
+              <p class="address-detail">
+                {{ selectedAddress.detailAddress }},
+                {{ selectedAddress.ward?.name }},
+                {{ selectedAddress.district?.name }},
+                {{ selectedAddress.province?.name }}
+              </p>
+              <span class="badge" *ngIf="selectedAddress.defaultAddress"
+                >Mặc định</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <nz-divider></nz-divider>
+
+        <!-- Products Section -->
+        <div class="section">
+          <h3>Sản phẩm</h3>
+          <div
+            class="products-list"
+            *ngIf="items.length > 0; else emptyProducts"
+          >
+            <div class="product-item" *ngFor="let item of items">
+              <div class="product-image">
+                <img [src]="getImagePath(item.thumbnail)" [alt]="item.name" />
+              </div>
+              <div class="product-info">
+                <h4>{{ item.name }}</h4>
+                <p class="variant">{{ item.variant }}</p>
+                <p class="quantity">Số lượng: {{ item.quantity }}</p>
+                <p class="unit-price">
+                  Đơn giá: {{ formatCurrency(item.price) }}
+                </p>
+              </div>
+              <div class="product-price">
+                <p class="total-price">{{ formatCurrency(item.totalPrice) }}</p>
+              </div>
+            </div>
+          </div>
+          <ng-template #emptyProducts>
+            <nz-empty nzNotFoundContent="Không có sản phẩm"></nz-empty>
+          </ng-template>
+        </div>
+
+        <nz-divider></nz-divider>
+
+        <!-- Voucher Section -->
+        <div class="section">
+          <div class="section-header">
+            <h3>Voucher của Shop</h3>
+            <button nz-button nzType="link" (click)="toggleVoucherList()">
+              {{ showVoucherList ? 'Ẩn' : 'Chọn Voucher' }}
+            </button>
+          </div>
+          <div class="voucher-list-container" *ngIf="showVoucherList">
+            <div class="voucher-item" (click)="selectVoucher(null)">
+              <div class="radio-wrapper">
+                <input
+                  type="radio"
+                  [checked]="selectedVoucher === null"
+                  (change)="selectVoucher(null)"
+                  id="voucher-none"
+                />
+                <label for="voucher-none"></label>
+              </div>
+              <div class="voucher-content">
+                <p class="voucher-name">Không sử dụng Voucher</p>
+              </div>
+            </div>
+
+            <div class="voucher-divider"></div>
+
+            <div
+              class="voucher-item"
+              *ngFor="let voucher of vouchers"
+              (click)="selectVoucher(voucher)"
+            >
+              <div class="radio-wrapper">
+                <input
+                  type="radio"
+                  [checked]="selectedVoucher?.id === voucher.id"
+                  (change)="selectVoucher(voucher)"
+                  [id]="'voucher-' + voucher.id"
+                />
+                <label [for]="'voucher-' + voucher.id"></label>
+              </div>
+              <div class="voucher-content">
+                <h4>{{ voucher.name }}</h4>
+                <p class="voucher-code">{{ voucher.voucherCode }}</p>
+                <p class="voucher-discount">
+                  Giảm {{ voucher.discountPercent }}% - Tối đa
+                  {{ formatCurrency(voucher.maxDiscountValue) }}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            class="voucher-selected"
+            *ngIf="!showVoucherList && selectedVoucher"
+          >
+            <div class="voucher-content-summary">
+              <h4>{{ selectedVoucher.name }}</h4>
+              <p class="voucher-code">{{ selectedVoucher.voucherCode }}</p>
+              <p class="voucher-discount">
+                Giảm {{ selectedVoucher.discountPercent }}% - Tối đa
+                {{ formatCurrency(selectedVoucher.maxDiscountValue) }}
+              </p>
+            </div>
+          </div>
+          <div
+            class="voucher-no-selected"
+            *ngIf="!showVoucherList && !selectedVoucher"
+          >
+            <p>Chưa chọn voucher</p>
+          </div>
+        </div>
+
+        <nz-divider></nz-divider>
+
+        <!-- Payment Method Section -->
+        <div class="section">
+          <h3>Phương thức thanh toán</h3>
+          <div class="payment-method">
+            <div
+              class="payment-item"
+              *ngFor="let method of paymentMethods"
+              [class.selected]="selectedPaymentMethod?.id === method.id"
+            >
+              <img [src]="method.iconUrl" [alt]="method.name" />
+              <div class="payment-info">
+                <p class="payment-name">{{ method.name }}</p>
+                <p class="payment-desc">{{ method.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Summary -->
+      <div class="checkout-right">
+        <div class="order-summary">
+          <h3>Chi tiết thanh toán</h3>
+
+          <div class="summary-row">
+            <span>Tổng tiền hàng</span>
+            <span>{{ formatCurrency(totalAmount) }}</span>
+          </div>
+
+          <div class="summary-row" *ngIf="feeShip > 0">
+            <span>Phí vận chuyển</span>
+            <span>{{ formatCurrency(feeShip) }}</span>
+          </div>
+
+          <div class="summary-row discount" *ngIf="discountAmount > 0">
+            <span>Voucher giảm</span>
+            <span>-{{ formatCurrency(discountAmount) }}</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row final-payment">
+            <span>Tổng thanh toán</span>
+            <span class="total-amount">{{ formatCurrency(finalAmount) }}</span>
+          </div>
+
+          <div class="delivery-info">
+            <p class="label">Dự kiến giao hàng:</p>
+            <p class="date">
+              {{ expectedDeliveryTime | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+
+          <div class="actions">
+            <button
+              nz-button
+              nzType="primary"
+              nzSize="large"
+              class="btn-place-order"
+              (click)="placeOrder()"
+            >
+              Đặt hàng
+            </button>
+            <button
+              nz-button
+              nzSize="large"
+              class="btn-back"
+              (click)="backToCart()"
+            >
+              Quay lại giỏ hàng
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <nz-spin nzSimple nzSize="large"></nz-spin>
+  </div>
+</ng-template>

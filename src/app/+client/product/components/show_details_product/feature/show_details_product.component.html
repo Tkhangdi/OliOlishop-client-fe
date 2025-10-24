@@ -115,10 +115,16 @@
 
         <!-- Price -->
         <div class="price-section">
-          <span class="current-price">{{
+          <span class="current-price" *ngIf="selectedSku">{{
+            formatPrice(selectedSku.originalPrice)
+          }}</span>
+          <span class="current-price" *ngIf="!selectedSku">{{
             formatPrice(productDetail.originalPrice)
           }}</span>
-          <span class="original-price" *ngIf="productDetail.discountRate > 0">
+          <span
+            class="original-price"
+            *ngIf="productDetail.discountRate && productDetail.discountRate > 0"
+          >
             {{
               formatPrice(
                 productDetail.originalPrice / (1 - productDetail.discountRate)
@@ -128,13 +134,36 @@
         </div>
 
         <!-- Stock Status -->
-        <div class="stock-status">
+        <div class="stock-status" *ngIf="selectedSku">
+          <nz-icon
+            *ngIf="getSkuStock(selectedSku) > 0"
+            nzType="check-circle"
+            nzTheme="fill"
+            class="stock-icon"
+          ></nz-icon>
+          <nz-icon
+            *ngIf="getSkuStock(selectedSku) === 0"
+            nzType="close-circle"
+            nzTheme="fill"
+            class="stock-icon out-of-stock-icon"
+          ></nz-icon>
+          <span *ngIf="getSkuStock(selectedSku) > 0">
+            Còn {{ getSkuStock(selectedSku) }} sản phẩm - Sẵn sàng giao hàng
+          </span>
+          <span
+            *ngIf="getSkuStock(selectedSku) === 0"
+            class="out-of-stock-text"
+          >
+            Hết hàng
+          </span>
+        </div>
+        <div class="stock-status" *ngIf="!selectedSku">
           <nz-icon
             nzType="check-circle"
             nzTheme="fill"
             class="stock-icon"
           ></nz-icon>
-          Còn hàng - Sẵn sàng giao hàng
+          Sẵn sàng giao hàng
         </div>
 
         <!-- Size/Color Selection - Group by attribute name -->
@@ -160,32 +189,72 @@
                   class="sku-image"
                 />
                 <span class="sku-label">{{ attr.value }}</span>
+                <span
+                  class="sku-info"
+                  *ngIf="getSkuInfoByAttr(group.name, attr.id) as skuInfo"
+                >
+                  <span class="sku-price">{{
+                    formatPrice(skuInfo.price)
+                  }}</span>
+                  <span class="sku-stock" *ngIf="skuInfo.stock > 0">
+                    <!-- còn {{ skuInfo.stock }} -->
+                  </span>
+                  <span
+                    class="sku-stock out-of-stock"
+                    *ngIf="skuInfo.stock === 0"
+                  >
+                    hết hàng
+                  </span>
+                </span>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Action Buttons -->
-        <div class="action-buttons">
-          <button
-            nz-button
-            nzType="default"
-            nzSize="large"
-            class="add-to-cart-btn"
-            (click)="onAddToCart()"
-          >
-            <nz-icon nzType="shopping-cart" nzTheme="outline"></nz-icon>
-            Thêm vào giỏ hàng
-          </button>
-          <button
-            nz-button
-            nzType="primary"
-            nzSize="large"
-            class="buy-now-btn"
-            (click)="onBuyNow()"
-          >
-            Mua ngay
-          </button>
+        <div class="quantity-and-actions">
+          <!-- Quantity Section -->
+          <div class="quantity-section">
+            <label class="quantity-label">Số lượng:</label>
+            <nz-input-number
+              class="quantity-input"
+              [(ngModel)]="quantity"
+              [nzMin]="minQuantity"
+              [nzMax]="maxQuantity"
+              [nzStep]="1"
+              [nzDisabled]="!selectedSku || getSkuStock(selectedSku) === 0"
+            ></nz-input-number>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button
+              nz-button
+              nzType="default"
+              nzSize="large"
+              class="add-to-cart-btn"
+              (click)="onAddToCart()"
+              [disabled]="!selectedSku || getSkuStock(selectedSku) === 0"
+            >
+              <nz-icon nzType="shopping-cart" nzTheme="outline"></nz-icon>
+              Thêm vào giỏ hàng
+            </button>
+          </div>
+
+          <!-- Buy Now Button -->
+          <div class="buy-now-section">
+            <button
+              nz-button
+              nzType="primary"
+              nzSize="large"
+              class="buy-now-btn"
+              (click)="onBuyNow()"
+              nzBlock
+              [disabled]="!selectedSku || getSkuStock(selectedSku) === 0"
+            >
+              Mua ngay
+            </button>
+          </div>
         </div>
 
         <!-- Short Description -->

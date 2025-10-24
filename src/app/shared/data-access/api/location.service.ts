@@ -1,0 +1,102 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+export interface Province {
+  ProvinceID: number;
+  ProvinceName: string;
+  Code?: string;
+  Status?: number;
+}
+
+export interface District {
+  DistrictID: number;
+  ProvinceID: number;
+  DistrictName: string;
+  Status?: number;
+}
+
+export interface Ward {
+  WardCode: string;
+  DistrictID: number;
+  WardName: string;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class LocationService {
+  private provinces$ = new BehaviorSubject<Province[]>([]);
+  private districts$ = new BehaviorSubject<District[]>([]);
+  private wards$ = new BehaviorSubject<Ward[]>([]);
+
+  constructor(private http: HttpClient) {
+    // Don't load data in constructor - load on demand when needed
+  }
+
+  /**
+   * Load all location data from JSON files (on demand only)
+   */
+  // private loadAllData(): void {
+  //   this.http
+  //     .get<Province[]>('/oliolishop/assets/location/ghn_provinces.json')
+  //     .subscribe({
+  //       next: data => {
+  //         this.provinces$.next(data);
+  //       },
+  //       error: error => {
+  //         // Error loading provinces
+  //       },
+  //     });
+
+  //   this.http
+  //     .get<District[]>('/oliolishop/assets/location/ghn_districts.json')
+  //     .subscribe({
+  //       next: data => {
+  //         this.districts$.next(data);
+  //       },
+  //       error: error => {
+  //         // Error loading districts
+  //       },
+  //     });
+
+  //   this.http
+  //     .get<Ward[]>('/oliolishop/assets/location/ghn_wards.json')
+  //     .subscribe({
+  //       next: data => {
+  //         this.wards$.next(data);
+  //       },
+  //       error: error => {
+  //         // Error loading wards
+  //       },
+  //     });
+  // }
+
+  /**
+   * Get all provinces
+   */
+  getProvinces(): Observable<Province[]> {
+    return this.provinces$.asObservable();
+  }
+
+  /**
+   * Get districts by province
+   */
+  getDistrictsByProvince(provinceId: number): Observable<District[]> {
+    return this.districts$
+      .asObservable()
+      .pipe(
+        map(districts => districts.filter(d => d.ProvinceID === provinceId))
+      );
+  }
+
+  /**
+   * Get wards by district
+   */
+  getWardsByDistrict(districtId: number): Observable<Ward[]> {
+    return this.wards$
+      .asObservable()
+      .pipe(map(wards => wards.filter(w => w.DistrictID === districtId)));
+  }
+}

@@ -1,0 +1,85 @@
+<div class="profile-container">
+  <!-- Sidebar trái -->
+  <aside class="sidebar">
+    <div class="user-info">
+      <div class="avatar">
+        <img [src]="getUserAvatar()" [alt]="getUserDisplayName()" />
+      </div>
+      <div class="user-details">
+        <h4>{{ getUserDisplayName() }}</h4>
+        <a (click)="navigateTo('/profile/information')" style="cursor: pointer"
+          >Sửa Hồ Sơ</a
+        >
+      </div>
+    </div>
+
+    <nav class="menu">
+      <ul>
+        <li (click)="navigateTo('/notifications')">
+          <span class="icon"><i class="fa-regular fa-bell"></i></span> Thông Báo
+        </li>
+
+        <!-- Tài khoản -->
+        <li
+          class="has-submenu"
+          [class.open]="openMenu === 'account'"
+          (click)="toggleMenu('account')"
+        >
+          <div class="menu-item">
+            <span class="icon"><i class="fa-regular fa-user"></i></span> Tài
+            Khoản Của Tôi
+          </div>
+          <ul class="submenu" *ngIf="openMenu === 'account'">
+            <li
+              [class.active]="isActive('/profile/information')"
+              (click)="
+                navigateTo('/profile/information'); $event.stopPropagation()
+              "
+            >
+              Hồ Sơ
+            </li>
+            <li>Ngân Hàng</li>
+            <li
+              [class.active]="isActive('/profile/address')"
+              (click)="navigateTo('/profile/address'); $event.stopPropagation()"
+            >
+              Địa Chỉ
+            </li>
+            <li
+              [class.active]="isActive('/profile/change-password')"
+              (click)="
+                navigateTo('/profile/change-password'); $event.stopPropagation()
+              "
+            >
+              Đổi Mật Khẩu
+            </li>
+            <li>Cài Đặt Thông Báo</li>
+            <li>Những Thiết Lập Riêng Tư</li>
+            <li>Thông Tin Cá Nhân</li>
+          </ul>
+        </li>
+
+        <li
+          [class]="isActive('/profile/orders')"
+          (click)="navigateTo('/profile/orders')"
+        >
+          <span class="icon"><i class="fa-solid fa-box"></i></span> Đơn Mua
+        </li>
+
+        <li>
+          <span class="icon"><i class="fa-solid fa-ticket"></i></span> Kho
+          Voucher
+        </li>
+
+        <li>
+          <span class="icon"><i class="fa-solid fa-coins"></i></span> Shopee Xu
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Nội dung phải -->
+  <section class="content">
+    <router-outlet></router-outlet>
+  </section>
+</div>

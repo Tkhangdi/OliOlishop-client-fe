@@ -1,0 +1,376 @@
+.register-container {
+  min-height: 100vh;
+  background: var(
+    --cream-light,
+    #fdfcfa
+  ); // Fallback to custom property for maintainability
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10px 20px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.register-wrapper {
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+  z-index: 10;
+}
+
+.register-header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.logo-icon {
+  font-size: 32px;
+  color: #1890ff;
+}
+
+.system-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: (--color-text-primary);
+  letter-spacing: -0.5px;
+}
+
+.register-form {
+  margin-top: 24px;
+}
+
+.password-toggle {
+  cursor: pointer;
+  color: #bfbfbf;
+  transition: color 0.3s;
+}
+
+.password-toggle:hover {
+  color: #1890ff;
+}
+
+.password-hint {
+  margin-top: 4px;
+
+  small {
+    color: #8c8c8c;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    span[nz-icon] {
+      color: #1890ff;
+    }
+  }
+}
+
+.register-button {
+  width: 100%;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 6px;
+  background: var(--color-brown-red, #a0522d);
+  border: none;
+  box-shadow: 0 2px 8px rgba(160, 82, 45, 0.3);
+  transition: all 0.3s;
+}
+
+.register-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--color-brown-red-hover, #8b4513);
+  box-shadow: 0 4px 12px rgba(160, 82, 45, 0.4);
+}
+
+.register-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+// Social Register Styles
+.social-register {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.google-register-button {
+  width: 100%;
+  height: 48px;
+  background-color: #fff;
+  border: 1px solid #dadce0;
+  color: #3c4043;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #f8f9fa;
+    border-color: #dadce0;
+    color: #3c4043;
+    box-shadow:
+      0 1px 2px 0 rgba(60, 64, 67, 0.3),
+      0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  }
+
+  &:focus {
+    background-color: #f8f9fa;
+    border-color: #4285f4;
+    color: #3c4043;
+    box-shadow:
+      0 1px 2px 0 rgba(60, 64, 67, 0.3),
+      0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  }
+
+  span[nz-icon] {
+    margin-right: 8px;
+    font-size: 16px;
+    color: #4285f4;
+  }
+}
+
+// Login Section
+.login-section {
+  margin-top: 24px;
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.login-text {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.login-link {
+  color: #1890ff;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.3s;
+
+  &:hover {
+    color: #40a9ff;
+    text-decoration: underline;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .register-container {
+    padding: 16px;
+  }
+
+  .register-wrapper {
+    max-width: 100%;
+  }
+
+  .system-title {
+    font-size: 20px;
+  }
+
+  .logo-icon {
+    font-size: 28px;
+  }
+}
+
+/* Form Styling Overrides */
+:host ::ng-deep {
+  .ant-form-item-label > label {
+    color: #444;
+    font-weight: 500;
+  }
+
+  .ant-input-affix-wrapper {
+    border-radius: 6px;
+    border-color: #d9d9d9;
+    transition: all 0.3s;
+  }
+
+  .ant-input-affix-wrapper:focus,
+  .ant-input-affix-wrapper-focused {
+    border-color: #1890ff;
+    box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+  }
+
+  .ant-input {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .ant-input-prefix {
+    color: #bfbfbf;
+  }
+
+  .ant-divider {
+    margin: 16px 0;
+    border-color: #f0f0f0;
+  }
+}
+
+// OTP Modal Wrapper
+.otp-modal-wrapper {
+  padding: 16px 0;
+}
+
+// OTP Header
+.otp-header {
+  text-align: center;
+  margin-bottom: 32px;
+
+  .otp-icon-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    margin-bottom: 16px;
+
+    .otp-icon {
+      font-size: 32px;
+      color: #fff;
+    }
+  }
+
+  .otp-title {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .otp-subtitle {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    color: #666;
+  }
+
+  .otp-email {
+    margin: 0 0 16px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1890ff;
+  }
+
+  .otp-note {
+    margin: 0;
+    padding: 8px 16px;
+    background: #f0f5ff;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #666;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    span[nz-icon] {
+      color: #1890ff;
+    }
+  }
+}
+
+// OTP Form
+.otp-form {
+  margin-top: 24px;
+
+  .otp-input {
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 8px;
+    font-weight: 600;
+    height: 48px;
+  }
+
+  .otp-actions {
+    margin-top: 24px;
+
+    .otp-verify-button {
+      height: 48px;
+      font-size: 16px;
+      font-weight: 500;
+      border-radius: 6px;
+      background: var(--color-brown-red, #a0522d);
+      border: none;
+      box-shadow: 0 2px 8px rgba(160, 82, 45, 0.3);
+      transition: all 0.3s;
+      margin-bottom: 12px;
+
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        background: var(--color-brown-red-hover, #8b4513);
+        box-shadow: 0 4px 12px rgba(160, 82, 45, 0.4);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+
+    .otp-resend-button {
+      color: #1890ff;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 0;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+
+      &:hover {
+        color: #40a9ff;
+      }
+
+      span[nz-icon] {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+// Modal Custom Styles
+:host ::ng-deep {
+  .otp-modal {
+    .ant-modal-content {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .ant-modal-header {
+      display: none;
+    }
+
+    .ant-modal-body {
+      padding: 32px 24px;
+    }
+
+    .ant-modal-close {
+      top: 16px;
+      right: 16px;
+    }
+
+    .ant-modal-close-x {
+      width: 48px;
+      height: 48px;
+      line-height: 48px;
+      font-size: 16px;
+      color: #999;
+
+      &:hover {
+        color: #333;
+      }
+    }
+  }
+}

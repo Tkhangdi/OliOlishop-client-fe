@@ -4,6 +4,14 @@
     <nz-spin nzSize="large" nzTip="Đang tải sản phẩm..."></nz-spin>
   </div>
 
+  <!-- Filter Bar -->
+  <app-product-filter
+    *ngIf="!loading && selectedCategoryId"
+    [selectedCategoryId]="selectedCategoryId"
+    (filterChange)="onFilterChange($event)"
+  >
+  </app-product-filter>
+
   <!-- Empty State -->
   <div
     *ngIf="

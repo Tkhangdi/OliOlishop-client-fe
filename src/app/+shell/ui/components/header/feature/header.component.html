@@ -26,14 +26,55 @@
         nzTheme="outline"
         class="tw-cursor-pointer tw-text-lg hover:tw-text-gray-900 tw-transition-colors"
       ></i>
-      <i
-        nz-icon
-        nzType="user"
-        nzTheme="outline"
-        (click)="navigateToLogin()"
-        class="tw-cursor-pointer tw-text-lg hover:tw-text-gray-900 tw-transition-colors tw-hidden md:tw-inline"
-      ></i>
-      <div class="tw-relative tw-cursor-pointer">
+
+      <!-- User Avatar with Dropdown (when logged in) -->
+      @if (isLoggedIn()) {
+        <div
+          nz-dropdown
+          [nzDropdownMenu]="userMenu"
+          nzPlacement="bottomRight"
+          class="tw-cursor-pointer tw-hidden md:tw-block"
+        >
+          <nz-avatar
+            [nzSize]="32"
+            [nzSrc]="getUserAvatar()"
+            class="hover:tw-ring-2 hover:tw-ring-purple-500 tw-transition-all"
+          ></nz-avatar>
+        </div>
+        <nz-dropdown-menu #userMenu="nzDropdownMenu">
+          <ul nz-menu class="tw-min-w-[200px]">
+            <li nz-menu-item (click)="navigateToProfile()">
+              <i nz-icon nzType="user" nzTheme="outline" class="tw-mr-2"></i>
+              Tài Khoản Của Tôi
+            </li>
+            <li nz-menu-item (click)="navigateToProfile()">
+              <i
+                nz-icon
+                nzType="shopping"
+                nzTheme="outline"
+                class="tw-mr-2"
+              ></i>
+              Đơn Mua
+            </li>
+            <li nz-menu-divider></li>
+            <li nz-menu-item (click)="onLogout()" class="tw-text-red-500">
+              <i nz-icon nzType="logout" nzTheme="outline" class="tw-mr-2"></i>
+              Đăng Xuất
+            </li>
+          </ul>
+        </nz-dropdown-menu>
+      } @else {
+        <!-- Login Icon (when not logged in) -->
+        <i
+          nz-icon
+          nzType="user"
+          nzTheme="outline"
+          (click)="navigateToLogin()"
+          class="tw-cursor-pointer tw-text-lg hover:tw-text-gray-900 tw-transition-colors tw-hidden md:tw-inline"
+        ></i>
+      }
+
+      <div class="tw-relative tw-cursor-pointer" (click)="toggleCartPreview()">
         <i
           nz-icon
           nzType="shopping"
