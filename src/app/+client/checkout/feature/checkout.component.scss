@@ -1,0 +1,638 @@
+.checkout-container {
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding: 20px;
+}
+
+.checkout-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.checkout-header {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+  }
+}
+
+.checkout-main {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.checkout-left {
+  background: white;
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.checkout-right {
+  background: white;
+  border-radius: 4px;
+  padding: 20px;
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+}
+
+.section {
+  margin-bottom: 20px;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 15px 0;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+
+  h3 {
+    margin: 0;
+  }
+
+  button {
+    font-size: 14px;
+    color: #1890ff;
+  }
+}
+
+// Products
+.products-list {
+  .product-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.product-image {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f9f9f9;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.product-info {
+  flex: 1;
+
+  h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    line-height: 1.4;
+  }
+
+  .variant {
+    margin: 4px 0;
+    font-size: 12px;
+    color: #666;
+  }
+
+  .quantity {
+    margin: 4px 0;
+    font-size: 12px;
+    color: #666;
+  }
+}
+
+.product-price {
+  text-align: right;
+  min-width: 100px;
+
+  .unit-price {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    color: #666;
+  }
+
+  .total-price {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ff4d4f;
+  }
+}
+
+// Address
+.address-info {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+
+  .address-name {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .address-phone {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    color: #666;
+  }
+
+  .address-detail {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    color: #999;
+    line-height: 1.4;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    border-radius: 2px;
+    font-size: 11px;
+    color: #d46b08;
+  }
+}
+
+// Voucher
+.voucher-info {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+
+  .voucher-name {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .voucher-discount {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ff4d4f;
+
+    .max-discount {
+      font-size: 12px;
+      color: #666;
+      font-weight: normal;
+      margin-left: 8px;
+    }
+  }
+
+  .voucher-code {
+    margin: 0;
+    font-size: 12px;
+    color: #999;
+  }
+}
+
+.no-voucher {
+  color: #999;
+  font-size: 12px;
+  margin: 0;
+}
+
+// Payment Method
+.payment-method {
+  .payment-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #f0f0f0;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      border-color: #1890ff;
+      background: #f6f8ff;
+    }
+
+    &.selected {
+      border-color: #1890ff;
+      background: #f6f8ff;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+  }
+}
+
+.payment-info {
+  flex: 1;
+
+  .payment-name {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .payment-desc {
+    margin: 0;
+    font-size: 12px;
+    color: #999;
+  }
+}
+
+// Order Summary
+.order-summary {
+  h3 {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+  }
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #666;
+
+  &.discount {
+    color: #ff4d4f;
+  }
+
+  &.final-payment {
+    padding-top: 12px;
+    margin-bottom: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ff4d4f;
+  }
+}
+
+.summary-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 12px 0;
+}
+
+.total-amount {
+  color: #ff4d4f;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.delivery-info {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+
+  .label {
+    margin: 0 0 4px 0;
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .date {
+    margin: 0;
+    font-size: 14px;
+    color: #333;
+    font-weight: 500;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  button {
+    width: 100%;
+    height: 44px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+  }
+
+  .btn-place-order {
+    background: #ff4d4f;
+    border-color: #ff4d4f;
+  }
+
+  .btn-back {
+    border-color: #d9d9d9;
+    color: #333;
+  }
+}
+
+// Address List
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+
+  h3 {
+    margin: 0;
+  }
+
+  button {
+    font-size: 14px;
+    color: #1890ff;
+  }
+}
+
+.address-list-container {
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: 15px;
+}
+
+.address-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background 0.3s ease;
+
+  &:hover {
+    background: #f9f9f9;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.radio-wrapper {
+  flex-shrink: 0;
+  padding-top: 2px;
+
+  input[type='radio'] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: #1890ff;
+  }
+
+  label {
+    display: block;
+    cursor: pointer;
+  }
+}
+
+.address-content {
+  flex: 1;
+
+  .address-header {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .address-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .address-phone {
+    margin: 0;
+    font-size: 14px;
+    color: #666;
+  }
+
+  .address-detail {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    color: #999;
+    line-height: 1.4;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    border-radius: 2px;
+    font-size: 11px;
+    color: #d46b08;
+  }
+}
+
+.update-btn {
+  font-size: 13px;
+  color: #1890ff;
+}
+
+.address-selected {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+
+  .address-content-summary {
+    .address-name {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .address-phone {
+      margin: 0 0 4px 0;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .address-detail {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      color: #999;
+      line-height: 1.4;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #fff7e6;
+      border: 1px solid #ffd591;
+      border-radius: 2px;
+      font-size: 11px;
+      color: #d46b08;
+    }
+  }
+}
+
+// Voucher List
+.voucher-list-container {
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: 15px;
+}
+
+.voucher-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background 0.3s ease;
+
+  &:hover {
+    background: #f9f9f9;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.voucher-content {
+  flex: 1;
+
+  h4 {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .voucher-code {
+    margin: 0 0 4px 0;
+    font-size: 12px;
+    color: #999;
+  }
+
+  .voucher-discount {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ff4d4f;
+  }
+
+  .voucher-name {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+}
+
+.voucher-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 0;
+}
+
+.voucher-selected {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+
+  .voucher-content-summary {
+    h4 {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .voucher-code {
+      margin: 0 0 4px 0;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .voucher-discount {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #ff4d4f;
+    }
+  }
+}
+
+.voucher-no-selected {
+  background: #f9f9f9;
+  padding: 12px;
+  border-radius: 4px;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: #999;
+  }
+}
+
+// Loading
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .checkout-main {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-right {
+    position: static;
+  }
+
+  .product-item {
+    flex-direction: column !important;
+  }
+
+  .product-price {
+    text-align: left;
+  }
+}

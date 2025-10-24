@@ -28,11 +28,11 @@ export const shellConfig: ApplicationConfig = {
     provideRouter(shellRoutes),
     provideAnimations(),
     provideHttpClient(
-      withInterceptors([interceptors]),
-      withXsrfConfiguration({
-        cookieName: 'XSRF-TOKEN',
-        headerName: 'X-XSRF-TOKEN',
-      })
+      withInterceptors([interceptors])
+      // withXsrfConfiguration({
+      //   cookieName: 'XSRF-TOKEN',
+      //   headerName: 'X-XSRF-TOKEN',
+      // })
     ),
     provideNzI18n(en_US),
     provideNzIcons(icons),

@@ -1,0 +1,116 @@
+<div class="confirm-container">
+  <nz-spin
+    [nzSimple]="true"
+    [nzSize]="'large'"
+    [nzSpinning]="loading"
+    *ngIf="loading"
+  >
+  </nz-spin>
+
+  <div class="confirm-content" *ngIf="!loading">
+    <!-- Success State -->
+    <div *ngIf="paymentSuccess" class="success-wrapper">
+      <nz-result
+        nzStatus="success"
+        nzTitle="Thanh toán thành công!"
+        nzSubTitle="Đơn hàng của bạn đã được tạo thành công. Vui lòng chờ xác nhận từ nhà hàng."
+      >
+      </nz-result>
+
+      <div class="success-details">
+        <div class="detail-item">
+          <span class="label">Mã đơn hàng:</span>
+          <span class="value">{{ orderId }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Trạng thái:</span>
+          <span class="value" style="color: #52c41a; font-weight: 600"
+            >Đã thanh toán</span
+          >
+        </div>
+      </div>
+
+      <div class="message-box">
+        <p class="main-message">
+          ✓ Đơn hàng của bạn sẽ sớm được xác nhận và giao đến bạn
+        </p>
+        <p class="sub-message">
+          Bạn sẽ nhận được email xác nhận trong vài phút tới. Hãy kiểm tra email
+          để theo dõi đơn hàng.
+        </p>
+      </div>
+
+      <div class="button-group">
+        <button
+          nz-button
+          nzType="primary"
+          nzSize="large"
+          (click)="viewOrder()"
+          class="btn-view-order"
+        >
+          Xem đơn hàng
+        </button>
+        <button
+          nz-button
+          nzType="default"
+          nzSize="large"
+          (click)="continueShopping()"
+          class="btn-continue"
+        >
+          Tiếp tục mua hàng
+        </button>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!paymentSuccess" class="error-wrapper">
+      <nz-result
+        nzStatus="error"
+        nzTitle="Thanh toán thất bại!"
+        [nzSubTitle]="'Lỗi: ' + errorMessage"
+      >
+      </nz-result>
+
+      <div class="error-details">
+        <div class="detail-item">
+          <span class="label">Mã đơn hàng:</span>
+          <span class="value">{{ orderId }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Trạng thái:</span>
+          <span class="value" style="color: #ff4d4f; font-weight: 600"
+            >Thanh toán thất bại</span
+          >
+        </div>
+      </div>
+
+      <div class="message-box error">
+        <p class="main-message">
+          Giao dịch của bạn không thành công. Vui lòng thử lại hoặc liên hệ với
+          chúng tôi để được hỗ trợ.
+        </p>
+      </div>
+
+      <div class="button-group">
+        <button
+          nz-button
+          nzType="primary"
+          nzSize="large"
+          (click)="goToHome()"
+          class="btn-home"
+        >
+          Quay lại trang chủ
+        </button>
+        <button
+          nz-button
+          nzType="default"
+          nzSize="large"
+          (click)="continueShopping()"
+          class="btn-continue"
+        >
+          Tiếp tục mua hàng
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

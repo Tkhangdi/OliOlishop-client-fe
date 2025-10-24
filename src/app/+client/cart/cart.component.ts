@@ -404,7 +404,21 @@ export class CartComponent implements OnInit, OnDestroy {
       alert('Vui lòng chọn sản phẩm để thanh toán');
       return;
     }
-    // Navigate to checkout page or implement checkout logic
+
+    // Get selected items
+    const selectedItems = this.cartItems.filter(item =>
+      this.selectedItems.has(String(item.id))
+    );
+
+    // Store selected items in sessionStorage for checkout component
+    const cartItemRequests = selectedItems.map(item => ({
+      productSkuId: item.productSkuId,
+      quantity: item.quantity,
+    }));
+
+    sessionStorage.setItem('checkoutItems', JSON.stringify(cartItemRequests));
+
+    // Navigate to checkout page
     this.router.navigate(['/checkout']);
   }
 

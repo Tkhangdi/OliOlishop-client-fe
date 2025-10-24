@@ -47,6 +47,14 @@ const CLIENT_ROUTES: Routes = [
           import('../+client/cart/cart.routes').then(m => m.cartRoutes),
         data: { title: 'Giỏ hàng' },
       },
+      {
+        path: 'checkout',
+        loadChildren: () =>
+          import('../+client/checkout/checkout.routes').then(
+            m => m.checkoutRoutes
+          ),
+        data: { title: 'Thanh toán' },
+      },
     ],
   },
 ];
