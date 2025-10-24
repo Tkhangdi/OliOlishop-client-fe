@@ -120,6 +120,16 @@ export class AuthService {
     return this.currentUserSubject.value;
   }
 
+  // Update current user info (dùng khi profile được update)
+  updateCurrentUser(updatedUser: any): void {
+    const currentUser = this.currentUserSubject.value;
+    if (currentUser) {
+      const mergedUser = { ...currentUser, ...updatedUser };
+      this.setUser(mergedUser);
+      this.currentUserSubject.next(mergedUser);
+    }
+  }
+
   refreshToken(): Observable<ApiResponse<LoginResult>> {
     return this.http
       .post<ApiResponse<LoginResult>>(

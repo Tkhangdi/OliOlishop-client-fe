@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProfileService } from '../../../../shared/data-access/api/profile.service';
 import { ProfileInfo } from '../../../../shared/data-access/model/profile.model';
+import { AuthService } from '../../../../shared/data-access/api/auth.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { SpinnerService } from '../../../../shared/data-access/service/spinner.service';
 import { environment } from '../../../../../environments/environment';
@@ -22,6 +23,7 @@ import { environment } from '../../../../../environments/environment';
 })
 export class ProfileInformationComponent implements OnInit {
   private profileService = inject(ProfileService);
+  private authService = inject(AuthService);
   private message = inject(NzMessageService);
   private spinnerService = inject(SpinnerService);
   private cdr = inject(ChangeDetectorRef);
@@ -149,17 +151,27 @@ export class ProfileInformationComponent implements OnInit {
           this.message.success('Cập nhật thông tin thành công!');
           this.selectedFile = null; // Clear selected file
           this.previewImageUrl.set(null); // Clear preview
+          // Update avatar in AuthService so all components re-render
+          if (response.result?.customerResponse?.image) {
+            this.authService.updateCurrentUser({
+              image: response.result.customerResponse.image,
+            });
+          }
           this.loadProfile(); // Reload profile
         } else {
+          // Show error message from backend
           this.message.error(response.message || 'Cập nhật thất bại');
         }
         this.isSaving.set(false);
         this.spinnerService.hide();
       },
       error: (error: any) => {
-        this.message.error(
-          'Lỗi: ' + (error?.error?.message || 'Không thể cập nhật thông tin')
-        );
+        // Handle error response from backend
+        const errorMessage =
+          error?.error?.message ||
+          error?.error?.result ||
+          'Không thể cập nhật thông tin';
+        this.message.error('Lỗi: ' + errorMessage);
         this.isSaving.set(false);
         this.spinnerService.hide();
       },

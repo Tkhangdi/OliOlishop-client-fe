@@ -103,13 +103,14 @@
 
         <!-- Rating & Sales -->
         <div class="product-meta">
-          <nz-rate
+          <!-- <nz-rate
             [(ngModel)]="ratingValue"
             nzAllowHalf
             [nzDisabled]="true"
           ></nz-rate>
           <span class="rating-text">(5)</span>
-          <nz-divider nzType="vertical"></nz-divider>
+          <nz-divider nzType="vertical"></nz-divider> -->
+
           <span class="sold-count">{{ productDetail.sold }} đã bán</span>
         </div>
 
@@ -169,7 +170,9 @@
         <!-- Size/Color Selection - Group by attribute name -->
         <div class="sku-selection-wrapper" *ngIf="groupedSkuAttrs.length > 0">
           <div class="sku-selection" *ngFor="let group of groupedSkuAttrs">
-            <div class="selection-label">{{ group.name }}</div>
+            <div class="selection-label">
+              {{ formatAttributeName(group.name) }}
+            </div>
             <div class="sku-options">
               <div
                 *ngFor="let attr of group.attrs"
@@ -189,23 +192,6 @@
                   class="sku-image"
                 />
                 <span class="sku-label">{{ attr.value }}</span>
-                <span
-                  class="sku-info"
-                  *ngIf="getSkuInfoByAttr(group.name, attr.id) as skuInfo"
-                >
-                  <span class="sku-price">{{
-                    formatPrice(skuInfo.price)
-                  }}</span>
-                  <span class="sku-stock" *ngIf="skuInfo.stock > 0">
-                    <!-- còn {{ skuInfo.stock }} -->
-                  </span>
-                  <span
-                    class="sku-stock out-of-stock"
-                    *ngIf="skuInfo.stock === 0"
-                  >
-                    hết hàng
-                  </span>
-                </span>
               </div>
             </div>
           </div>
@@ -355,6 +341,11 @@
         </nz-card>
       </div>
     </div>
+  </div>
+
+  <!-- Ratings Section -->
+  <div class="product-ratings-section">
+    <app-rating [productId]="productDetail.id"></app-rating>
   </div>
 </div>
 

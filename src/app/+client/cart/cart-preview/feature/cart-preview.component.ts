@@ -187,17 +187,28 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
             }
 
             this.cdr.markForCheck();
-            if (
-              this.cartData &&
-              this.cartData.cartItems &&
-              this.cartData.cartItems.length > 0
-            ) {
-            }
+          } else {
+            // Handle case khi giỏ trống hoặc không có dữ liệu
+            this.cartData = {
+              cartItems: [],
+              distinctProductCount: 0,
+              totalAmount: 0,
+              totalQuantity: 0,
+            };
+            this.cdr.markForCheck();
           }
           this.loading = false;
           this.cdr.markForCheck();
         },
         error: (error: any) => {
+          // Handle error - set empty cart instead of throwing error
+          console.error('Error loading cart:', error);
+          this.cartData = {
+            cartItems: [],
+            distinctProductCount: 0,
+            totalAmount: 0,
+            totalQuantity: 0,
+          };
           this.loading = false;
           this.cdr.markForCheck();
         },

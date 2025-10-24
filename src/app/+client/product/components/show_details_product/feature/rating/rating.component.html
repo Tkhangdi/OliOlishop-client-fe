@@ -1,0 +1,171 @@
+<div class="rating-container">
+  <!-- Rating Header -->
+  <div class="rating-header">
+    <h2 class="rating-title">ĐÁNH GIÁ SẢN PHẨM</h2>
+
+    <div class="rating-summary">
+      <div class="rating-score">
+        <div class="score-number">
+          {{ averageRating }}
+          <span class="score-total">trên 5</span>
+        </div>
+        <nz-rate
+          [(ngModel)]="averageRating"
+          nzAllowHalf
+          [nzDisabled]="true"
+          [nzCount]="5"
+        ></nz-rate>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="rating-filters">
+        <button
+          nz-button
+          [nzType]="selectedStarFilter === 0 ? 'primary' : 'default'"
+          (click)="selectedStarFilter = 0"
+        >
+          Tất Cả
+        </button>
+        <button
+          nz-button
+          [nzType]="selectedStarFilter === 5 ? 'primary' : 'default'"
+          (click)="selectedStarFilter = 5"
+        >
+          5 Sao ({{ countByStars(5) }})
+        </button>
+        <button
+          nz-button
+          [nzType]="selectedStarFilter === 4 ? 'primary' : 'default'"
+          (click)="selectedStarFilter = 4"
+        >
+          4 Sao ({{ countByStars(4) }})
+        </button>
+        <button
+          nz-button
+          [nzType]="selectedStarFilter === 3 ? 'primary' : 'default'"
+          (click)="selectedStarFilter = 3"
+        >
+          3 Sao ({{ countByStars(3) }})
+        </button>
+        <button
+          nz-button
+          [nzType]="selectedStarFilter === 2 ? 'primary' : 'default'"
+          (click)="selectedStarFilter = 2"
+        >
+          2 Sao ({{ countByStars(2) }})
+        </button>
+        <button
+          nz-button
+          [nzType]="selectedStarFilter === 1 ? 'primary' : 'default'"
+          (click)="selectedStarFilter = 1"
+        >
+          1 Sao ({{ countByStars(1) }})
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <nz-spin nzSize="large" nzTip="Đang tải đánh giá..."></nz-spin>
+  </div>
+
+  <!-- Ratings List -->
+  <div class="ratings-list" *ngIf="!loading && paginatedRatings.length > 0">
+    <div class="rating-item" *ngFor="let rating of paginatedRatings">
+      <!-- Customer Info -->
+      <div class="rating-top">
+        <div class="customer-info">
+          <img
+            [src]="getImagePath(rating.customerAvatarUrl)"
+            [alt]="rating.customerName"
+            class="customer-avatar"
+          />
+          <div class="customer-details">
+            <div class="customer-name">{{ rating.customerName }}</div>
+            <div class="rating-meta">
+              <nz-rate
+                [(ngModel)]="rating.star"
+                nzAllowHalf
+                [nzDisabled]="true"
+                [nzCount]="5"
+              ></nz-rate>
+              <span class="rating-date">{{
+                formatDate(rating.createDate)
+              }}</span>
+              <span class="product-variant" *ngIf="rating.comment">
+                |
+                {{ rating.comment.substring(0, 30) }}...
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating Comment -->
+      <div class="rating-comment" *ngIf="rating.comment">
+        <p>{{ rating.comment }}</p>
+      </div>
+
+      <!-- Rating Images -->
+      <div
+        class="rating-images"
+        *ngIf="rating.attachedImageUrls && rating.attachedImageUrls.length > 0"
+      >
+        <img
+          *ngFor="let imageUrl of rating.attachedImageUrls"
+          [src]="getImagePath(imageUrl)"
+          [alt]="'Hình ảnh đánh giá'"
+          class="rating-image"
+        />
+      </div>
+
+      <!-- Rating Actions -->
+      <div class="rating-actions">
+        <button
+          nz-button
+          nzType="text"
+          [class.liked]="rating.isLiked"
+          (click)="toggleLike(rating)"
+        >
+          <nz-icon
+            [nzType]="rating.isLiked ? 'like' : 'like'"
+            [nzTheme]="rating.isLiked ? 'fill' : 'outline'"
+          ></nz-icon>
+          Hữu ích ({{ rating.likeCount }})
+        </button>
+      </div>
+
+      <!-- Shop Reply -->
+      <div class="shop-reply" *ngIf="rating.shopReply">
+        <div class="shop-reply-header">
+          <nz-icon nzType="shop" nzTheme="outline"></nz-icon>
+          <span class="shop-name">Phản hồi từ Shop</span>
+        </div>
+        <div class="shop-reply-content">{{ rating.shopReply }}</div>
+        <div class="shop-reply-date" *ngIf="rating.replyDate">
+          {{ formatDate(rating.replyDate) }}
+        </div>
+      </div>
+
+      <nz-divider></nz-divider>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-ratings" *ngIf="!loading && filteredRatings.length === 0">
+    <nz-empty nzNotFoundImage="simple" nzNotFoundContent="Chưa có đánh giá nào">
+    </nz-empty>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container" *ngIf="!loading && totalItems > pageSize">
+    <nz-pagination
+      [nzPageIndex]="currentPage"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalItems"
+      (nzPageIndexChange)="onPageChange($event)"
+      nzShowQuickJumper
+    ></nz-pagination>
+  </div>
+</div>

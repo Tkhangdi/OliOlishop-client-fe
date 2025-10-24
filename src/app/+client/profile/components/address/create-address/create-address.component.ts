@@ -352,22 +352,14 @@ export class CreateAddressComponent implements OnInit, OnChanges {
       }
 
       // Build full address logic:
-      // - Nếu là tạo mới: luôn nối (detailAddress + ward + district + province)
-      // - Nếu là cập nhật: chỉ lưu detailAddress đơn (người dùng nhập)
+      // - Gửi chỉ detailAddress đơn, backend sẽ nối
       let detailAddress = formValue.detailAddress.trim();
-
-      if (!this.editingAddress) {
-        // Tạo mới: kết hợp địa chỉ
-        detailAddress = this.buildFullAddress(formValue);
-      } else {
-        // Cập nhật: chỉ lưu chuỗi đơn
-      }
 
       const addressData: CreateAddressRequest = {
         name: formValue.name,
         phoneNumber: formValue.phoneNumber,
         wardId: formValue.wardId,
-        detailAddress: detailAddress,
+        detailAddress: detailAddress, // Chỉ gửi số nhà, tên đường - backend sẽ nối
         isDefault: isDefault,
       };
       this.submitted.emit(addressData);

@@ -24,6 +24,7 @@ import {
   SkuAttr,
   Sku,
 } from '../../../../../shared/data-access/model/product-detail.model';
+import { RatingComponent } from './rating/rating.component';
 import { environment } from '../../../../../../environments/environment';
 
 @Component({
@@ -44,6 +45,7 @@ import { environment } from '../../../../../../environments/environment';
     NzIconModule,
     NzEmptyModule,
     NzInputNumberModule,
+    RatingComponent,
   ],
   templateUrl: './show_details_product.component.html',
   styleUrl: './show_details_product.component.scss',
@@ -334,6 +336,21 @@ export class ShowDetailsProductComponent implements OnInit {
 
   formatPrice(price: number): string {
     return `${price.toLocaleString('vi-VN')}₫`;
+  }
+
+  formatAttributeName(name: string): string {
+    // Map attribute names to Vietnamese labels
+    const attributeNameMap: { [key: string]: string } = {
+      VARIATION: 'Phân loại',
+      Color: 'Màu sắc',
+      'Màu sắc': 'Màu sắc',
+      Size: 'Kích cỡ',
+      'Kích cỡ': 'Kích cỡ',
+      SKU: 'SKU',
+    };
+
+    // Return mapped name or original if not found
+    return attributeNameMap[name] || name;
   }
 
   onAddToCart(): void {
