@@ -14,7 +14,7 @@ import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { HeaderMenuEnum } from '../data-access/enum/header.enum';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../../../shared/data-access/api/auth.service';
+import { AuthService } from '../../../../../+client/+auth/data-access/api/auth.service';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
 import { Subject, takeUntil } from 'rxjs';
 

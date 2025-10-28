@@ -7,7 +7,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { SpinnerComponent } from './shared/ui/components/spinner/spinner.component';
-import { CartPreviewComponent } from './+client/cart/cart-preview/feature/cart-preview.component';
+import { CartPreviewComponent } from './+client/cart/feature/cart-preview/cart-preview.component';
 import { Title } from '@angular/platform-browser';
 import { filter, map, mergeMap } from 'rxjs';
 

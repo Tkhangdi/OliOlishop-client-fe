@@ -1,0 +1,31 @@
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+  border-top: 1px solid #f0f0f0;
+  margin-top: 24px;
+
+  ::ng-deep .ant-pagination {
+    .ant-pagination-item {
+      border-radius: 6px;
+    }
+
+    .ant-pagination-item-active {
+      background: #1890ff;
+      border-color: #1890ff;
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 576px) {
+  .pagination-container {
+    ::ng-deep .ant-pagination {
+      font-size: 12px;
+
+      .ant-pagination-options {
+        display: none;
+      }
+    }
+  }
+}

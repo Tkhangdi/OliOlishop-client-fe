@@ -18,13 +18,10 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { CartService } from '../../shared/data-access/api/cart.service';
-import {
-  CartItem,
-  CartResponse,
-} from '../../shared/data-access/model/cart.model';
-import { ProductService } from '../../shared/data-access/api/product.service';
-import { AuthService } from '../../shared/data-access/api/auth.service';
+import { CartService } from './data-access/api/cart.service';
+import { CartItem, CartResponse } from './data-access/model/cart.model';
+import { ProductService } from '../product/data-access/api/product.service';
+import { AuthService } from '../+auth/data-access/api/auth.service';
 import { environment } from '../../../environments/environment';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';

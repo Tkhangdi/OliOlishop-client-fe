@@ -23,12 +23,12 @@ const CLIENT_ROUTES: Routes = [
         data: { title: 'Category' },
       },
       {
-        path: 'product/:id',
+        path: 'product',
         loadChildren: () =>
-          import(
-            '../+client/product/components/show_details_product/show_details_product.routes'
-          ).then(m => m.SHOW_DETAILS_PRODUCT_ROUTES),
-        data: { title: 'Product Detail' },
+          import('../+client/product/product.routes').then(
+            m => m.PRODUCT_ROUTES
+          ),
+        data: { title: 'Product' },
       },
       {
         path: 'auth',

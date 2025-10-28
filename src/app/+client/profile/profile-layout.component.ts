@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs';
-import { AuthService } from '../../shared/data-access/api/auth.service';
+import { AuthService } from '../+auth/data-access/api/auth.service';
 
 @Component({
   selector: 'app-profile-layout',
