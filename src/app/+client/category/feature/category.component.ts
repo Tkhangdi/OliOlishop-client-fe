@@ -10,9 +10,9 @@ import { ActivatedRoute } from '@angular/router';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { CategoryService } from '../../../shared/data-access/api/category.service';
-import { Category } from '../../../shared/data-access/model/category.model';
-import { ShowProductComponent } from '../../product/components/show_product/feature/show_product.component';
+import { CategoryService } from '../data-access/api/category.service';
+import { Category } from '../data-access/model/category.model';
+import { ShowProductComponent } from '../../product/feature/product.component';
 
 @Component({
   selector: 'app-category',

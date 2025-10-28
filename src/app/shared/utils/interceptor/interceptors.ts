@@ -25,7 +25,7 @@ import {
 import { ResponseResult } from '../../data-access/interface/response.type';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
-import { AuthService } from '../../data-access/api/auth.service';
+import { AuthService } from '../../../+client/+auth/data-access/api/auth.service';
 
 export const SHOW_LOADING = new HttpContextToken<boolean>(() => true);
 export const SHOW_API_MESSAGE = new HttpContextToken<boolean>(() => true);

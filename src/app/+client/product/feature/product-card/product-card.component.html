@@ -1,0 +1,32 @@
+<nz-card class="product-card" [nzCover]="coverTemplate" nzHoverable>
+  <ng-template #coverTemplate>
+    <div class="product-image-container">
+      <img
+        [src]="getImagePath(product.image)"
+        [alt]="product.name"
+        class="product-image"
+        (load)="onImageLoad($event)"
+        (error)="onImageError($event)"
+        loading="lazy"
+      />
+      <div class="image-loading" *ngIf="!imageLoaded">
+        <nz-spin nzSize="small"></nz-spin>
+      </div>
+      <!-- Hover overlay with buy button -->
+      <div class="product-overlay">
+        <button class="buy-button" (click)="onAddToCart()">
+          <nz-icon nzType="shopping-cart" nzTheme="outline"></nz-icon>
+          Mua ngay
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Product Info -->
+  <div class="product-info">
+    <h3 class="product-title">{{ product.name }}</h3>
+    <div class="product-price">
+      {{ formatPrice(product.minPrice, product.maxPrice) }}
+    </div>
+  </div>
+</nz-card>

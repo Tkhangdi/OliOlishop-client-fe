@@ -11,7 +11,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzResultModule } from 'ng-zorro-antd/result';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { CheckoutService } from '../../../../shared/data-access/api/checkout.service';
+import { CheckoutService } from '../../data-access/api/checkout.service';
 
 @Component({
   selector: 'app-checkout-confirm',

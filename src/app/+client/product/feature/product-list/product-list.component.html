@@ -1,0 +1,17 @@
+<div nz-row [nzGutter]="[16, 16]" class="products-grid">
+  <div
+    nz-col
+    [nzXs]="12"
+    [nzSm]="8"
+    [nzMd]="6"
+    [nzLg]="5"
+    [nzXl]="5"
+    *ngFor="let product of products"
+    class="product-col"
+  >
+    <app-product-card
+      [product]="product"
+      (addToCart)="onAddToCart($event)"
+    ></app-product-card>
+  </div>
+</div>

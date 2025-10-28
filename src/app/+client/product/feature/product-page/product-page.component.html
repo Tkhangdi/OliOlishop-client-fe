@@ -1,0 +1,15 @@
+<div class="pagination-container" *ngIf="total > pageSize">
+  <nz-pagination
+    [nzPageIndex]="currentPage"
+    [nzTotal]="total"
+    [nzPageSize]="pageSize"
+    [nzShowSizeChanger]="false"
+    [nzShowQuickJumper]="true"
+    [nzShowTotal]="totalTemplate"
+    (nzPageIndexChange)="onPageChange($event)"
+  ></nz-pagination>
+
+  <ng-template #totalTemplate let-total let-range="range">
+    {{ range[0] }}-{{ range[1] }} trong {{ total }} sản phẩm
+  </ng-template>
+</div>

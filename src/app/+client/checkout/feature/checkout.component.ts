@@ -25,9 +25,9 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzListModule } from 'ng-zorro-antd/list';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { CheckoutService } from '../../../shared/data-access/api/checkout.service';
-import { CartService } from '../../../shared/data-access/api/cart.service';
-import { AuthService } from '../../../shared/data-access/api/auth.service';
+import { CheckoutService } from '../data-access/api/checkout.service';
+import { CartService } from '../../cart/data-access/api/cart.service';
+import { AuthService } from '../../+auth/data-access/api/auth.service';
 import {
   CheckoutItemResponse,
   CheckoutResponse,
@@ -35,9 +35,9 @@ import {
   PaymentMethod,
   CartItemRequest,
   VoucherListResponse,
-} from '../../../shared/data-access/model/checkout.model';
-import { Address } from '../../../shared/data-access/model/address.model';
-import { CartItem } from '../../../shared/data-access/model/cart.model';
+} from '../data-access/model/checkout.model';
+import { Address } from '../../profile/data-access/model/address.model';
+import { CartItem } from '../../cart/data-access/model/cart.model';
 import { environment } from '../../../../environments/environment';
 
 @Component({
