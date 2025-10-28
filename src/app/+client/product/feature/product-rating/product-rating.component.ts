@@ -45,14 +45,14 @@ export class ProductRatingComponent implements OnChanges {
   ratings: Rating[] = [];
   filteredRatings: Rating[] = [];
   paginatedRatings: Rating[] = [];
-  averageRating = 0;
-  selectedStarFilter = 0;
-  loading = false;
+  averageRating: number = 0;
+  selectedStarFilter: number = 0;
+  loading: boolean = false;
 
   // Pagination
-  pageSize = 5;
-  currentPage = 1;
-  totalItems = 0;
+  pageSize: number = 5;
+  currentPage: number = 1;
+  totalItems: number = 0;
 
   constructor(
     private ratingService: RatingService,
