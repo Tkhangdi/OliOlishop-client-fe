@@ -1,0 +1,114 @@
+<nz-modal
+  [(nzVisible)]="isVisible"
+  nzTitle="Đánh giá sản phẩm"
+  nzOkText="Gửi đánh giá"
+  nzCancelText="Hủy"
+  (nzOnOk)="submitRating()"
+  (nzOnCancel)="closeModal()"
+  [nzOkLoading]="isSubmitting"
+  [nzContent]="modalContent"
+  nzWidth="600px"
+  nzCentered
+  [ngStyle]="{ 'border-radius': '0' }"
+></nz-modal>
+
+<ng-template #modalContent>
+  <div *ngIf="selectedItem && ratingForm">
+    <!-- Product Info -->
+    <div class="product-info">
+      <p class="product-name">
+        <strong>{{ selectedItem.name }}</strong>
+      </p>
+      <p class="text-gray-500">{{ selectedItem.variant }}</p>
+    </div>
+
+    <!-- Star Rating -->
+    <div class="form-group" [formGroup]="ratingForm">
+      <label><strong>Đánh giá sao:</strong></label>
+      <nz-rate
+        formControlName="star"
+        [nzCount]="5"
+        [nzAllowHalf]="false"
+        [nzTooltips]="['Rất tệ', 'Tệ', 'Bình thường', 'Tốt', 'Rất tốt']"
+      ></nz-rate>
+    </div>
+
+    <!-- Comment -->
+    <div class="form-group">
+      <label><strong>Bình luận (bắt buộc):</strong></label>
+      <textarea
+        [value]="ratingForm.get('comment')?.value"
+        (input)="ratingForm.get('comment')?.setValue($any($event.target).value)"
+        (blur)="ratingForm.get('comment')?.markAsTouched()"
+        placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..."
+        class="w-full border border-gray-300 rounded p-2"
+        rows="3"
+        style="resize: vertical; min-width: 100%"
+      ></textarea>
+      <div
+        *ngIf="
+          ratingForm.get('comment')?.hasError('required') &&
+          ratingForm.get('comment')?.touched
+        "
+        class="text-red-500 text-sm mt-1"
+      >
+        Vui lòng nhập bình luận
+      </div>
+    </div>
+
+    <!-- Image Upload (Optional) - Dùng native input file -->
+    <div class="form-group">
+      <label><strong>Hình ảnh (tùy chọn):</strong></label>
+
+      <!-- Hidden file input -->
+      <input
+        #fileInput
+        type="file"
+        multiple
+        accept="image/*"
+        (change)="handleFileSelect($event)"
+        style="display: none"
+      />
+
+      <!-- Custom upload button -->
+      <button
+        nz-button
+        type="button"
+        nzType="dashed"
+        (click)="fileInput.click()"
+      >
+        <span>+ Thêm hình ảnh</span>
+      </button>
+
+      <!-- Preview Images (hiển thị ngay khi upload) -->
+      <div
+        class="preview-images-container"
+        *ngIf="getImagePreviewsArray().length > 0"
+        style="margin-top: 16px"
+      >
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <img
+            *ngFor="let previewUrl of getImagePreviewsArray()"
+            [src]="previewUrl"
+            alt="Preview"
+            style="
+              width: 120px;
+              height: 120px;
+              object-fit: cover;
+              border-radius: 4px;
+              border: 2px solid #52c41a;
+              flex-shrink: 0;
+            "
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="!selectedItem"
+    style="color: #999; text-align: center; padding: 20px"
+  >
+    ⏳ Đang tải thông tin sản phẩm...
+  </div>
+</ng-template>

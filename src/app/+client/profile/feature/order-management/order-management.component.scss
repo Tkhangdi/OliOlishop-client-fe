@@ -1,0 +1,246 @@
+.order-management-container {
+  padding: 20px;
+
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+  }
+
+  .empty-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+  }
+
+  .orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .order-card {
+    nz-card {
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f0f0f0;
+
+      .order-info {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+
+        .order-id {
+          font-weight: 600;
+          font-size: 14px;
+          color: #000;
+        }
+
+        .order-date {
+          font-size: 12px;
+          color: #999;
+        }
+      }
+
+      .order-status {
+        font-weight: 600;
+        font-size: 14px;
+        color: #ff6b35;
+      }
+    }
+
+    .receiver-info {
+      margin-bottom: 16px;
+      padding: 12px;
+      background-color: #fafafa;
+      border-radius: 4px;
+
+      p {
+        margin: 0 0 8px 0;
+        font-size: 13px;
+        color: #666;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      strong {
+        color: #000;
+      }
+    }
+
+    .order-items {
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f0f0f0;
+
+      .order-item {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        .item-image {
+          flex-shrink: 0;
+
+          .thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+        }
+
+        .item-details {
+          flex: 1;
+          min-width: 0;
+
+          .item-name {
+            margin: 0 0 4px 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: #000;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+
+          .item-variant {
+            margin: 0 0 4px 0;
+            font-size: 12px;
+            color: #999;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+
+          .item-quantity {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+          }
+        }
+
+        .item-price {
+          flex-shrink: 0;
+          text-align: right;
+
+          .price {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+          }
+        }
+      }
+    }
+
+    .order-summary {
+      margin-bottom: 16px;
+      padding: 12px;
+      background-color: #fafafa;
+      border-radius: 4px;
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 13px;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        &.final-total {
+          border-top: 1px solid #e8e8e8;
+          padding-top: 8px;
+          margin-top: 8px;
+          font-size: 14px;
+          color: #ff6b35;
+        }
+
+        .discount {
+          color: #ff6b35;
+        }
+      }
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+
+      button {
+        padding: 6px 16px;
+        border: none;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &.btn-primary {
+          background-color: #ff6b35;
+          color: white;
+
+          &:hover {
+            background-color: #ff5722;
+          }
+        }
+
+        &.btn-secondary {
+          background-color: #f0f0f0;
+          color: #000;
+          border: 1px solid #d9d9d9;
+
+          &:hover {
+            background-color: #e6e6e6;
+          }
+        }
+      }
+    }
+  }
+
+  .pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+  }
+}
+
+// Thay đổi màu tab từ xanh sang cam
+::ng-deep .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #ff6b35 !important;
+}
+
+::ng-deep .ant-tabs-ink-bar {
+  background-color: #ff6b35 !important;
+}
+
+::ng-deep .ant-tabs-tab:hover {
+  color: #ff6b35 !important;
+}

@@ -47,7 +47,7 @@
               <i nz-icon nzType="user" nzTheme="outline" class="tw-mr-2"></i>
               Tài Khoản Của Tôi
             </li>
-            <li nz-menu-item (click)="navigateToProfile()">
+            <li nz-menu-item (click)="navigateToOrders()">
               <i
                 nz-icon
                 nzType="shopping"
@@ -138,7 +138,7 @@
     >
     <a
       href="#"
-      (click)="setActiveMenu(HeaderMenuEnum.CONTACT)"
+      (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
       [class]="
         activeMenu() === HeaderMenuEnum.CONTACT
           ? 'tw-text-red-500 tw-font-semibold'

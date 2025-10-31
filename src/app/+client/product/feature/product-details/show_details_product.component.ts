@@ -1,4 +1,10 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  inject,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +20,8 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ProductService } from '../../data-access/api/product.service';
 import { CartService } from '../../../cart/data-access/api/cart.service';
 import { CartItem } from '../../../cart/data-access/model/cart.model';
@@ -50,7 +58,7 @@ import { environment } from '../../../../../environments/environment';
   templateUrl: './show_details_product.component.html',
   styleUrl: './show_details_product.component.scss',
 })
-export class ShowDetailsProductComponent implements OnInit {
+export class ShowDetailsProductComponent implements OnInit, OnDestroy {
   productDetail: ProductDetail | null = null;
   loading = false;
   error: string | null = null;
@@ -69,6 +77,7 @@ export class ShowDetailsProductComponent implements OnInit {
 
   private authService = inject(AuthService);
   private message = inject(NzMessageService);
+  private destroy$ = new Subject<void>();
 
   constructor(
     private route: ActivatedRoute,
@@ -86,6 +95,11 @@ export class ShowDetailsProductComponent implements OnInit {
         this.loadProductDetail(productId);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   loadProductDetail(productId: string): void {
@@ -245,10 +259,8 @@ export class ShowDetailsProductComponent implements OnInit {
           ? this.selectedSku.skuStock
           : this.selectedSku.stock || 0;
       this.maxQuantity = Math.max(1, stock);
-      // Reset quantity nếu vượt quá maxQuantity
-      if (this.quantity > this.maxQuantity) {
-        this.quantity = Math.min(this.quantity, this.maxQuantity);
-      }
+      // Reset quantity về 1 khi SKU thay đổi để người dùng chọn lại
+      this.quantity = 1;
     }
 
     this.cdr.detectChanges();
@@ -346,96 +358,151 @@ export class ShowDetailsProductComponent implements OnInit {
 
     // Validate stock before adding
     const skuStock = this.getSkuStock(this.selectedSku);
-
-    // Get current quantity in cart for this SKU (from local)
-    let currentCartQuantity = 0;
-    const localItems = this.cartService.getLocalCartItems();
-    const existingLocalItem = localItems.find(
-      item => item.productSkuId === this.selectedSku!.id
-    );
-    if (existingLocalItem) {
-      currentCartQuantity = existingLocalItem.quantity;
-    }
-
-    // Check if total quantity (current + new) exceeds stock
-    const totalQuantity = currentCartQuantity + this.quantity;
-    if (totalQuantity > skuStock) {
-      const availableToAdd = Math.max(0, skuStock - currentCartQuantity);
-      this.message.error(
-        `Không đủ hàng. Bạn đã có ${currentCartQuantity} sản phẩm này. ` +
-          `Chỉ có thể thêm tối đa ${availableToAdd} sản phẩm nữa.`
-      );
-      return;
-    }
-
     const isLoggedIn = this.authService.isAuthenticated();
 
+    // Get current quantity in cart for this SKU
+    let currentCartQuantity = 0;
+
+    if (!isLoggedIn) {
+      // For local cart (unauthenticated users)
+      const localItems = this.cartService.getLocalCartItems();
+      const existingLocalItem = localItems.find(
+        item => item.productSkuId === this.selectedSku!.id
+      );
+      if (existingLocalItem) {
+        currentCartQuantity = existingLocalItem.quantity;
+      }
+
+      // Check if total quantity exceeds stock
+      const totalQuantity = currentCartQuantity + this.quantity;
+      if (totalQuantity > skuStock) {
+        const availableToAdd = Math.max(0, skuStock - currentCartQuantity);
+        this.message.error(
+          `Không đủ hàng. Bạn đã có ${currentCartQuantity} sản phẩm này. ` +
+            `Chỉ có thể thêm tối đa ${availableToAdd} sản phẩm nữa.`
+        );
+        return;
+      }
+
+      // Build variant and add to local cart
+      this.addToLocalCart();
+    } else {
+      // For server cart (authenticated users) - fetch from server first
+      this.cartService
+        .getCart()
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (response: any) => {
+            if (response.code === 1000 && response.result) {
+              // Find existing item in server cart
+              const existingServerItem = response.result.cartItems?.find(
+                (item: any) => item.productSkuId === this.selectedSku!.id
+              );
+              if (existingServerItem) {
+                currentCartQuantity = existingServerItem.quantity;
+              }
+
+              // Check if total quantity exceeds stock
+              const totalQuantity = currentCartQuantity + this.quantity;
+              if (totalQuantity > skuStock) {
+                const availableToAdd = Math.max(
+                  0,
+                  skuStock - currentCartQuantity
+                );
+                this.message.error(
+                  `Không đủ hàng. Bạn đã có ${currentCartQuantity} sản phẩm này. ` +
+                    `Chỉ có thể thêm tối đa ${availableToAdd} sản phẩm nữa.`
+                );
+                return;
+              }
+
+              // Add to server cart
+              this.addToServerCart();
+            }
+          },
+          error: (error: any) => {
+            this.message.error('Lỗi kiểm tra giỏ hàng. Vui lòng thử lại');
+          },
+        });
+    }
+  }
+
+  private addToLocalCart(): void {
     // Build variant display text from selected attributes
-    // Get attribute names from selectedSkuAttrs (keys) and lookup their display values
     const variantParts: string[] = [];
     this.selectedSkuAttrs.forEach((attrId, attrName) => {
-      // Find the attribute in groupedSkuAttrs to get its display value
       const group = this.groupedSkuAttrs.find(g => g.name === attrName);
       if (group) {
         const attr = group.attrs.find(a => a.id === attrId);
         if (attr) {
-          variantParts.push(attr.value); // Add attribute VALUE (e.g. "Đỏ", "L") not name
+          variantParts.push(attr.value);
         }
       }
     });
     const variantDisplay =
       variantParts.length > 0
         ? variantParts.join(' / ')
-        : this.selectedSku.skuCode || '';
+        : this.selectedSku!.skuCode || '';
 
-    // Use SKU price
-    const skuPrice = this.selectedSku.originalPrice || 0;
+    const skuPrice = this.selectedSku!.originalPrice || 0;
     const cartItem: CartItem = {
-      id: this.selectedSku.id,
+      id: this.selectedSku!.id,
       productSpuId: this.productDetail?.id || '',
-      productSkuId: this.selectedSku.id,
+      productSkuId: this.selectedSku!.id,
       name: this.productDetail?.name || '',
-      thumbnail: this.selectedSku.image || this.productDetail?.media?.[0] || '',
+      thumbnail:
+        this.selectedSku!.image || this.productDetail?.media?.[0] || '',
       variant: variantDisplay,
       price: skuPrice,
       quantity: this.quantity,
       totalPrice: skuPrice * this.quantity,
     };
 
-    if (!isLoggedIn) {
-      // Add to local cart for unauthenticated users
-      this.cartService.addToLocalCart(cartItem);
-      this.message.success('Đã thêm vào giỏ hàng của bạn!');
-      this.quantity = 1;
-      // Open cart preview
-      this.cartPreviewService.openPreview();
-      this.cdr.detectChanges();
-      return;
-    }
+    this.cartService.addToLocalCart(cartItem);
+    this.message.success('Đã thêm vào giỏ hàng của bạn!');
+    this.quantity = 1;
+    this.cartPreviewService.openPreview();
+    this.cdr.detectChanges();
+  }
 
-    // For authenticated users, add to server cart
+  private addToServerCart(): void {
+    // Build variant display text from selected attributes
+    const variantParts: string[] = [];
+    this.selectedSkuAttrs.forEach((attrId, attrName) => {
+      const group = this.groupedSkuAttrs.find(g => g.name === attrName);
+      if (group) {
+        const attr = group.attrs.find(a => a.id === attrId);
+        if (attr) {
+          variantParts.push(attr.value);
+        }
+      }
+    });
+
     const request = {
-      productSkuId: this.selectedSku.id,
+      productSkuId: this.selectedSku!.id,
       quantity: this.quantity,
     };
-    this.cartService.addToCart(request).subscribe({
-      next: (response: any) => {
-        if (response.code === 1000) {
-          this.message.success('Đã thêm vào giỏ hàng!');
-          // Reset quantity to 1 for next add
-          this.quantity = 1;
-          // Open cart preview
-          this.cartPreviewService.openPreview();
-        } else {
-          this.message.error(response.message || 'Thêm vào giỏ hàng thất bại');
-        }
-      },
-      error: (error: any) => {
-        this.message.error(
-          'Lỗi: ' + (error?.error?.message || 'Không thể thêm vào giỏ hàng')
-        );
-      },
-    });
+    this.cartService
+      .addToCart(request)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          if (response.code === 1000) {
+            this.message.success('Đã thêm vào giỏ hàng!');
+            this.quantity = 1;
+            this.cartPreviewService.openPreview();
+          } else {
+            this.message.error(
+              response.message || 'Thêm vào giỏ hàng thất bại'
+            );
+          }
+        },
+        error: (error: any) => {
+          this.message.error(
+            'Lỗi: ' + (error?.error?.message || 'Không thể thêm vào giỏ hàng')
+          );
+        },
+      });
   }
 
   onBuyNow(): void {

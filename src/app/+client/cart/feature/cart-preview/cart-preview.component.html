@@ -68,6 +68,9 @@
               nzType="primary"
               nzSize="small"
               (click)="updateItemQuantity(item, item.quantity)"
+              [disabled]="
+                itemLoadingMap.get(item.cartItemId || item.id) || false
+              "
               class="update-qty-btn"
             >
               Cập nhật
@@ -99,7 +102,13 @@
       <button nz-button nzType="default" nzBlock (click)="closePreview()">
         Tiếp tục mua hàng
       </button>
-      <button nz-button nzType="primary" nzBlock (click)="onViewCart()">
+      <button
+        nz-button
+        nzType="primary"
+        nzBlock
+        (click)="onViewCart()"
+        class="view-cart-btn"
+      >
         Xem giỏ hàng
       </button>
     </div>

@@ -81,9 +81,11 @@ form {
 
 /* Location Selects - Vertical Layout */
 .location-selects-container {
+  padding-top: 15px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding-bottom: 15px;
 }
 
 .location-select-item {
@@ -128,6 +130,9 @@ form {
     background-color: #fff5e6 !important;
     color: #ee4d2d !important;
   }
+}
+.default-address-item {
+  padding-top: 15px;
 }
 
 /* Responsive */

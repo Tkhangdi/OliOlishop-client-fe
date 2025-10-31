@@ -55,6 +55,12 @@ const CLIENT_ROUTES: Routes = [
           ),
         data: { title: 'Thanh toán' },
       },
+      {
+        path: 'contact',
+        loadChildren: () =>
+          import('../+client/contact/contact.routes').then(m => m.default),
+        data: { title: 'Contact' },
+      },
     ],
   },
 ];

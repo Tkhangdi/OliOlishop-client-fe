@@ -49,6 +49,10 @@ export class ProductRatingComponent implements OnChanges {
   selectedStarFilter: number = 0;
   loading: boolean = false;
 
+  // Icon paths
+  likeIcon = 'icons/like.png';
+  unlikeIcon = 'icons/unlike.png';
+
   // Pagination
   pageSize: number = 5;
   currentPage: number = 1;
@@ -130,27 +134,27 @@ export class ProductRatingComponent implements OnChanges {
 
   toggleLike(rating: Rating): void {
     if (rating.isLiked) {
-      this.ratingService.unlikeRating(rating.id).subscribe({
+      this.ratingService.unlikeRating(this.productId, rating.id).subscribe({
         next: () => {
           rating.isLiked = false;
           rating.likeCount--;
           this.cdr.markForCheck();
-          this.message.success('Hủy hữu ích thành công');
+          this.message.success('Đã hủy like bình luận');
         },
         error: () => {
-          this.message.error('Lỗi khi hủy hữu ích');
+          this.message.error('Lỗi khi hủy like bình luận');
         },
       });
     } else {
-      this.ratingService.likeRating(rating.id).subscribe({
+      this.ratingService.likeRating(this.productId, rating.id).subscribe({
         next: () => {
           rating.isLiked = true;
           rating.likeCount++;
           this.cdr.markForCheck();
-          this.message.success('Đã đánh dấu hữu ích');
+          this.message.success('Like bình luận thành công');
         },
         error: () => {
-          this.message.error('Lỗi khi đánh dấu hữu ích');
+          this.message.error('Lỗi khi like bình luận');
         },
       });
     }

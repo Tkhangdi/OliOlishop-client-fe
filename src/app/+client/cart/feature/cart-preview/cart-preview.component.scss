@@ -180,6 +180,8 @@
             height: 32px !important;
             font-size: 12px;
             white-space: nowrap;
+            background-color: #ff4d4f;
+            border: none;
           }
         }
 
@@ -228,6 +230,15 @@
       height: 40px;
       font-weight: 500;
       border-radius: 4px;
+    }
+    .view-cart-btn {
+      background-color: #ff4d4f;
+      border: none;
+      color: white;
+
+      &:hover {
+        background-color: #ff7875;
+      }
     }
   }
 }

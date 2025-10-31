@@ -50,11 +50,31 @@
         gap: 8px;
         flex: 1;
 
-        button {
+        .filter-btn {
+          border: none;
+          background: #fff;
+          border: 1px solid #d9d9d9;
           border-radius: 4px;
           font-size: 14px;
           height: 36px;
           padding: 0 16px;
+          cursor: pointer;
+          color: #333;
+          font-weight: 500;
+          transition: all 0.3s ease;
+          user-select: none;
+
+          &:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+          }
+
+          &.active {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.15);
+          }
         }
       }
     }
@@ -143,27 +163,46 @@
       }
 
       .rating-actions {
-        margin: 12px 0;
+        margin: 16px 0 12px 0;
+        display: flex;
 
-        button {
-          display: flex;
+        .like-button {
+          display: inline-flex;
           align-items: center;
           gap: 6px;
-          color: #666;
-          font-size: 13px;
-          padding: 4px 8px;
-          height: auto;
+          color: #999;
+          font-size: 14px;
+          padding: 6px 12px;
+          cursor: pointer;
+          user-select: none;
+          transition: all 0.2s;
+          border-radius: 4px;
+          // border: 1px solid #e0e0e0;
+          background: #fff;
+          font-weight: 500;
+          font-family: inherit;
 
-          &.liked {
-            color: #ee4d2d;
+          .like-icon {
+            width: 16px;
+            height: 16px;
+            object-fit: contain;
+          }
 
-            nz-icon {
-              color: #ee4d2d;
-            }
+          .like-count {
+            font-size: 14px;
+            font-weight: 500;
           }
 
           &:hover {
-            color: #ee4d2d;
+            color: #ff6b6b;
+            // border-color: #ff6b6b;
+            // background: #fff5f5;
+          }
+
+          &.liked {
+            color: #ff6b6b;
+            // border-color: #ff6b6b;
+            // background: #fff5f5;
           }
         }
       }
@@ -171,8 +210,8 @@
       .shop-reply {
         margin: 16px 0 16px 60px;
         padding: 12px;
-        background: #f8f8f8;
-        border-left: 3px solid #ee4d2d;
+        background: #fff5f5;
+        border-left: 3px solid #ff6b6b;
         border-radius: 4px;
 
         .shop-reply-header {
@@ -183,7 +222,7 @@
 
           nz-icon {
             font-size: 16px;
-            color: #ee4d2d;
+            color: #ff6b6b;
           }
 
           .shop-name {

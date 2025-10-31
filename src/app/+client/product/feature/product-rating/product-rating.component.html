@@ -20,43 +20,43 @@
       <!-- Filter Buttons -->
       <div class="rating-filters">
         <button
-          nz-button
-          [nzType]="selectedStarFilter === 0 ? 'primary' : 'default'"
+          class="filter-btn"
+          [class.active]="selectedStarFilter === 0"
           (click)="selectedStarFilter = 0; applyFilter()"
         >
           Tất Cả
         </button>
         <button
-          nz-button
-          [nzType]="selectedStarFilter === 5 ? 'primary' : 'default'"
+          class="filter-btn"
+          [class.active]="selectedStarFilter === 5"
           (click)="selectedStarFilter = 5; applyFilter()"
         >
           5 Sao ({{ countByStars(5) }})
         </button>
         <button
-          nz-button
-          [nzType]="selectedStarFilter === 4 ? 'primary' : 'default'"
+          class="filter-btn"
+          [class.active]="selectedStarFilter === 4"
           (click)="selectedStarFilter = 4; applyFilter()"
         >
           4 Sao ({{ countByStars(4) }})
         </button>
         <button
-          nz-button
-          [nzType]="selectedStarFilter === 3 ? 'primary' : 'default'"
+          class="filter-btn"
+          [class.active]="selectedStarFilter === 3"
           (click)="selectedStarFilter = 3; applyFilter()"
         >
           3 Sao ({{ countByStars(3) }})
         </button>
         <button
-          nz-button
-          [nzType]="selectedStarFilter === 2 ? 'primary' : 'default'"
+          class="filter-btn"
+          [class.active]="selectedStarFilter === 2"
           (click)="selectedStarFilter = 2; applyFilter()"
         >
           2 Sao ({{ countByStars(2) }})
         </button>
         <button
-          nz-button
-          [nzType]="selectedStarFilter === 1 ? 'primary' : 'default'"
+          class="filter-btn"
+          [class.active]="selectedStarFilter === 1"
           (click)="selectedStarFilter = 1; applyFilter()"
         >
           1 Sao ({{ countByStars(1) }})
@@ -117,19 +117,22 @@
         />
       </div>
 
-      <!-- Rating Actions -->
+      <!-- Like Button -->
       <div class="rating-actions">
         <button
-          nz-button
-          nzType="text"
+          class="like-button"
           [class.liked]="rating.isLiked"
           (click)="toggleLike(rating)"
+          type="button"
         >
-          <nz-icon
-            [nzType]="rating.isLiked ? 'like' : 'like'"
-            [nzTheme]="rating.isLiked ? 'fill' : 'outline'"
-          ></nz-icon>
-          Hữu ích ({{ rating.likeCount }})
+          <img
+            class="like-icon"
+            [src]="rating.isLiked ? likeIcon : unlikeIcon"
+            [alt]="rating.isLiked ? 'Unlike' : 'Like'"
+          />
+          <span *ngIf="rating.likeCount > 0" class="like-count">
+            {{ rating.likeCount }}
+          </span>
         </button>
       </div>
 
