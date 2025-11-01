@@ -40,7 +40,7 @@
         }
 
         a {
-          color: #ee4d2d;
+          color: #ff6b35;
           font-size: 13px;
           text-decoration: none;
           cursor: pointer;
@@ -71,26 +71,28 @@
             display: inline-flex;
             justify-content: center;
             align-items: center;
-            width: 22px;
-            margin-right: 10px;
-            font-size: 17px;
-            color: #666;
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            font-size: 16px;
+            color: #999;
+            flex-shrink: 0;
           }
 
           &:hover {
-            color: #ee4d2d;
+            color: #ff6b35;
 
             .icon {
-              color: #ee4d2d;
+              color: #ff6b35;
             }
           }
 
           &.active {
-            color: #ee4d2d;
+            color: #ff6b35;
             font-weight: 600;
 
             .icon {
-              color: #ee4d2d;
+              color: #ff6b35;
             }
           }
 
@@ -106,9 +108,13 @@
 
             .submenu {
               list-style: none;
-              padding-left: 32px;
+              padding-left: 36px;
               width: 100%;
               margin-top: 4px;
+              margin-left: 0;
+              margin-bottom: 0;
+              padding-top: 0;
+              padding-bottom: 0;
               animation: fadeIn 0.2s ease-in-out;
 
               li {
@@ -117,11 +123,11 @@
                 color: #555;
 
                 &:hover {
-                  color: #ee4d2d;
+                  color: #ff6b35;
                 }
 
                 &.active {
-                  color: #ee4d2d;
+                  color: #ff6b35;
                   font-weight: 500;
                 }
               }

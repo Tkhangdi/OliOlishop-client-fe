@@ -1,1 +1,144 @@
-<p>order-management works!</p>
+<div class="order-management-container">
+  <!-- Thanh Tab cho các trạng thái đơn hàng -->
+  <nz-tabset
+    [nzSelectedIndex]="activeTabIndex"
+    (nzSelectedIndexChange)="onTabChange($event)"
+    nzType="card"
+  >
+    <nz-tab
+      *ngFor="let tab of tabs; let tabIndex = index"
+      [nzTitle]="tab.label"
+    >
+      <!-- Loading spinner -->
+      <div
+        *ngIf="isLoading && tabIndex === activeTabIndex"
+        class="loading-container"
+      >
+        <nz-spin nzSimple></nz-spin>
+        <p style="text-align: center; margin-top: 10px">Đang tải đơn hàng...</p>
+      </div>
+
+      <!-- Danh sách đơn hàng -->
+      <div
+        *ngIf="(!isLoading || tabIndex !== activeTabIndex) && orders.length > 0"
+        class="orders-list"
+      >
+        <div *ngFor="let order of orders" class="order-card">
+          <nz-card>
+            <!-- Header: Status và Date -->
+            <div class="order-header">
+              <div class="order-info">
+                <span class="order-id"
+                  >Đơn hàng #{{ order.id.substring(0, 8) }}</span
+                >
+                <span class="order-date">{{
+                  formatDate(order.createDate)
+                }}</span>
+              </div>
+              <span class="order-status">{{
+                getStatusLabel(order.status)
+              }}</span>
+            </div>
+
+            <!-- Receiver Info -->
+            <div class="receiver-info">
+              <p>
+                <strong>Người nhận:</strong> {{ order.receiverName }} |
+                <strong>Điện thoại:</strong> {{ order.receiverPhone }}
+              </p>
+              <p><strong>Địa chỉ:</strong> {{ order.shippingAddress }}</p>
+            </div>
+
+            <!-- Order Items -->
+            <div class="order-items">
+              <div *ngFor="let item of order.orderItems" class="order-item">
+                <div class="item-image">
+                  <img
+                    [src]="getImagePath(item.thumbnail)"
+                    [alt]="item.name"
+                    class="thumbnail"
+                    (error)="onImageError($event)"
+                  />
+                </div>
+                <div class="item-details">
+                  <p class="item-name">{{ item.name }}</p>
+                  <p class="item-variant">{{ item.variant }}</p>
+                  <p class="item-quantity">x{{ item.quantity }}</p>
+                </div>
+                <div class="item-price">
+                  <p class="price">{{ formatPrice(item.unitPrice) }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary">
+              <div class="summary-row">
+                <span>Tổng tiền hàng:</span>
+                <span>{{ formatPrice(order.totalAmount) }}</span>
+              </div>
+              <div class="summary-row" *ngIf="order.feeShip">
+                <span>Phí vận chuyển:</span>
+                <span>{{ formatPrice(order.feeShip) }}</span>
+              </div>
+              <div class="summary-row" *ngIf="order.voucherDiscountAmount">
+                <span>Giảm giá voucher:</span>
+                <span class="discount"
+                  >-{{ formatPrice(order.voucherDiscountAmount) }}</span
+                >
+              </div>
+              <div class="summary-row final-total">
+                <span><strong>Thành tiền:</strong></span>
+                <span
+                  ><strong>{{ formatPrice(order.finalAmount) }}</strong></span
+                >
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="order-actions">
+              <button class="btn-secondary">Xem chi tiết</button>
+              <button
+                class="btn-primary"
+                *ngIf="order.status === 'pending_confirmation'"
+                (click)="onCancelOrder(order)"
+              >
+                Hủy đơn hàng
+              </button>
+              <button
+                class="btn-primary"
+                *ngIf="order.status === 'delivered'"
+                (click)="onRating(order)"
+              >
+                Đánh giá
+              </button>
+            </div>
+          </nz-card>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        *ngIf="
+          (!isLoading || tabIndex !== activeTabIndex) && orders.length === 0
+        "
+        class="empty-container"
+      >
+        <nz-empty [nzNotFoundContent]="'Không có đơn hàng nào'"></nz-empty>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="orders.length > 0" class="pagination-container">
+        <nz-pagination
+          [nzPageIndex]="currentPage + 1"
+          [nzTotal]="totalElements"
+          [nzPageSize]="pageSize"
+          (nzPageIndexChange)="onPageChange($event)"
+        ></nz-pagination>
+      </div>
+    </nz-tab>
+  </nz-tabset>
+</div>
+
+<!-- Rating Modal -->
+<app-rating></app-rating>

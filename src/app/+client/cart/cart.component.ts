@@ -24,7 +24,7 @@ import { ProductService } from '../product/data-access/api/product.service';
 import { AuthService } from '../+auth/data-access/api/auth.service';
 import { environment } from '../../../environments/environment';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-cart',
@@ -49,6 +49,7 @@ export class CartComponent implements OnInit, OnDestroy {
   cartItems: CartItem[] = [];
   selectedItems: Set<string> = new Set();
   loading = false;
+  itemLoadingMap: Map<string | number, boolean> = new Map(); // Track loading state per item
   totalPrice = 0;
   totalQuantity = 0;
   private destroy$ = new Subject<void>();
@@ -256,31 +257,37 @@ export class CartComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.itemLoadingMap.set(cartItemId, true);
+    this.cdr.markForCheck();
+
     // Send delta to API (positive = add, negative = reduce)
     this.cartService
       .updateCartItem(String(cartItemId), delta)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.itemLoadingMap.delete(cartItemId);
+          this.cdr.markForCheck();
+        })
+      )
       .subscribe({
         next: (response: any) => {
           if (response.code === 1000) {
             // Update quantity in UI with the NEW quantity (not delta)
             item.quantity = quantity;
-            this.quantityBeforeEdit.delete(cartItemId);
+            this.quantityBeforeEdit.set(cartItemId, quantity);
             this.updateTotal();
-            this.cdr.markForCheck();
             this.message.success('Cập nhật số lượng thành công!');
           } else {
             // Revert if failed
             item.quantity = oldQuantity;
             this.message.error('Cập nhật thất bại!');
-            this.cdr.markForCheck();
           }
         },
         error: (error: any) => {
           // Revert if failed
           item.quantity = oldQuantity;
           this.message.error('Lỗi cập nhật số lượng!');
-          this.cdr.markForCheck();
         },
       });
   }

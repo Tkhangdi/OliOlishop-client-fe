@@ -3,7 +3,28 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 400px;
+  height: 80vh;
+
+  ::ng-deep nz-spin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    .ant-spin-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ant-spin-text {
+      white-space: nowrap;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+  }
 }
 
 // Error State

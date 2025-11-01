@@ -5,6 +5,7 @@ import {
   inject,
   OnInit,
   OnDestroy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
@@ -15,8 +16,10 @@ import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { HeaderMenuEnum } from '../data-access/enum/header.enum';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../../+client/+auth/data-access/api/auth.service';
+import { ProfileService } from '../../../../../+client/profile/data-access/api/profile.service';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
 import { Subject, takeUntil } from 'rxjs';
+import { environment } from '../../../../../../environments/environment';
 
 @Component({
   selector: 'app-header',
@@ -37,7 +40,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly HeaderMenuEnum = HeaderMenuEnum;
   private router = inject(Router);
   private authService = inject(AuthService);
+  private profileService = inject(ProfileService);
   private cartPreviewService = inject(CartPreviewService);
+  private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
 
   cartCount = signal(0);
@@ -53,7 +58,36 @@ export class HeaderComponent implements OnInit, OnDestroy {
       .subscribe(user => {
         this.currentUser.set(user);
         this.isLoggedIn.set(!!user);
+
+        // Load user profile to get avatar if user is logged in
+        if (user) {
+          this.loadUserProfile();
+        }
       });
+  }
+
+  loadUserProfile(): void {
+    this.profileService.getProfile().subscribe({
+      next: (response: any) => {
+        if (
+          response.code === 1000 &&
+          response.result?.customerResponse?.image
+        ) {
+          // Update currentUser with image from API
+          this.currentUser.set({
+            ...this.currentUser(),
+            image: response.result.customerResponse.image,
+          });
+          // Update authService
+          this.authService.updateCurrentUser({
+            image: response.result.customerResponse.image,
+          });
+          // Trigger change detection to update UI
+          this.cdr.markForCheck();
+        }
+      },
+      error: (error: any) => {},
+    });
   }
 
   ngOnDestroy(): void {
@@ -62,6 +96,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   getUserAvatar(): string {
+    // Priority 1: Use image from user profile if available
+    if (this.currentUser()?.image) {
+      return `${environment.API_DOMAIN}/image/${this.currentUser().image}`;
+    }
+
+    // Priority 2: Generated avatar fallback
     const username = this.currentUser()?.username || 'User';
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=7e22ce&color=fff`;
   }
@@ -89,6 +129,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       case HeaderMenuEnum.SHOP:
         this.router.navigate(['/category']);
         break;
+      case HeaderMenuEnum.CONTACT:
+        this.router.navigate(['/contact']);
+        break;
       // Add other menu navigations as needed
       default:
         break;
@@ -101,6 +144,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   navigateToProfile(): void {
     this.router.navigate(['/profile']);
+  }
+
+  navigateToOrders(): void {
+    this.router.navigate(['/profile/orders']);
+  }
+
+  navigateTo(route: string): void {
+    this.router.navigate([route]);
   }
 
   onLogout(): void {

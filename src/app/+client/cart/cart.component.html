@@ -94,6 +94,9 @@
                 nzType="primary"
                 nzSize="small"
                 (click)="updateQuantity(item, item.quantity)"
+                [disabled]="
+                  itemLoadingMap.get(item.cartItemId || item.id) || false
+                "
                 class="update-qty-btn"
               >
                 Cập nhật
@@ -152,6 +155,7 @@
             nzType="primary"
             nzBlock
             nzSize="large"
+            class="btn-place-checkout"
             (click)="checkout()"
             [disabled]="selectedItems.size === 0"
           >

@@ -15,9 +15,9 @@
 
     <nav class="menu">
       <ul>
-        <li (click)="navigateTo('/notifications')">
+        <!-- <li (click)="navigateTo('/notifications')">
           <span class="icon"><i class="fa-regular fa-bell"></i></span> Thông Báo
-        </li>
+        </li> -->
 
         <!-- Tài khoản -->
         <li
@@ -26,8 +26,10 @@
           (click)="toggleMenu('account')"
         >
           <div class="menu-item">
-            <span class="icon"><i class="fa-regular fa-user"></i></span> Tài
-            Khoản Của Tôi
+            <span class="icon">
+              <i nz-icon nzType="user" nzTheme="outline"></i>
+            </span>
+            Tài Khoản Của Tôi
           </div>
           <ul class="submenu" *ngIf="openMenu === 'account'">
             <li
@@ -38,7 +40,7 @@
             >
               Hồ Sơ
             </li>
-            <li>Ngân Hàng</li>
+            <!-- <li>Ngân Hàng</li> -->
             <li
               [class.active]="isActive('/profile/address')"
               (click)="navigateTo('/profile/address'); $event.stopPropagation()"
@@ -53,27 +55,32 @@
             >
               Đổi Mật Khẩu
             </li>
-            <li>Cài Đặt Thông Báo</li>
-            <li>Những Thiết Lập Riêng Tư</li>
-            <li>Thông Tin Cá Nhân</li>
+            <!-- <li>Cài Đặt Thông Báo</li> -->
+            <!-- <li>Những Thiết Lập Riêng Tư</li> -->
+            <!-- <li>Thông Tin Cá Nhân</li> -->
           </ul>
         </li>
 
         <li
-          [class]="isActive('/profile/orders')"
+          [class.active]="isActive('/profile/orders')"
           (click)="navigateTo('/profile/orders')"
         >
-          <span class="icon"><i class="fa-solid fa-box"></i></span> Đơn Mua
+          <span class="icon">
+            <i nz-icon nzType="shopping" nzTheme="outline"></i>
+          </span>
+          Đơn Mua
         </li>
 
         <li>
-          <span class="icon"><i class="fa-solid fa-ticket"></i></span> Kho
-          Voucher
+          <span class="icon">
+            <i nz-icon nzType="gift" nzTheme="outline"></i>
+          </span>
+          Kho Voucher
         </li>
 
-        <li>
+        <!-- <li>
           <span class="icon"><i class="fa-solid fa-coins"></i></span> Shopee Xu
-        </li>
+        </li> -->
       </ul>
     </nav>
   </aside>

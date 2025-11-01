@@ -23,7 +23,7 @@ import { AuthService } from '../../../+auth/data-access/api/auth.service';
 import { ProductService } from '../../../product/data-access/api/product.service';
 import { environment } from '../../../../../environments/environment';
 import { Subject } from 'rxjs';
-import { takeUntil, distinctUntilChanged } from 'rxjs/operators';
+import { takeUntil, distinctUntilChanged, finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-cart-preview',
@@ -46,6 +46,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
   isOpen = false;
   loading = false;
   cartData: CartResponse | null = null;
+  itemLoadingMap: Map<string | number, boolean> = new Map(); // Track loading state per item
   private destroy$ = new Subject<void>();
   private quantityBeforeEdit: Map<string | number, number> = new Map();
   private skuStockCache: Map<string, number> = new Map(); // Cache for SKU stocks
@@ -93,6 +94,8 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
     if (!isLoggedIn) {
       // Show local cart for unauthenticated users
       this.loadLocalCart();
+      this.loading = false;
+      this.cdr.markForCheck();
       return;
     }
 
@@ -157,10 +160,13 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
         };
         this.cdr.markForCheck();
       }
-      this.loading = false;
-      this.cdr.markForCheck();
     } catch (error) {
-      this.loading = false;
+      this.cartData = {
+        cartItems: [],
+        distinctProductCount: 0,
+        totalAmount: 0,
+        totalQuantity: 0,
+      };
       this.cdr.markForCheck();
     }
   }
@@ -183,22 +189,31 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
               });
             }
 
+            this.loading = false;
             this.cdr.markForCheck();
-          } else {
-            // Handle case khi giỏ trống hoặc không có dữ liệu
+          } else if (response.code === 3016 || response.status === 404) {
+            // Handle empty cart case (code 3016 = cart empty, status 404 = not found)
             this.cartData = {
               cartItems: [],
               distinctProductCount: 0,
               totalAmount: 0,
               totalQuantity: 0,
             };
+            this.loading = false;
+            this.cdr.markForCheck();
+          } else {
+            // Handle other non-success cases
+            this.cartData = {
+              cartItems: [],
+              distinctProductCount: 0,
+              totalAmount: 0,
+              totalQuantity: 0,
+            };
+            this.loading = false;
             this.cdr.markForCheck();
           }
-          this.loading = false;
-          this.cdr.markForCheck();
         },
         error: (error: any) => {
-          // Handle error - set empty cart instead of throwing error
           this.cartData = {
             cartItems: [],
             distinctProductCount: 0,
@@ -312,10 +327,21 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Set loading state for this item to prevent concurrent updates
+    this.itemLoadingMap.set(cartItemId, true);
+    this.cdr.markForCheck();
+
     // Send delta to API (positive = add, negative = reduce)
     this.cartService
       .updateCartItem(String(cartItemId), delta)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          // Always clear loading state when request completes
+          this.itemLoadingMap.delete(cartItemId);
+          this.cdr.markForCheck();
+        })
+      )
       .subscribe({
         next: (response: any) => {
           if (response.code === 1000) {
@@ -324,19 +350,16 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
             item.totalPrice = item.price * quantity;
             this.quantityBeforeEdit.set(cartItemId, quantity); // Update map for future changes
             this.message.success('Cập nhật số lượng thành công!');
-            this.cdr.markForCheck();
           } else {
             // Revert quantity if failed
             item.quantity = oldQuantity;
             this.message.error('Cập nhật thất bại!');
-            this.cdr.markForCheck();
           }
         },
         error: (error: any) => {
           // Revert quantity if failed
           item.quantity = oldQuantity;
           this.message.error('Lỗi cập nhật số lượng!');
-          this.cdr.markForCheck();
         },
       });
   }
@@ -359,13 +382,17 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
-          if (response.code === 1000) {
-            // Reload cart data to sync
+          if (response.code === 1000 || response.code === 3016) {
+            // Success or cart becomes empty after removal
             this.loadCart();
+            this.message.success('Đã xóa khỏi giỏ hàng!');
           } else {
+            this.message.error('Xóa thất bại!');
           }
         },
-        error: (error: any) => {},
+        error: (error: any) => {
+          this.message.error('Lỗi xóa sản phẩm!');
+        },
       });
   }
 

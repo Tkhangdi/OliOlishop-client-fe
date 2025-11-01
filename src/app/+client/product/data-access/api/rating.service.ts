@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { Rating, RatingResponse } from '../model/rating.model';
+import { REQUIRE_AUTH } from '../../../../shared/utils/interceptor/interceptors';
 
 @Injectable({
   providedIn: 'root',
@@ -24,19 +25,32 @@ export class RatingService {
   /**
    * Like a rating
    */
-  likeRating(ratingId: string): Observable<any> {
+  likeRating(productId: string, ratingId: string): Observable<any> {
+    const formData = new FormData();
+    formData.append('ratingId', ratingId);
+
     return this.http.post<any>(
-      `${this.apiUrl}/detail/ratings/${ratingId}/like`,
-      {}
+      `${this.apiUrl}/detail/${productId}/ratings/like`,
+      formData,
+      {
+        context: new HttpContext().set(REQUIRE_AUTH, true),
+      }
     );
   }
 
   /**
    * Unlike a rating
    */
-  unlikeRating(ratingId: string): Observable<any> {
+  unlikeRating(productId: string, ratingId: string): Observable<any> {
+    const formData = new FormData();
+    formData.append('ratingId', ratingId);
+
     return this.http.delete<any>(
-      `${this.apiUrl}/detail/ratings/${ratingId}/like`
+      `${this.apiUrl}/detail/${productId}/ratings/like`,
+      {
+        body: formData,
+        context: new HttpContext().set(REQUIRE_AUTH, true),
+      }
     );
   }
 }

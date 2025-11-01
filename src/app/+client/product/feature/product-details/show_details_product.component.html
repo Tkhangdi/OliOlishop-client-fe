@@ -206,7 +206,6 @@
               class="quantity-input"
               [(ngModel)]="quantity"
               [nzMin]="minQuantity"
-              [nzMax]="maxQuantity"
               [nzStep]="1"
               [nzDisabled]="!selectedSku || getSkuStock(selectedSku) === 0"
             ></nz-input-number>

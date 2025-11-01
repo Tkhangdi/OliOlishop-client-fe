@@ -111,6 +111,11 @@ export const interceptors: HttpInterceptorFn = (
             return throwError(() => error);
           }
 
+          // Nếu là cart endpoint, throw error để component xử lý
+          if (req.url.includes('/cart')) {
+            return throwError(() => error);
+          }
+
           // Các endpoint khác: redirect đến 404
           router.navigate(['/404']);
           return EMPTY;

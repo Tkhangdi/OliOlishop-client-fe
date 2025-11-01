@@ -1,52 +1,108 @@
-import { Component, inject, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  effect,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs';
 import { AuthService } from '../+auth/data-access/api/auth.service';
+import { ProfileService } from './data-access/api/profile.service';
+import { environment } from '../../../environments/environment';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 
 @Component({
   selector: 'app-profile-layout',
-  imports: [RouterModule, CommonModule],
+  imports: [RouterModule, CommonModule, NzIconModule],
   templateUrl: './profile-layout.component.html',
   styleUrl: './profile-layout.component.scss',
 })
 export class ProfileLayoutComponent implements OnInit {
   private router = inject(Router);
   private authService = inject(AuthService);
-  openMenu: string | null = 'account'; // Mặc định mở “Tài Khoản Của Tôi”
+  private profileService = inject(ProfileService);
+  private cdr = inject(ChangeDetectorRef);
 
-  currentUser: any = null;
-  activeRoute: string = '';
+  openMenu: string | null = 'account'; // Mặc định mở "Tài Khoản Của Tôi"
+  currentUser = signal<any>(null);
+  activeRoute = signal<string>('');
 
   toggleMenu(menu: string): void {
     this.openMenu = this.openMenu === menu ? null : menu;
   }
 
   ngOnInit(): void {
-    this.currentUser = this.authService.getCurrentUser();
+    // Subscribe to current user changes
+    this.authService.currentUser$.subscribe(user => {
+      this.currentUser.set(user);
+      // Nếu user không có image, load từ API
+      if (!user?.image) {
+        this.loadUserProfile();
+      }
+    });
 
     // Track active route
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: any) => {
-        this.activeRoute = event.url;
+        this.activeRoute.set(event.url);
       });
 
     // Set initial active route
-    this.activeRoute = this.router.url;
+    this.activeRoute.set(this.router.url);
+
+    // Watch for currentUser changes and trigger UI update
+    effect(() => {
+      const user = this.currentUser();
+      if (user) {
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  loadUserProfile(): void {
+    this.profileService.getProfile().subscribe({
+      next: (response: any) => {
+        if (
+          response.code === 1000 &&
+          response.result?.customerResponse?.image
+        ) {
+          // Update currentUser with image từ API
+          const updatedUser = {
+            ...this.currentUser(),
+            image: response.result.customerResponse.image,
+          };
+          this.currentUser.set(updatedUser);
+          // Cập nhật authService
+          this.authService.updateCurrentUser({
+            image: response.result.customerResponse.image,
+          });
+        }
+      },
+      error: (error: any) => {},
+    });
   }
 
   getUserAvatar(): string {
-    const username = this.currentUser?.username || 'User';
+    // Priority 1: Use image from user profile if available
+    if (this.currentUser()?.image) {
+      return `${environment.API_DOMAIN}/image/${this.currentUser().image}`;
+    }
+
+    // Priority 2: Generated avatar fallback
+    const username = this.currentUser()?.username || 'User';
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=7e22ce&color=fff`;
   }
 
   getUserDisplayName(): string {
-    return this.currentUser?.username || 'User';
+    return this.currentUser()?.username || 'User';
   }
 
   isActive(route: string): boolean {
-    return this.activeRoute.includes(route);
+    return this.activeRoute().includes(route);
   }
 
   navigateTo(route: string): void {
