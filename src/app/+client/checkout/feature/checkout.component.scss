@@ -66,13 +66,75 @@
   align-items: center;
   margin-bottom: 15px;
 
-  h3 {
-    margin: 0;
-  }
-
   button {
     font-size: 14px;
     color: #1890ff;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    h3 {
+      margin: 0;
+      padding: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+    }
+
+    button {
+      font-size: 14px;
+      color: #1890ff;
+      padding: 0 !important;
+      margin: 0 !important;
+      height: auto !important;
+      line-height: 1.2 !important;
+      display: flex !important;
+      align-items: center !important;
+      background: none !important;
+      border: none !important;
+      cursor: pointer;
+      font-weight: 400;
+      transform: translateY(0) !important;
+      top: 0 !important;
+    }
+  }
+
+  .header-right {
+    .add-address-btn {
+      background-color: #ff4d4f !important;
+      border-color: #ff4d4f !important;
+      color: white !important;
+      font-weight: 500;
+      padding: 6px 16px;
+      height: 32px;
+      border-radius: 4px;
+      line-height: 1.5;
+
+      &:hover {
+        background-color: #ff7875 !important;
+        border-color: #ff7875 !important;
+      }
+    }
+  }
+}
+
+/* Override ng-zorro button link style */
+::ng-deep {
+  .section-header .header-left {
+    button[nz-button][nzType='link'] {
+      padding: 0 !important;
+      margin: 0 !important;
+      height: auto !important;
+      line-height: 1.2 !important;
+      vertical-align: baseline !important;
+      top: 0 !important;
+    }
   }
 }
 
@@ -383,8 +445,9 @@
 .address-list-container {
   border: 1px solid #f0f0f0;
   border-radius: 4px;
-  max-height: 400px;
+  max-height: 260px;
   overflow-y: auto;
+  overflow-x: hidden;
   margin-bottom: 15px;
 }
 

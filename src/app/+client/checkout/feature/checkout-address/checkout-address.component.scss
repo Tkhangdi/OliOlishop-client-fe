@@ -1,0 +1,81 @@
+/* Address Form Modal Content */
+.address-form-modal-content {
+  padding: 0;
+
+  form {
+    [nz-input],
+    [nz-select],
+    textarea {
+      &:hover {
+        border-color: #40a9ff !important;
+      }
+
+      &:focus {
+        outline: none;
+        border-color: #1890ff !important;
+        box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+      }
+    }
+  }
+
+  /* Location Selects - Vertical Layout */
+  .location-selects-container {
+    padding-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 15px;
+  }
+
+  .location-select-item {
+    width: 100%;
+
+    nz-select {
+      width: 100%;
+    }
+  }
+
+  .default-address-item {
+    padding-top: 15px;
+  }
+}
+
+/* Override nz-modal để xóa border góc */
+::ng-deep {
+  .ant-modal {
+    border-radius: 0 !important;
+
+    .ant-modal-content {
+      border-radius: 0 !important;
+    }
+
+    /* Đổi màu nút OK (Hoàn thành) */
+    .ant-modal-footer {
+      .ant-btn-primary {
+        background-color: #ff4d4f !important;
+        border-color: #ff4d4f !important;
+
+        &:hover {
+          background-color: #ff7875 !important;
+          border-color: #ff7875 !important;
+        }
+
+        &:active {
+          background-color: #d9363e !important;
+          border-color: #d9363e !important;
+        }
+      }
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .address-form-modal-content {
+    form {
+      [nz-form-item] {
+        margin-bottom: 16px;
+      }
+    }
+  }
+}

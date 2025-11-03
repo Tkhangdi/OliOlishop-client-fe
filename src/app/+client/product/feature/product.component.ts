@@ -74,7 +74,6 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     // DO NOT auto-load products - wait for category selection from parent component
-    this.loadBrands();
   }
 
   ngOnDestroy(): void {
@@ -85,6 +84,8 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedCategoryId']) {
       this.currentPage = 1;
+      this.selectedBrandId = null; // Reset brand filter when category changes
+      this.loadBrandsByCategory(); // Load brands for selected category
       this.loadProducts();
     }
   }
@@ -148,6 +149,45 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   // ==================== FILTER METHODS ====================
+
+  loadBrandsByCategory(): void {
+    if (!this.selectedCategoryId || this.selectedCategoryId.trim() === '') {
+      this.brands = [];
+      this.loadingBrands = false;
+      return;
+    }
+
+    this.loadingBrands = true;
+    this.cdr.markForCheck();
+
+    this.productService
+      .getBrandsByCategory(this.selectedCategoryId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          if (response && response.result) {
+            if (Array.isArray(response.result)) {
+              this.brands = response.result;
+            } else if (response.result.content) {
+              this.brands = response.result.content;
+            } else {
+              this.brands = response.result;
+            }
+          } else if (response && Array.isArray(response)) {
+            this.brands = response;
+          } else {
+            this.brands = [];
+          }
+          this.loadingBrands = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.brands = [];
+          this.loadingBrands = false;
+          this.cdr.markForCheck();
+        },
+      });
+  }
 
   loadBrands(): void {
     this.loadingBrands = true;
