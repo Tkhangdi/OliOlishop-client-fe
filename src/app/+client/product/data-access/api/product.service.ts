@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ProductListResult } from '../model/product.model';
 import { ProductDetail } from '../model/product-detail.model';
 import { ApiResponse } from '../../../../shared/data-access/interface/response.type';
 import { environment } from '../../../../../environments/environment';
 import { CacheService } from '../../../../shared/data-access/service/cache.service';
+import { REQUIRE_AUTH } from '../../../../shared/utils/interceptor/interceptors';
 
 @Injectable({
   providedIn: 'root',
@@ -67,5 +68,13 @@ export class ProductService {
 
   getBrands(): Observable<ApiResponse<any>> {
     return this.http.get<ApiResponse<any>>(this.brandApiUrl);
+  }
+
+  getBrandsByCategory(categoryId: string): Observable<ApiResponse<any>> {
+    const params = new HttpParams().set('id', categoryId);
+    return this.http.get<ApiResponse<any>>(`${this.brandApiUrl}/category`, {
+      params,
+      context: new HttpContext().set(REQUIRE_AUTH, true),
+    });
   }
 }

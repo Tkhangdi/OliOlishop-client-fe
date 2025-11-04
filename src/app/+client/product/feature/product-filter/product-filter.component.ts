@@ -7,6 +7,8 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   OnDestroy,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,7 +47,7 @@ interface FilterParams {
   styleUrl: './product-filter.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductFilterComponent implements OnInit, OnDestroy {
+export class ProductFilterComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedCategoryId: string = '';
   @Output() filterChange = new EventEmitter<FilterParams>();
 
@@ -65,7 +67,20 @@ export class ProductFilterComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.loadBrands();
+    if (this.selectedCategoryId) {
+      this.loadBrandsByCategory();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (
+      changes['selectedCategoryId'] &&
+      !changes['selectedCategoryId'].firstChange
+    ) {
+      // Reset brand selection khi category thay đổi
+      this.selectedBrandId = null;
+      this.loadBrandsByCategory();
+    }
   }
 
   ngOnDestroy(): void {
@@ -73,12 +88,17 @@ export class ProductFilterComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  loadBrands(): void {
+  loadBrandsByCategory(): void {
+    if (!this.selectedCategoryId) {
+      this.brands = [];
+      return;
+    }
+
     this.loadingBrands = true;
     this.cdr.markForCheck();
 
     this.productService
-      .getBrands()
+      .getBrandsByCategory(this.selectedCategoryId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {

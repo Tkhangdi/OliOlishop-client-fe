@@ -36,9 +36,14 @@ import {
   CartItemRequest,
   VoucherListResponse,
 } from '../data-access/model/checkout.model';
-import { Address } from '../../profile/data-access/model/address.model';
+import {
+  Address,
+  CreateAddressRequest,
+} from '../../profile/data-access/model/address.model';
 import { CartItem } from '../../cart/data-access/model/cart.model';
 import { environment } from '../../../../environments/environment';
+import { CheckoutAddressComponent } from './checkout-address/checkout-address.component';
+import { AddressService } from '../../profile/data-access/api/address.service';
 
 @Component({
   selector: 'app-checkout',
@@ -59,6 +64,7 @@ import { environment } from '../../../../environments/environment';
     NzBadgeModule,
     NzTagModule,
     NzListModule,
+    CheckoutAddressComponent,
   ],
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.scss',
@@ -77,6 +83,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   showAddressList = false;
   showVoucherList = false;
 
+  // Address Modal State
+  isAddressModalVisible = false;
+  editingAddress: Address | null = null;
+  submittingAddress = false;
+
   finalAmount = 0;
   discountAmount = 0;
   totalAmount = 0;
@@ -89,6 +100,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private message = inject(NzMessageService);
   private authService = inject(AuthService);
+  private addressService = inject(AddressService);
 
   constructor(
     private checkoutService: CheckoutService,
@@ -144,7 +156,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           }
         },
         error: error => {
-          console.error('Checkout error:', error);
           this.message.error('Lỗi khi tải dữ liệu thanh toán');
           this.loading = false;
           this.cdr.markForCheck();
@@ -242,6 +253,94 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     return a && b ? a.id === b.id : a === b;
   }
 
+  /**
+   * Show modal to add new address
+   */
+  showAddAddressModal(): void {
+    this.editingAddress = null;
+    this.isAddressModalVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Show modal to edit address
+   */
+  showEditAddressModal(address: Address): void {
+    this.editingAddress = address;
+    this.isAddressModalVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Handle address form submission
+   */
+  onAddressFormSubmitted(addressData: CreateAddressRequest): void {
+    this.submittingAddress = true;
+    this.cdr.markForCheck();
+
+    if (this.editingAddress) {
+      // Update existing address
+      this.addressService
+        .updateAddress(this.editingAddress.id, addressData)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: response => {
+            this.message.success('Cập nhật địa chỉ thành công');
+            this.submittingAddress = false;
+            this.isAddressModalVisible = false;
+            this.editingAddress = null;
+            this.cdr.markForCheck();
+            // Reload checkout data to get updated addresses
+            this.reloadAddresses();
+          },
+          error: error => {
+            this.message.error('Lỗi khi cập nhật địa chỉ');
+            this.submittingAddress = false;
+            this.cdr.markForCheck();
+          },
+        });
+    } else {
+      // Create new address
+      this.addressService
+        .createAddress(addressData)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: response => {
+            this.message.success('Thêm địa chỉ thành công');
+            this.submittingAddress = false;
+            this.isAddressModalVisible = false;
+            this.editingAddress = null;
+            this.cdr.markForCheck();
+            // Reload checkout data to get updated addresses
+            this.reloadAddresses();
+          },
+          error: error => {
+            this.message.error('Lỗi khi thêm địa chỉ');
+            this.submittingAddress = false;
+            this.cdr.markForCheck();
+          },
+        });
+    }
+  }
+
+  /**
+   * Reload addresses from API
+   */
+  private reloadAddresses(): void {
+    this.addressService
+      .getAddresses()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          this.addresses = response.result || [];
+          this.cdr.markForCheck();
+        },
+        error: error => {
+          this.message.error('Lỗi khi tải danh sách địa chỉ');
+        },
+      });
+  }
+
   private refreshCheckout(voucherCode?: string, addressId?: string): void {
     this.loading = true;
 
@@ -261,7 +360,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           }
         },
         error: error => {
-          console.error('Refresh checkout error:', error);
           this.message.error('Lỗi khi cập nhật thanh toán');
           this.loading = false;
           this.cdr.markForCheck();
@@ -336,7 +434,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           }
         },
         error: error => {
-          console.error('Create order error:', error);
           this.message.error('Lỗi khi tạo đơn hàng');
           this.loading = false;
           this.cdr.markForCheck();
@@ -362,7 +459,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           }
         },
         error: error => {
-          console.error('Get payment URL error:', error);
           this.message.error('Lỗi khi lấy link thanh toán');
           this.loading = false;
           this.cdr.markForCheck();

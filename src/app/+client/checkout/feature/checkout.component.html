@@ -12,10 +12,22 @@
         <!-- Address Section -->
         <div class="section">
           <div class="section-header">
-            <h3>Địa chỉ nhận hàng</h3>
-            <button nz-button nzType="link" (click)="toggleAddressList()">
-              {{ showAddressList ? 'Ẩn' : 'Thay đổi' }}
-            </button>
+            <div class="header-left">
+              <h3>Địa chỉ nhận hàng</h3>
+              <button nz-button nzType="link" (click)="toggleAddressList()">
+                {{ showAddressList ? 'Ẩn' : 'Thay đổi' }}
+              </button>
+            </div>
+            <div class="header-right">
+              <button
+                nz-button
+                nzType="primary"
+                class="add-address-btn"
+                (click)="showAddAddressModal()"
+              >
+                Thêm địa chỉ
+              </button>
+            </div>
           </div>
           <div class="address-list-container" *ngIf="showAddressList">
             <div
@@ -43,7 +55,12 @@
                 </p>
                 <span class="badge" *ngIf="addr.defaultAddress">Mặc định</span>
               </div>
-              <button nz-button nzType="link" class="update-btn">
+              <button
+                nz-button
+                nzType="link"
+                class="update-btn"
+                (click)="showEditAddressModal(addr); $event.stopPropagation()"
+              >
                 Cập nhật
               </button>
             </div>
@@ -257,3 +274,13 @@
     <nz-spin nzSimple nzSize="large"></nz-spin>
   </div>
 </ng-template>
+
+<!-- Address Form Modal Component -->
+<app-checkout-address
+  [isVisible]="isAddressModalVisible"
+  [editingAddress]="editingAddress"
+  [submitting]="submittingAddress"
+  (isVisibleChange)="isAddressModalVisible = $event"
+  (submitted)="onAddressFormSubmitted($event)"
+>
+</app-checkout-address>
