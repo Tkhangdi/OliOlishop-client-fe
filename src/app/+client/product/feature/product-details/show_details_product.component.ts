@@ -132,13 +132,22 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
       },
       error: error => {
         // Xử lý các loại lỗi khác nhau
+        let errorMessage =
+          'Sản phẩm hiện tại không tồn tại hoặc chưa được cập nhật. Vui lòng ghé lại sau.';
+
         if (error.code === 3007 || error.status === 404) {
-          this.error = 'Sản phẩm không tồn tại hoặc đã bị xóa';
+          errorMessage = 'Sản phẩm không tồn tại hoặc đã bị xóa.';
         } else if (error.message) {
-          this.error = error.message;
-        } else {
-          this.error = 'Đã xảy ra lỗi khi tải thông tin sản phẩm';
+          errorMessage = error.message;
         }
+
+        // Navigate to not-found page with state (clean URL)
+        this.router.navigate(['/not-found'], {
+          state: {
+            message: errorMessage,
+            attribute: 'PRODUCT',
+          },
+        });
 
         this.loading = false;
         this.productDetail = null;

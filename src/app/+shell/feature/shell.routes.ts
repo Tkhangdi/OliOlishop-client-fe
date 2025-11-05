@@ -15,15 +15,15 @@ export const shellRoutes: Routes = [
     loadChildren: () => import('../../+client/client.routes'),
   },
   {
-    path: '404',
+    path: 'page-not-found',
     loadChildren: () => import('../../shared/ui/page/404/page-404.routes'),
   },
   {
-    path: '500',
+    path: 'server-error',
     loadChildren: () => import('../../shared/ui/page/500/page-500.routes'),
   },
   {
     path: '**',
-    redirectTo: '/404',
+    redirectTo: '/page-not-found',
   },
 ];
