@@ -13,7 +13,7 @@ import { NzResultModule } from 'ng-zorro-antd/result';
       nzSubTitle="Sorry, the page you visited does not exist."
     >
       <div nz-result-extra>
-        <button nz-button nzType="primary">Back Home</button>
+        <button nz-button nzType="primary"><a href="/">Back Home</a></button>
       </div>
     </nz-result>
   `,

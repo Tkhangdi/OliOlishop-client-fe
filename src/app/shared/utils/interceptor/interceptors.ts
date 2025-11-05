@@ -97,28 +97,15 @@ export const interceptors: HttpInterceptorFn = (
 
         // Handle specific error status codes
         if (error.status === HttpStatusCode.InternalServerError) {
-          router.navigate(['/500']);
+          router.navigate(['/server-error']);
           return EMPTY;
         }
 
         if (error.status === HttpStatusCode.NotFound) {
-          // Nếu là auth endpoint (login/register), throw error để component xử lý
-          if (
-            req.url.includes('/auth') ||
-            req.url.includes('login') ||
-            req.url.includes('register')
-          ) {
-            return throwError(() => error);
-          }
-
-          // Nếu là cart endpoint, throw error để component xử lý
-          if (req.url.includes('/cart')) {
-            return throwError(() => error);
-          }
-
-          // Các endpoint khác: redirect đến 404
-          router.navigate(['/404']);
-          return EMPTY;
+          // Throw error để component xử lý, không tự động redirect đến /404
+          // Component sẽ quyết định navigate đến /not-found hoặc xử lý khác
+          // Chỉ wildcard route (**) trong shell.routes.ts mới redirect đến /404
+          return throwError(() => error);
         }
 
         if (error.status === HttpStatusCode.Unauthorized) {

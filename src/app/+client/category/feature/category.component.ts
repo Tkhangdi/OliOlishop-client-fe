@@ -6,7 +6,7 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -32,7 +32,7 @@ export class CategoryComponent implements OnInit {
   private categoryService = inject(CategoryService);
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
-
+  private router = inject(Router);
   categories: (Category & { expanded?: boolean })[] = [];
   selectedCategory: Category | null = null;
   selectedCategoryId: string = ''; // Start with empty, will auto-select first leaf
@@ -251,8 +251,12 @@ export class CategoryComponent implements OnInit {
     if (category) {
       this.selectCategoryWithPath(category);
     } else {
-      // Fallback to auto-select first leaf
-      this.autoSelectFirstLeafCategory();
+      this.router.navigate(['/not-found'], {
+        state: {
+          message: `Danh mục với ID "${categoryId}" không tồn tại hoặc đã bị xóa. Vui lòng chọn danh mục khác.`,
+          attribute: 'CATEGORY',
+        },
+      });
     }
   }
 }

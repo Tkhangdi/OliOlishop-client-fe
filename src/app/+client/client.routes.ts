@@ -61,6 +61,14 @@ const CLIENT_ROUTES: Routes = [
           import('../+client/contact/contact.routes').then(m => m.default),
         data: { title: 'Contact' },
       },
+      {
+        path: 'not-found',
+        loadChildren: () =>
+          import('../shared/ui/page/page-not-found/page-not-found.routes').then(
+            m => m.default
+          ),
+        data: { title: 'Không Tìm Thấy' },
+      },
     ],
   },
 ];
