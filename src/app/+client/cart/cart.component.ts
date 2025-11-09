@@ -421,6 +421,7 @@ export class CartComponent implements OnInit, OnDestroy {
     }));
 
     sessionStorage.setItem('checkoutItems', JSON.stringify(cartItemRequests));
+    sessionStorage.setItem('buyFromCart', 'true');
 
     // Navigate to checkout page
     this.router.navigate(['/checkout']);

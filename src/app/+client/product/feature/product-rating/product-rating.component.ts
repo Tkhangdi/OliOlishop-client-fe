@@ -5,6 +5,8 @@ import {
   SimpleChanges,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  OnInit,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -39,7 +41,7 @@ import { environment } from '../../../../../environments/environment';
   styleUrl: './product-rating.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductRatingComponent implements OnChanges {
+export class ProductRatingComponent implements OnInit, OnChanges {
   @Input() productId: string = '';
 
   ratings: Rating[] = [];
@@ -58,11 +60,51 @@ export class ProductRatingComponent implements OnChanges {
   currentPage: number = 1;
   totalItems: number = 0;
 
-  constructor(
-    private ratingService: RatingService,
-    private message: NzMessageService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  private ratingService = inject(RatingService);
+  private message = inject(NzMessageService);
+  private cdr = inject(ChangeDetectorRef);
+
+  ngOnInit(): void {
+    // Configure nz-image to append preview to body
+    this.configureImagePreview();
+    this.debugPreviewContainer();
+  }
+
+  /**
+   * Configure image preview to render in body instead of component
+   */
+  private configureImagePreview(): void {
+    // Set nz-image preview container to body
+    setTimeout(() => {
+      const imageElements = document.querySelectorAll('img[nz-image]');
+      imageElements.forEach(img => {
+        img.setAttribute('nz-image-preview-container', 'body');
+      });
+    }, 100);
+  }
+
+  /**
+   * Debug: Log parent container transform/position
+   */
+  private debugPreviewContainer(): void {
+    setTimeout(() => {
+      const imageElements = document.querySelectorAll('img[nz-image]');
+      imageElements.forEach((img, index) => {
+        let parent = img.parentElement;
+        let level = 0;
+
+        while (parent && level < 10) {
+          const style = window.getComputedStyle(parent);
+          const transform = style.transform;
+          const position = style.position;
+          const perspective = style.perspective;
+
+          parent = parent.parentElement;
+          level++;
+        }
+      });
+    }, 500);
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['productId'] && this.productId) {

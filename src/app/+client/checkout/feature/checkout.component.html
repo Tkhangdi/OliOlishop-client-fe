@@ -282,5 +282,6 @@
   [submitting]="submittingAddress"
   (isVisibleChange)="isAddressModalVisible = $event"
   (submitted)="onAddressFormSubmitted($event)"
+  (addressAdded)="loadAddresses()"
 >
 </app-checkout-address>

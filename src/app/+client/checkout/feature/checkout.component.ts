@@ -137,8 +137,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     // Store original cart items for reuse
     this.cartItemRequests = selectedItems;
 
+    // Get buyFromCart flag from sessionStorage
+    const buyFromCart = sessionStorage.getItem('buyFromCart') === 'true';
+
     this.checkoutService
-      .checkout(selectedItems)
+      .checkout(selectedItems, undefined, undefined, buyFromCart)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
@@ -333,12 +336,28 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           this.addresses = response.result || [];
+          // Auto select the first address if none selected
+          if (!this.selectedAddress && this.addresses.length > 0) {
+            const defaultAddr = this.addresses.find(
+              addr => addr.defaultAddress
+            );
+            this.selectedAddress = defaultAddr || this.addresses[0];
+          }
+          // Auto show the address list after loading
+          this.showAddressList = true;
           this.cdr.markForCheck();
         },
         error: error => {
           this.message.error('Lỗi khi tải danh sách địa chỉ');
         },
       });
+  }
+
+  /**
+   * Public method để component con gọi reload addresses
+   */
+  loadAddresses(): void {
+    this.reloadAddresses();
   }
 
   private refreshCheckout(voucherCode?: string, addressId?: string): void {
@@ -400,8 +419,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
     this.loading = true;
 
+    // Get buyFromCart flag from sessionStorage
+    const buyFromCart = sessionStorage.getItem('buyFromCart') === 'true';
+
     // Prepare order data
-    const createOrderRequest = {
+    const createOrderRequest: any = {
       voucherCode: this.selectedVoucher?.voucherCode,
       feeShip: this.feeShip,
       receiverName: this.selectedAddress.name,
@@ -415,6 +437,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         productSkuId: item.productSkuId,
         quantity: item.quantity,
       })),
+      buyFromCart: buyFromCart,
     };
 
     // Step 1: Create order

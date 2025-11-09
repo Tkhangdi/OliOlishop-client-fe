@@ -10,6 +10,7 @@ export interface CheckoutRequest {
   voucherCode?: string;
   cartItemRequests: CartItemRequest[];
   addressId?: string;
+  buyFromCart?: boolean;
 }
 
 export interface PaymentMethod {
@@ -93,4 +94,52 @@ export interface VoucherListResponse {
   numberOfElements: number;
   first: boolean;
   empty: boolean;
+}
+
+export interface CreateOrderRequest {
+  voucherCode?: string;
+  feeShip: number;
+  receiverName: string;
+  receiverPhone: string;
+  shippingStreet: string;
+  wardId: string;
+  districtId: string;
+  provinceId: string;
+  shippingAddress: string;
+  orderItems: Array<{
+    productSkuId: string;
+    quantity: number;
+  }>;
+  buyFromCart?: boolean;
+}
+
+export interface OrderResponse {
+  id: string;
+  status: string;
+  receiverName: string;
+  receiverPhone: string;
+  shippingStreet: string;
+  wardId: string;
+  districtId: string;
+  provinceId: string;
+  shippingAddress: string;
+  totalAmount: number;
+  feeShip: number;
+  discountAmount: number | null;
+  voucherDiscountAmount: number;
+  finalAmount: number;
+  createDate: string | null;
+  updateDate: string;
+  orderItems: Array<{
+    id: string;
+    productSkuId: string;
+    name: string;
+    thumbnail: string;
+    variant: string;
+    quantity: number;
+    unitPrice: number;
+    returnQuantity: number;
+    allowReturn: boolean;
+    rated: boolean;
+  }>;
 }

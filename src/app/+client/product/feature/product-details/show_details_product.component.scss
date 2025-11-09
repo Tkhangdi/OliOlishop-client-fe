@@ -342,44 +342,46 @@
         gap: 12px;
         margin-bottom: 12px;
 
-        button {
+        .add-to-cart-btn {
           flex: 1;
           height: 48px;
           font-size: 16px;
           font-weight: 600;
+          border-radius: 0 !important;
+          border-color: #ff4d4f;
+          color: #ff4d4f;
 
-          &:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+          ::ng-deep .ant-icon {
+            color: #ff4d4f;
           }
-        }
-
-        .add-to-cart-btn {
-          border-color: #1890ff;
-          color: #1890ff;
 
           &:hover:not(:disabled) {
-            background-color: #e6f7ff;
+            background-color: #fff2f0;
+            border-color: #ff4d4f;
+            color: #ff4d4f;
           }
 
           &:disabled {
             border-color: #d9d9d9;
             color: #d9d9d9;
+            background-color: #f5f5f5;
+            cursor: not-allowed;
           }
         }
-      }
 
-      .buy-now-section {
-        button {
+        .buy-now-btn {
+          flex: 1;
           height: 48px;
           font-size: 16px;
           font-weight: 600;
-          background-color: #ff6b35;
-          border-color: #ff6b35;
+          border-radius: 0 !important;
+          background-color: #ff4d4f;
+          border-color: #ff4d4f;
+          color: #fff;
 
           &:hover:not(:disabled) {
-            background-color: #ff5a1f;
-            border-color: #ff5a1f;
+            background-color: #ff7875;
+            border-color: #ff7875;
           }
 
           &:disabled {

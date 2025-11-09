@@ -6,6 +6,13 @@
   background-color: #fafafa;
 }
 
+::ng-deep {
+  /* Bỏ bo góc cho tất cả combobox */
+  .ant-select-selector {
+    border-radius: 0 !important;
+  }
+}
+
 .cart-header {
   margin-bottom: 24px;
 
@@ -38,6 +45,14 @@
     height: 40px;
     padding: 0 32px;
     font-size: 16px;
+    background-color: #d9363e !important;
+    border-color: #d9363e !important;
+    color: #fff;
+
+    &:hover {
+      background-color: #ff4d4f !important;
+      border-color: #ff4d4f !important;
+    }
   }
 }
 

@@ -9,54 +9,9 @@ import {
   CheckoutResponse,
   VoucherListResponse,
   CartItemRequest,
+  CreateOrderRequest,
+  OrderResponse,
 } from '../model/checkout.model';
-
-export interface CreateOrderRequest {
-  voucherCode?: string;
-  feeShip: number;
-  receiverName: string;
-  receiverPhone: string;
-  shippingStreet: string;
-  wardId: string;
-  districtId: string;
-  provinceId: string;
-  shippingAddress: string;
-  orderItems: Array<{
-    productSkuId: string;
-    quantity: number;
-  }>;
-}
-
-export interface OrderResponse {
-  id: string;
-  status: string;
-  receiverName: string;
-  receiverPhone: string;
-  shippingStreet: string;
-  wardId: string;
-  districtId: string;
-  provinceId: string;
-  shippingAddress: string;
-  totalAmount: number;
-  feeShip: number;
-  discountAmount: number | null;
-  voucherDiscountAmount: number;
-  finalAmount: number;
-  createDate: string | null;
-  updateDate: string;
-  orderItems: Array<{
-    id: string;
-    productSkuId: string;
-    name: string;
-    thumbnail: string;
-    variant: string;
-    quantity: number;
-    unitPrice: number;
-    returnQuantity: number;
-    allowReturn: boolean;
-    rated: boolean;
-  }>;
-}
 
 @Injectable({
   providedIn: 'root',
@@ -72,12 +27,14 @@ export class CheckoutService {
   checkout(
     cartItemRequests: CartItemRequest[],
     voucherCode?: string,
-    addressId?: string
+    addressId?: string,
+    buyFromCart?: boolean
   ): Observable<ApiResponse<CheckoutResponse>> {
     const request: CheckoutRequest = {
       cartItemRequests,
       ...(voucherCode && { voucherCode }),
       ...(addressId && { addressId }),
+      ...(buyFromCart !== undefined && { buyFromCart }),
     };
 
     return this.http.post<ApiResponse<CheckoutResponse>>(
