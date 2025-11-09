@@ -224,17 +224,14 @@
               <nz-icon nzType="shopping-cart" nzTheme="outline"></nz-icon>
               Thêm vào giỏ hàng
             </button>
-          </div>
 
-          <!-- Buy Now Button -->
-          <div class="buy-now-section">
+            <!-- Buy Now Button -->
             <button
               nz-button
               nzType="primary"
               nzSize="large"
               class="buy-now-btn"
               (click)="onBuyNow()"
-              nzBlock
               [disabled]="!selectedSku || getSkuStock(selectedSku) === 0"
             >
               Mua ngay

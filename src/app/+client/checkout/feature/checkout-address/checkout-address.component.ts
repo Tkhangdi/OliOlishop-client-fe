@@ -63,6 +63,7 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
   @Input() submitting = false;
   @Output() isVisibleChange = new EventEmitter<boolean>();
   @Output() submitted = new EventEmitter<CreateAddressRequest>();
+  @Output() addressAdded = new EventEmitter<void>();
 
   private addressService = inject(AddressService);
   private notificationService = inject(NotificationService);
@@ -227,6 +228,8 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
     this.wards = [];
     this.cdr.markForCheck();
     this.isVisibleChange.emit(false);
+    // Emit addressAdded để parent component reload danh sách
+    this.addressAdded.emit();
   }
 
   /**

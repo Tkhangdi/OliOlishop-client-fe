@@ -25,7 +25,6 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../data-access/api/auth.service';
 import { FormValidationService } from '../../../../shared/data-access/service/form-validation.service';
 import { RegisterRequest } from '../../data-access/model/register.model';
-import { passwordRegex } from '../../../../shared/data-access/const/password-regex.const';
 
 @Component({
   selector: 'app-register',
@@ -72,20 +71,13 @@ export class RegisterComponent implements OnInit {
   private initForm(): void {
     this.registerForm = this.fb.group(
       {
-        username: ['', [Validators.required, Validators.minLength(3)]],
+        username: [
+          '',
+          [Validators.required, Validators.pattern(/^[a-zA-Z0-9_]+$/)],
+        ],
         email: ['', [Validators.required, Validators.email]],
-        phone: [
-          '',
-          [Validators.required, Validators.pattern(/^(0|\+84)[0-9]{9,10}$/)],
-        ],
-        password: [
-          '',
-          [
-            Validators.required,
-            Validators.minLength(8),
-            Validators.pattern(passwordRegex),
-          ],
-        ],
+        phone: ['', [Validators.required]],
+        password: ['', [Validators.required]],
         confirmPassword: ['', [Validators.required]],
       },
       { validators: this.passwordMatchValidator }
@@ -156,20 +148,35 @@ export class RegisterComponent implements OnInit {
           );
           this.showOtpModal();
         } else {
-          this.message.error(response.message || 'Đăng ký thất bại!');
+          // Nếu backend trả về lỗi validation chi tiết
+          if (response.result && Array.isArray(response.result)) {
+            response.result.forEach((error: any) => {
+              this.message.error(error.message || 'Lỗi xác thực!');
+            });
+          } else {
+            this.message.error(response.message || 'Đăng ký thất bại!');
+          }
         }
         this.cdr.markForCheck();
       },
       error: error => {
         this.loading = false;
 
-        // Message có thể nằm ở error.message hoặc error.error.message
-        const errorMessage =
-          error.message ||
-          error.error?.message ||
-          'Đăng ký thất bại! Vui lòng thử lại.';
+        // Backend trả về 400 với result là array
+        const errorResponse = error.error || error;
 
-        this.message.error(errorMessage);
+        // Nếu backend trả về lỗi validation chi tiết trong error response
+        if (errorResponse?.result && Array.isArray(errorResponse.result)) {
+          errorResponse.result.forEach((err: any) => {
+            this.message.error(err.message || 'Lỗi xác thực!');
+          });
+        } else {
+          const errorMessage =
+            errorResponse?.message ||
+            error.message ||
+            'Đăng ký thất bại! Vui lòng thử lại.';
+          this.message.error(errorMessage);
+        }
         this.cdr.markForCheck();
       },
     });

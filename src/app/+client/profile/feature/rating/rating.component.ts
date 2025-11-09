@@ -4,6 +4,8 @@ import {
   ViewChild,
   inject,
   ChangeDetectorRef,
+  Output,
+  EventEmitter,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -40,6 +42,8 @@ import { Observable, of } from 'rxjs';
   styleUrl: './rating.component.scss',
 })
 export class RatingComponent implements OnInit {
+  @Output() ratingSubmitted = new EventEmitter<void>();
+
   isVisible = false;
   selectedItem: any = null;
   ratingForm!: FormGroup;
@@ -73,9 +77,9 @@ export class RatingComponent implements OnInit {
     this.selectedItem = item;
     this.isVisible = true;
     this.initializeForm();
-    this.uploadedFiles = []; // ✅ LUÔN clear file list khi mở modal
-    this.imagePreviews.clear(); // ✅ Clear preview map
-    this.selectedFileObjects = []; // ✅ Clear file objects
+    this.uploadedFiles = []; // LUÔN clear file list khi mở modal
+    this.imagePreviews.clear(); // Clear preview map
+    this.selectedFileObjects = []; // Clear file objects
     // Force change detection để Angular detect thay đổi
     this.cdr.detectChanges();
   }
@@ -188,6 +192,8 @@ export class RatingComponent implements OnInit {
           if (response.code === 1000) {
             this.message.success('Cảm ơn bạn đã đánh giá sản phẩm!');
             this.closeModal();
+            // Emit event để reload order list
+            this.ratingSubmitted.emit();
           } else {
             // Xử lý các lỗi business logic từ backend
             const errorMessage =

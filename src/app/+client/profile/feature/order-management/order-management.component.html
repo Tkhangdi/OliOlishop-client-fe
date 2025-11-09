@@ -68,6 +68,18 @@
                 <div class="item-price">
                   <p class="price">{{ formatPrice(item.unitPrice) }}</p>
                 </div>
+                <div class="item-rating-action">
+                  <button
+                    class="btn-rating"
+                    *ngIf="!item.rated && order.status === 'delivered'"
+                    (click)="onRating(order, item)"
+                  >
+                    Đánh giá
+                  </button>
+                  <span class="text-rated" *ngIf="item.rated">
+                    Đã đánh giá
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -105,13 +117,6 @@
               >
                 Hủy đơn hàng
               </button>
-              <button
-                class="btn-primary"
-                *ngIf="order.status === 'delivered'"
-                (click)="onRating(order)"
-              >
-                Đánh giá
-              </button>
             </div>
           </nz-card>
         </div>
@@ -141,4 +146,4 @@
 </div>
 
 <!-- Rating Modal -->
-<app-rating></app-rating>
+<app-rating (ratingSubmitted)="onRatingSubmitted()"></app-rating>

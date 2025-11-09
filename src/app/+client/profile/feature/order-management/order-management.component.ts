@@ -331,10 +331,19 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
   /**
    * Xử lý click nút "Đánh giá"
    */
-  onRating(order: Order): void {
+  onRating(order: Order, item?: any): void {
     this.spinnerService.show();
 
-    // Fetch order details to get order items with their IDs
+    // Nếu truyền item, đánh giá trực tiếp cái item đó
+    if (item) {
+      this.spinnerService.hide();
+      if (this.ratingModal) {
+        this.ratingModal.show(item);
+      }
+      return;
+    }
+
+    // Nếu không truyền item, tìm item chưa đánh giá đầu tiên
     this.orderService
       .getOrderById(order.id)
       .pipe(takeUntil(this.destroy$))
@@ -366,5 +375,12 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
           this.message.error('Lỗi tải chi tiết đơn hàng. Vui lòng thử lại!');
         },
       });
+  }
+
+  /**
+   * Xử lý khi đánh giá xong - reload lại orders
+   */
+  onRatingSubmitted(): void {
+    this.loadOrdersByTab(this.activeTabKey);
   }
 }
