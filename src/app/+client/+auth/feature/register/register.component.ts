@@ -71,7 +71,10 @@ export class RegisterComponent implements OnInit {
   private initForm(): void {
     this.registerForm = this.fb.group(
       {
-        username: ['', [Validators.required]],
+        username: [
+          '',
+          [Validators.required, Validators.pattern(/^[a-zA-Z0-9_]+$/)],
+        ],
         email: ['', [Validators.required, Validators.email]],
         phone: ['', [Validators.required]],
         password: ['', [Validators.required]],

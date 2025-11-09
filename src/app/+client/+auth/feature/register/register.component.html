@@ -30,9 +30,9 @@
             registerForm.get('username')?.hasError('required') &&
             registerForm.get('username')?.touched
               ? 'Vui lòng nhập tên đăng nhập'
-              : registerForm.get('username')?.hasError('minlength') &&
+              : registerForm.get('username')?.hasError('pattern') &&
                   registerForm.get('username')?.touched
-                ? 'Tên đăng nhập phải có ít nhất 3 ký tự'
+                ? 'Tên đăng nhập không được chứa ký tự đặc biệt'
                 : undefined
           "
         >

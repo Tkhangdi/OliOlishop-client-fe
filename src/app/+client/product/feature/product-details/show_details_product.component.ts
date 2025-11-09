@@ -73,7 +73,7 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
   groupedSkuAttrs: { name: string; attrs: SkuAttr[] }[] = [];
   quantity = 1;
   minQuantity = 1;
-  maxQuantity = 999;
+  maxQuantity = 20;
 
   private authService = inject(AuthService);
   private message = inject(NzMessageService);
@@ -258,7 +258,8 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
         this.selectedSku.skuStock !== undefined
           ? this.selectedSku.skuStock
           : this.selectedSku.stock || 0;
-      this.maxQuantity = Math.max(1, stock);
+      // Giới hạn tối đa là 20 hoặc stock (cái nào nhỏ hơn)
+      this.maxQuantity = Math.min(20, Math.max(1, stock));
       // Reset quantity về 1 khi SKU thay đổi để người dùng chọn lại
       this.quantity = 1;
     }
@@ -353,6 +354,13 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
   onAddToCart(): void {
     if (!this.selectedSku) {
       alert('Vui lòng chọn đủ các thuộc tính sản phẩm');
+      return;
+    }
+
+    // Check if quantity exceeds limit
+    if (this.quantity > 20) {
+      this.message.error('Số lượng tối đa mỗi lần là 20 sản phẩm');
+      this.quantity = 20;
       return;
     }
 
@@ -472,6 +480,13 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
   onBuyNow(): void {
     if (!this.selectedSku) {
       alert('Vui lòng chọn đủ các thuộc tính sản phẩm');
+      return;
+    }
+
+    // Check if quantity exceeds limit
+    if (this.quantity > 20) {
+      this.message.error('Số lượng tối đa mỗi lần là 20 sản phẩm');
+      this.quantity = 20;
       return;
     }
 

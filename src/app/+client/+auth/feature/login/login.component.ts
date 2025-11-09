@@ -100,24 +100,42 @@ export class LoginComponent implements OnInit {
           if (response.code === 1000) {
             this.message.success('Đăng nhập thành công!');
           } else {
-            // Response trả về nhưng không thành công
-            const errorMsg = response.message || 'Đăng nhập thất bại!';
-            this.message.error(errorMsg);
+            // Nếu backend trả về lỗi validation chi tiết
+            if (response.result && Array.isArray(response.result)) {
+              response.result.forEach((error: any) => {
+                this.message.error(error.message || 'Lỗi xác thực!');
+              });
+            } else {
+              const errorMsg = response.message || 'Đăng nhập thất bại!';
+              this.message.error(errorMsg);
+            }
           }
         },
         error: error => {
-          // Error message có thể nằm ở nhiều chỗ khác nhau
-          let errorMessage = 'Đăng nhập thất bại!';
+          // Backend trả về 400 với result là array
+          const errorResponse = error.error || error;
 
-          if (error.error?.message) {
-            errorMessage = error.error.message;
-          } else if (error.message && !error.message.includes('Http failure')) {
-            errorMessage = error.message;
-          } else if (error.statusText) {
-            errorMessage = error.statusText;
+          // Nếu backend trả về lỗi validation chi tiết trong error response
+          if (errorResponse?.result && Array.isArray(errorResponse.result)) {
+            errorResponse.result.forEach((err: any) => {
+              this.message.error(err.message || 'Lỗi xác thực!');
+            });
+          } else {
+            let errorMessage = 'Đăng nhập thất bại!';
+
+            if (errorResponse?.message) {
+              errorMessage = errorResponse.message;
+            } else if (
+              error.message &&
+              !error.message.includes('Http failure')
+            ) {
+              errorMessage = error.message;
+            } else if (error.statusText) {
+              errorMessage = error.statusText;
+            }
+
+            this.message.error(errorMessage);
           }
-
-          this.message.error(errorMessage);
         },
         complete: () => {},
       });
