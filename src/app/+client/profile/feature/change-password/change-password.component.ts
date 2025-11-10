@@ -56,8 +56,8 @@ export class ChangePasswordComponent implements OnInit {
   validateOldPassword(): void {
     if (!this.formData.oldPassword) {
       this.errors.oldPassword = '';
-    } else if (this.formData.oldPassword.length < 6) {
-      this.errors.oldPassword = 'Mật khẩu phải có ít nhất 6 ký tự';
+    } else if (this.formData.oldPassword.length < 8) {
+      this.errors.oldPassword = 'Mật khẩu phải có ít nhất 8 ký tự';
     } else {
       this.errors.oldPassword = '';
     }
@@ -66,8 +66,8 @@ export class ChangePasswordComponent implements OnInit {
   validateNewPassword(): void {
     if (!this.formData.newPassword) {
       this.errors.newPassword = '';
-    } else if (this.formData.newPassword.length < 6) {
-      this.errors.newPassword = 'Mật khẩu phải có ít nhất 6 ký tự';
+    } else if (this.formData.newPassword.length < 8) {
+      this.errors.newPassword = 'Mật khẩu phải có ít nhất 8 ký tự';
     } else if (this.formData.newPassword === this.formData.oldPassword) {
       this.errors.newPassword =
         'Mật khẩu mới không được trùng với mật khẩu hiện tại';

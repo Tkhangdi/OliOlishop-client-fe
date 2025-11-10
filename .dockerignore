@@ -1,0 +1,17 @@
+node_modules
+npm-debug.log
+dist
+.git
+.gitignore
+.angular
+.vscode
+.editorconfig
+*.md
+.DS_Store
+Thumbs.db
+coverage
+.nyc_output
+*.log
+.env
+.env.local
+.cache

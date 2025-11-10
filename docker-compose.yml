@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  fe-client-oliolishop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fe-client-oliolishop
+    ports:
+      - "4202:80"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
