@@ -6,6 +6,7 @@ import { ChangePasswordService } from '../../data-access/api/change-password.ser
 import { ChangePasswordRequest } from '../../data-access/model/change-password.model';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { SpinnerService } from '../../../../shared/data-access/service/spinner.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-change-password',
@@ -118,7 +119,6 @@ export class ChangePasswordComponent implements OnInit {
     }
 
     this.isSubmitting.set(true);
-    this.spinnerService.show();
 
     const request: ChangePasswordRequest = {
       oldPassword: this.formData.oldPassword,
@@ -126,43 +126,36 @@ export class ChangePasswordComponent implements OnInit {
       reNewPassword: this.formData.reNewPassword,
     };
 
-    this.changePasswordService.changePassword(request).subscribe({
-      next: (response: any) => {
-        this.spinnerService.hide();
-        if (response.code === 1000) {
-          this.message.success('Đổi mật khẩu thành công!');
-          // Reset form
-          this.formData = {
-            oldPassword: '',
-            newPassword: '',
-            reNewPassword: '',
-          };
-          this.errors = {
-            oldPassword: '',
-            newPassword: '',
-            reNewPassword: '',
-          };
-          // Redirect to profile after 1.5s
-          setTimeout(() => {
-            this.router.navigate(['/profile']);
-          }, 1500);
-        } else {
-          this.message.error(response.message || 'Đổi mật khẩu thất bại');
-        }
-        this.isSubmitting.set(false);
-      },
-      error: (error: any) => {
-        this.spinnerService.hide();
-        this.isSubmitting.set(false);
-
-        // Let interceptor handle 401 error - it will auto refresh token
-        if (error.error?.message) {
-          this.message.error(error.error.message);
-        } else {
-          this.message.error('Lỗi khi đổi mật khẩu');
-        }
-      },
-    });
+    this.changePasswordService
+      .changePassword(request)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting.set(false);
+        })
+      )
+      .subscribe({
+        next: (response: any) => {
+          if (response.code === 1000) {
+            this.message.success('Đổi mật khẩu thành công!');
+            this.formData = {
+              oldPassword: '',
+              newPassword: '',
+              reNewPassword: '',
+            };
+            this.errors = {
+              oldPassword: '',
+              newPassword: '',
+              reNewPassword: '',
+            };
+            setTimeout(() => this.router.navigate(['/profile']), 1500);
+          } else {
+            this.message.error(response.message || 'Đổi mật khẩu thất bại');
+          }
+        },
+        error: (error: any) => {
+          this.message.error(error.error?.message || 'Lỗi khi đổi mật khẩu');
+        },
+      });
   }
 
   onCancel(): void {
