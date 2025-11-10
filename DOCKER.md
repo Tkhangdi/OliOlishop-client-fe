@@ -22,7 +22,7 @@ docker-compose down
 docker build -t fe-client-oliolishop .
 
 # Chạy container
-docker run -d -p 4200:80 --name fe-client-oliolishop fe-client-oliolishop
+docker run -d -p 4202:80 --name fe-client-oliolishop fe-client-oliolishop
 
 # Xem logs
 docker logs -f fe-client-oliolishop
@@ -36,12 +36,12 @@ docker rm fe-client-oliolishop
 
 ## 🌐 Truy cập ứng dụng
 
-Sau khi container chạy, truy cập: **http://localhost:4200**
+Sau khi container chạy, truy cập: **http://localhost:4202**
 
 ## 📝 Lưu ý
 
 - Container sử dụng **Nginx Alpine** để serve ứng dụng → Nhẹ và nhanh
-- Port mặc định: **4200** (có thể thay đổi trong `docker-compose.yml`)
+- Port mặc định: **4202** (có thể thay đổi trong `docker-compose.yml`)
 - Image được build với **multi-stage** → Kích thước nhỏ (~50MB)
 - Tất cả dependencies đã được cài trong image → Không cần cài lại
 

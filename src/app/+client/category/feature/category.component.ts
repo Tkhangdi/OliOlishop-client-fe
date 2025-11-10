@@ -10,9 +10,22 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzTreeViewModule } from 'ng-zorro-antd/tree-view';
+import { FlatTreeControl } from '@angular/cdk/tree';
+import { NzTreeFlatDataSource, NzTreeFlattener } from 'ng-zorro-antd/tree-view';
 import { CategoryService } from '../data-access/api/category.service';
 import { Category } from '../data-access/model/category.model';
 import { ShowProductComponent } from '../../product/feature/product.component';
+
+interface FlatNode {
+  expandable: boolean;
+  name: string;
+  level: number;
+  disabled: boolean;
+  id: string;
+  leaf: boolean;
+  category: Category;
+}
 
 @Component({
   selector: 'app-category',
@@ -22,7 +35,8 @@ import { ShowProductComponent } from '../../product/feature/product.component';
     NzLayoutModule,
     NzSpinModule,
     NzIconModule,
-    ShowProductComponent, // Đảm bảo ShowProductComponent được import
+    NzTreeViewModule,
+    ShowProductComponent,
   ],
   templateUrl: './category.component.html',
   styleUrl: './category.component.scss',
@@ -33,11 +47,40 @@ export class CategoryComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  categories: (Category & { expanded?: boolean })[] = [];
+
+  categories: Category[] = [];
   selectedCategory: Category | null = null;
-  selectedCategoryId: string = ''; // Start with empty, will auto-select first leaf
-  categoryPath: Category[] = []; // Breadcrumb path
+  selectedCategoryId: string = '';
+  categoryPath: Category[] = [];
   loading = false;
+
+  private transformer = (node: Category, level: number): FlatNode => {
+    return {
+      expandable: !node.leaf && !!node.children && node.children.length > 0,
+      name: node.name,
+      level: level,
+      disabled: false,
+      id: node.id,
+      leaf: node.leaf,
+      category: node,
+    };
+  };
+
+  treeControl = new FlatTreeControl<FlatNode>(
+    node => node.level,
+    node => node.expandable
+  );
+
+  treeFlattener = new NzTreeFlattener(
+    this.transformer,
+    node => node.level,
+    node => node.expandable,
+    node => node.children
+  );
+
+  dataSource = new NzTreeFlatDataSource(this.treeControl, this.treeFlattener);
+
+  hasChild = (_: number, node: FlatNode): boolean => node.expandable;
 
   ngOnInit() {
     this.loadCategories();
@@ -58,18 +101,17 @@ export class CategoryComponent implements OnInit {
     this.categoryService.getCategories().subscribe({
       next: response => {
         if (response.code === 1000) {
-          // Process the full category tree with nested children
-          this.categories = this.processCategories(response.result);
+          this.categories = response.result;
+          this.dataSource.setData(this.categories);
 
           // Check if there's a categoryId in query params
           const categoryId = this.route.snapshot.queryParams['categoryId'];
           if (categoryId) {
             this.selectCategoryById(categoryId);
           } else {
-            // Auto-select first leaf category for better UX
+            // Auto-select first leaf category
             this.autoSelectFirstLeafCategory();
           }
-        } else {
         }
         this.loading = false;
         this.cdr.detectChanges();
@@ -81,16 +123,6 @@ export class CategoryComponent implements OnInit {
     });
   }
 
-  private processCategories(
-    categories: Category[]
-  ): (Category & { expanded?: boolean })[] {
-    return categories.map(cat => ({
-      ...cat,
-      expanded: false,
-      children: cat.children ? this.processCategories(cat.children) : [],
-    }));
-  }
-
   private autoSelectFirstLeafCategory() {
     const firstLeaf = this.findFirstLeafCategory(this.categories);
     if (firstLeaf) {
@@ -98,9 +130,7 @@ export class CategoryComponent implements OnInit {
     }
   }
 
-  private findFirstLeafCategory(
-    categories: (Category & { expanded?: boolean })[]
-  ): Category | null {
+  private findFirstLeafCategory(categories: Category[]): Category | null {
     for (const category of categories) {
       if (category.leaf) {
         return category;
@@ -115,14 +145,20 @@ export class CategoryComponent implements OnInit {
     return null;
   }
 
+  onNodeClick(node: FlatNode): void {
+    if (node.leaf) {
+      this.selectCategoryWithPath(node.category);
+    } else {
+      this.treeControl.toggle(node);
+    }
+  }
+
   private selectCategoryWithPath(category: Category) {
     this.selectedCategory = category;
     this.selectedCategoryId = category.id;
-
-    // Build breadcrumb path
     this.categoryPath = this.buildCategoryPath(category.id);
 
-    // Auto-expand parent categories to show the selected category
+    // Expand path to selected category
     this.expandPathToCategory(category.id);
 
     this.cdr.detectChanges();
@@ -135,7 +171,7 @@ export class CategoryComponent implements OnInit {
   }
 
   private findCategoryPath(
-    categories: (Category & { expanded?: boolean })[],
+    categories: Category[],
     targetId: string,
     currentPath: Category[]
   ): boolean {
@@ -158,92 +194,27 @@ export class CategoryComponent implements OnInit {
   }
 
   private expandPathToCategory(categoryId: string) {
-    // Expand all parent categories in the path
+    // Get all nodes that need to be expanded
+    const nodesToExpand: FlatNode[] = [];
+
     this.categoryPath.forEach((category, index) => {
       if (index < this.categoryPath.length - 1) {
-        // Don't expand the last one (selected category)
-        const categoryInTree = this.findCategoryInTree(
-          this.categories,
-          category.id
+        // Find the flat node for this category
+        const flatNode = this.treeControl.dataNodes.find(
+          node => node.id === category.id
         );
-        if (categoryInTree && !categoryInTree.leaf) {
-          categoryInTree.expanded = true;
+        if (flatNode && flatNode.expandable) {
+          nodesToExpand.push(flatNode);
         }
       }
     });
-  }
 
-  private findCategoryInTree(
-    categories: (Category & { expanded?: boolean })[],
-    targetId: string
-  ): (Category & { expanded?: boolean }) | null {
-    for (const category of categories) {
-      if (category.id === targetId) {
-        return category;
+    // Expand all nodes in the path
+    nodesToExpand.forEach(node => {
+      if (!this.treeControl.isExpanded(node)) {
+        this.treeControl.expand(node);
       }
-      if (category.children && category.children.length > 0) {
-        const found = this.findCategoryInTree(category.children, targetId);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-
-  onCategoryToggle(category: Category & { expanded?: boolean }) {
-    if (category.leaf) {
-      // If it's a leaf category, select it instead of toggling
-      this.selectCategoryWithPath(category);
-      return;
-    }
-
-    // ACCORDION LOGIC - Only close siblings at the same level
-    if (!category.expanded) {
-      // Find the parent container that contains this category
-      this.closeSiblingsOnly(this.categories, category.id);
-    }
-
-    // Toggle expand/collapse for non-leaf categories
-    category.expanded = !category.expanded;
-
-    this.cdr.detectChanges();
-  }
-
-  private closeSiblingsOnly(
-    categories: (Category & { expanded?: boolean })[],
-    targetId: string
-  ): boolean {
-    // Check if targetId is in this level (direct child)
-    const foundInThisLevel = categories.some(cat => cat.id === targetId);
-
-    if (foundInThisLevel) {
-      // Close all siblings except the target
-      categories.forEach(cat => {
-        if (cat.id !== targetId && cat.expanded) {
-          cat.expanded = false;
-        }
-      });
-      return true; // Found and processed
-    }
-
-    // Search in children levels
-    for (const cat of categories) {
-      if (cat.children && cat.children.length > 0) {
-        const found = this.closeSiblingsOnly(cat.children, targetId);
-        if (found) {
-          return true; // Found in deeper level, stop searching
-        }
-      }
-    }
-
-    return false; // Not found in this branch
-  }
-
-  onCategorySelect(category: Category, event?: Event) {
-    if (event) {
-      event.stopPropagation(); // Prevent parent click
-    }
-
-    this.selectCategoryWithPath(category);
+    });
   }
 
   private selectCategoryById(categoryId: string) {
@@ -258,5 +229,21 @@ export class CategoryComponent implements OnInit {
         },
       });
     }
+  }
+
+  private findCategoryInTree(
+    categories: Category[],
+    targetId: string
+  ): Category | null {
+    for (const category of categories) {
+      if (category.id === targetId) {
+        return category;
+      }
+      if (category.children && category.children.length > 0) {
+        const found = this.findCategoryInTree(category.children, targetId);
+        if (found) return found;
+      }
+    }
+    return null;
   }
 }

@@ -1,13 +1,12 @@
 .products-grid {
   margin-bottom: 24px;
 
-  // Override NgZorro to get exactly 5 items per row
   ::ng-deep {
     .ant-col-lg-5,
     .ant-col-xl-5 {
-      width: 20% !important; // 100% / 5 = 20%
-      flex: 0 0 20% !important;
-      max-width: 20% !important;
+      width: 33.333% !important;
+      flex: 0 0 33.333% !important;
+      max-width: 33.333% !important;
     }
   }
 }

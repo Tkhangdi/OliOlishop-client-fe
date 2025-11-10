@@ -13,6 +13,24 @@
   }
 }
 
+.ant-layout-header {
+  height: 72px;
+}
+
+.top-banner {
+  background-color: #000000;
+  padding: 6px 0;
+  width: 100%;
+
+  p {
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
 .header-container {
   font-family:
     'Inter',
@@ -67,8 +85,6 @@ i[nz-icon] {
 :host {
   .header-container {
     width: 100%;
-    background-color: white;
-    border-bottom: 1px solid #e5e7eb;
 
     .mobile-header {
       max-width: 1280px;
@@ -90,8 +106,7 @@ i[nz-icon] {
 
   nav {
     width: 100%;
-    background-color: white;
-    border-bottom: 1px solid #f3f4f6;
+    // border-bottom: 1px solid #e5e7eb;
     padding: 12px 0;
 
     div {

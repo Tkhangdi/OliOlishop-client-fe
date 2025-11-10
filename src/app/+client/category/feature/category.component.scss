@@ -1,17 +1,17 @@
 .category-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: #fff;
 }
 
 .layout {
   min-height: 100vh;
-  background: white;
+  background-color: #fff;
 }
 
 // ===== SIDEBAR STYLES =====
 .category-sidebar {
-  background: white;
-  border-right: 1px solid #e8e8e8;
+  background: #fff;
+  border-right: 1px solid #e5e7eb;
   height: 100vh;
   overflow: hidden;
   display: flex;
@@ -23,7 +23,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 0;
 }
 
 .loading-container {
@@ -31,23 +31,28 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 40px 20px;
+  padding: 60px 20px;
 
   .loading-text {
     margin-top: 16px;
     margin-bottom: 0;
-    color: #8c8c8c;
+    color: #374151;
     font-size: 14px;
+    font-weight: 500;
+  }
+
+  ::ng-deep .ant-spin-dot-item {
+    background-color: #374151;
   }
 }
 
 .categories-container {
-  background: white;
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
+  background: #fff;
+  border: none;
+  border-radius: 0;
   overflow-y: auto;
   flex: 1;
-  max-height: calc(100vh - 120px); // Giới hạn chiều cao để tạo scroll
+  max-height: 100vh;
 
   // Custom scrollbar
   &::-webkit-scrollbar {
@@ -55,238 +60,303 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: #e5e7eb;
+    border-radius: 3px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
+    background: #9ca3af;
     border-radius: 3px;
+    transition: background 0.3s ease;
 
     &:hover {
-      background: #a8a8a8;
+      background: #6b7280;
     }
   }
 }
 
 .category-header-title {
-  padding: 16px 16px 12px 16px;
-  background: #f9eeee;
-  border-bottom: 1px solid #e8e8e8;
-  border-radius: 8px 8px 0 0;
+  padding: 20px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  nz-icon {
+    font-size: 20px;
+    color: #1f2937;
+    font-weight: bold;
+  }
 
   h3 {
     margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: #333;
-    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 }
 
-.category-item {
-  border-bottom: 1px solid #f0f0f0;
-
-  &:last-child {
-    border-bottom: none;
+// ===== TREE VIEW STYLES =====
+::ng-deep {
+  .ant-tree {
+    padding-left: 8px;
   }
 
-  .category-item {
-    margin-bottom: 2px;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  .category-header {
-    display: flex;
-    align-items: center;
-    padding: 10px 12px;
-    cursor: pointer;
+  .ant-tree-treenode {
+    padding: 0;
     transition: all 0.2s ease;
-    border-radius: 4px;
-    margin: 2px 4px;
-    position: relative;
 
     &:hover {
-      background-color: #f8f9fa;
-      transform: translateX(2px);
-    }
-
-    &.has-children {
-      font-weight: 500;
-
-      .category-name {
-        font-weight: 600;
-        font-size: 14px;
-      }
-    }
-
-    &.expanded {
-      background-color: #f0f8ff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    }
-
-    &.selected {
-      background-color: #e6f4ff;
-      border-left: 3px solid #1890ff;
-      box-shadow: 0 2px 4px rgba(24, 144, 255, 0.15);
-
-      .category-name {
-        color: #1890ff;
-        font-weight: 600;
-      }
-    }
-
-    .expand-icon {
-      margin-right: 10px;
-      width: 16px;
-      height: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-
-      nz-icon {
-        font-size: 12px;
-        color: #8c8c8c;
-        transition: color 0.2s ease;
-      }
-
-      &:hover nz-icon {
-        color: #ef4444;
-      }
-    }
-
-    .category-name {
-      flex: 1;
-      color: #ef4444;
-      transition: all 0.2s ease;
-      line-height: 1.4;
-      word-break: break-word;
-
-      // Different font sizes for different levels
-      &.leaf-category {
-        color: #595959;
-        font-size: 13px;
-        font-weight: 400;
-
-        &:hover {
-          color: #ef4444;
-          font-weight: 500;
-        }
-      }
-    }
-
-    // Level-specific styling
-    &.level-0 {
-      .category-name {
-        font-size: 15px;
-        font-weight: 600;
-        color: #ef4444;
-      }
-    }
-
-    &.level-1 {
-      .category-name {
-        font-size: 14px;
-        font-weight: 500;
-        color: #f87171; // Lighter red
-      }
-    }
-
-    &.level-2 {
-      .category-name {
-        font-size: 13px;
-        font-weight: 400;
-        color: #fca5a5; // Even lighter red
-
-        &.leaf-category {
-          color: #6b7280;
-        }
-      }
-    }
-
-    &.level-3 {
-      .category-name {
-        font-size: 12px;
-        font-weight: 400;
-        color: #9ca3af;
-
-        &.leaf-category {
-          color: #6b7280;
-        }
-      }
+      transform: none;
     }
   }
 
-  .loading-children {
-    padding: 12px 16px 12px 40px;
+  .ant-tree-node-content-wrapper {
+    border-radius: 0;
+    transition: all 0.2s ease;
+    padding: 12px 24px 12px 8px;
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #fafafa;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2937;
+    letter-spacing: 0.025em;
 
-    span {
-      font-size: 12px;
-      color: #8c8c8c;
+    &:hover {
+      background: transparent !important;
+      color: #1f2937;
+      font-weight: 600;
+      box-shadow: none;
     }
+
+    &.ant-tree-node-selected {
+      background: transparent !important;
+      border-left: none;
+      box-shadow: none;
+      font-weight: 600;
+
+      .category-name {
+        color: #ef4444 !important;
+        font-weight: 600;
+      }
+
+      .category-icon {
+        color: #ef4444 !important;
+        animation: none;
+
+        nz-icon {
+          color: #ef4444 !important;
+        }
+      }
+    }
+  }
+
+  .ant-tree-switcher {
+    width: 40px;
+    height: 20px;
+    line-height: 20px;
+    margin-right: -4px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s ease;
+
+    nz-icon {
+      font-size: 12px;
+      color: #6b7280;
+      transition: all 0.2s ease;
+      font-weight: normal;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &:hover nz-icon {
+      color: #374151;
+      transform: none;
+    }
+  }
+
+  .ant-tree-indent-unit {
+    width: 20px;
+  }
+
+  // Tất cả các level có cùng font size
+  .ant-tree-treenode[aria-level='1'],
+  .ant-tree-treenode[aria-level='2'],
+  .ant-tree-treenode[aria-level='3'],
+  .ant-tree-treenode[aria-level='4'] {
+    .category-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f2937;
+    }
+  }
+}
+
+.ant-tree .ant-tree-treenode {
+  padding: 0px 0px 12px 0px;
+}
+
+.category-icon {
+  // display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px;
+  height: 20px;
+  transition: all 0.2s ease;
+
+  nz-icon {
+    font-size: 14px;
+    color: #6b7280;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.parent-node {
+  .category-icon nz-icon {
+    color: #6b7280;
+    font-size: 14px;
+  }
+
+  &.ant-tree-node-selected {
+    .category-icon nz-icon {
+      color: #ef4444 !important;
+    }
+  }
+}
+
+.leaf-node {
+  .category-icon nz-icon {
+    color: #6b7280;
+    font-size: 14px;
+  }
+
+  .category-name {
+    color: #1f2937 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+
+    &:hover {
+      color: #1f2937 !important;
+      font-weight: 600 !important;
+    }
+  }
+
+  &.ant-tree-node-selected {
+    .category-icon nz-icon {
+      color: #ef4444 !important;
+    }
+
+    .category-name {
+      color: #ef4444 !important;
+      font-weight: 600 !important;
+    }
+  }
+}
+
+.category-name {
+  flex: 1;
+  transition: all 0.2s ease;
+  line-height: 1.5;
+  word-break: break-word;
+
+  &.parent-name {
+    font-weight: 500;
+  }
+}
+
+// Remove animation
+@keyframes iconPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1);
   }
 }
 
 // ===== MAIN CONTENT STYLES =====
 .main-content {
   padding: 0;
-  background: white;
+  background: #fff;
 }
 
 .content-header {
-  padding: 20px 30px;
-  border-bottom: 1px solid #e8e8e8;
-  background: white;
+  padding: 24px 32px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+  box-shadow: none;
 
   h2 {
-    margin: 0 0 12px 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: #262626;
+    margin: 0 0 14px 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1f2937;
+    letter-spacing: -0.5px;
   }
 
   .category-breadcrumb {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 
     .breadcrumb-label {
-      color: #8c8c8c;
+      color: #6b7280;
       font-size: 14px;
       font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      nz-icon {
+        color: #6b7280;
+        font-size: 16px;
+      }
     }
 
     .breadcrumb-path {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
 
       .breadcrumb-item {
-        color: #595959;
+        color: #6b7280;
         font-size: 14px;
-        transition: color 0.2s ease;
+        transition: all 0.2s ease;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 500;
 
         &.current {
           color: #ef4444;
           font-weight: 600;
+          background: transparent;
+          padding: 4px 8px;
         }
 
         &:not(.current):hover {
-          color: #ef4444;
+          color: #1f2937;
+          background: transparent;
           cursor: pointer;
+          transform: none;
+          font-weight: 600;
         }
       }
 
       .breadcrumb-arrow {
-        color: #d9d9d9;
+        color: #d1d5db;
         font-size: 12px;
 
         nz-icon {
@@ -298,22 +368,42 @@
 }
 
 .default-content {
-  padding: 60px 30px;
+  padding: 80px 30px;
   text-align: center;
+  background: #fff;
+
+  .default-icon {
+    font-size: 80px;
+    color: #d1d5db;
+    margin-bottom: 24px;
+    animation: none;
+  }
 
   h2 {
     margin: 0 0 16px 0;
-    font-size: 24px;
-    color: #262626;
+    font-size: 26px;
+    color: #1f2937;
+    font-weight: 600;
   }
 
   p {
     margin: 0;
     font-size: 16px;
-    color: #8c8c8c;
+    color: #6b7280;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(0);
   }
 }
 
 .products-section {
-  padding: 20px 30px;
+  padding: 24px 32px;
+  min-height: 400px;
 }

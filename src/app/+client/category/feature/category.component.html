@@ -3,7 +3,7 @@
     <!-- Sidebar Categories -->
     <nz-sider
       class="category-sidebar"
-      nzWidth="300px"
+      nzWidth="320px"
       nzTheme="light"
       [nzCollapsible]="false"
     >
@@ -14,81 +14,57 @@
           <p class="loading-text">Đang tải danh mục...</p>
         </div>
 
-        <!-- Categories Container -->
+        <!-- Categories Container with Tree View -->
         <div *ngIf="!loading" class="categories-container">
           <div class="category-header-title">
+            <nz-icon nzType="appstore" nzTheme="fill"></nz-icon>
             <h3>DANH MỤC SẢN PHẨM</h3>
           </div>
 
-          <!-- Root level categories -->
-          <ng-container *ngFor="let category of categories">
-            <ng-container
-              *ngTemplateOutlet="
-                categoryTemplate;
-                context: { category: category, level: 0 }
-              "
-            ></ng-container>
-          </ng-container>
-
-          <!-- Recursive Category Template -->
-          <ng-template
-            #categoryTemplate
-            let-category="category"
-            let-level="level"
+          <!-- Tree View -->
+          <nz-tree-view
+            [nzTreeControl]="treeControl"
+            [nzDataSource]="dataSource"
           >
-            <div class="category-item" [style.padding-left.px]="level * 16">
-              <div
-                class="category-header"
-                [class.has-children]="!category.leaf"
-                [class.expanded]="category.expanded"
-                [class.selected]="category.id === selectedCategoryId"
-                [class.level-0]="level === 0"
-                [class.level-1]="level === 1"
-                [class.level-2]="level === 2"
-                [class.level-3]="level >= 3"
-                (click)="
-                  category.leaf
-                    ? onCategorySelect(category, $event)
-                    : onCategoryToggle(category)
-                "
+            <nz-tree-node *nzTreeNodeDef="let node" nzTreeNodePadding>
+              <nz-tree-node-toggle nzTreeNodeNoopToggle></nz-tree-node-toggle>
+              <nz-tree-node-option
+                [nzSelected]="node.id === selectedCategoryId"
+                [nzDisabled]="node.disabled"
+                (nzClick)="onNodeClick(node)"
+                [class.leaf-node]="node.leaf"
+                [class.parent-node]="!node.leaf"
               >
-                <span class="expand-icon" *ngIf="!category.leaf">
-                  <nz-icon
-                    [nzType]="category.expanded ? 'down' : 'right'"
-                    nzTheme="outline"
-                  >
-                  </nz-icon>
+                <span class="category-icon" *ngIf="node.leaf">
+                  <nz-icon nzType="tag" nzTheme="outline"></nz-icon>
                 </span>
+                <span class="category-name">{{ node.name }}</span>
+              </nz-tree-node-option>
+            </nz-tree-node>
 
-                <span
-                  class="category-name"
-                  [class.leaf-category]="category.leaf"
-                  [attr.data-level]="level"
-                >
-                  {{ category.name }}
-                </span>
-              </div>
-
-              <!-- Children Categories - Recursive Display -->
-              <div
-                *ngIf="
-                  category.expanded &&
-                  category.children &&
-                  category.children.length > 0
-                "
-                class="category-children"
+            <nz-tree-node
+              *nzTreeNodeDef="let node; when: hasChild"
+              nzTreeNodePadding
+            >
+              <nz-tree-node-toggle>
+                <nz-icon
+                  nzType="caret-down"
+                  nzTreeNodeToggleRotateIcon
+                ></nz-icon>
+              </nz-tree-node-toggle>
+              <nz-tree-node-option
+                [nzSelected]="node.id === selectedCategoryId"
+                [nzDisabled]="node.disabled"
+                (nzClick)="onNodeClick(node)"
+                [class.parent-node]="!node.leaf"
               >
-                <ng-container *ngFor="let child of category.children">
-                  <ng-container
-                    *ngTemplateOutlet="
-                      categoryTemplate;
-                      context: { category: child, level: level + 1 }
-                    "
-                  ></ng-container>
-                </ng-container>
-              </div>
-            </div>
-          </ng-template>
+                <span class="category-icon">
+                  <nz-icon nzType="folder" nzTheme="fill"></nz-icon>
+                </span>
+                <span class="category-name parent-name">{{ node.name }}</span>
+              </nz-tree-node-option>
+            </nz-tree-node>
+          </nz-tree-view>
         </div>
       </div>
     </nz-sider>
@@ -99,7 +75,10 @@
       <div *ngIf="selectedCategory" class="content-header">
         <h2>{{ selectedCategory.name }}</h2>
         <div class="category-breadcrumb">
-          <span class="breadcrumb-label">Danh mục:</span>
+          <span class="breadcrumb-label">
+            <nz-icon nzType="home" nzTheme="outline"></nz-icon>
+            Danh mục:
+          </span>
           <span class="breadcrumb-path">
             <ng-container
               *ngFor="let pathCategory of categoryPath; let i = index"
@@ -121,13 +100,18 @@
         </div>
       </div>
 
-      <!-- Default State - First time loading -->
+      <!-- Default State -->
       <div *ngIf="!selectedCategory && !loading" class="default-content">
+        <nz-icon
+          nzType="inbox"
+          nzTheme="outline"
+          class="default-icon"
+        ></nz-icon>
         <h2>Vui lòng chọn danh mục</h2>
         <p class="category-path">Chọn một danh mục để xem sản phẩm</p>
       </div>
 
-      <!-- Products Grid - Always Show -->
+      <!-- Products Grid -->
       <div class="products-section">
         <app-show-product
           [selectedCategoryId]="selectedCategoryId"

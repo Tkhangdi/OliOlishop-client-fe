@@ -1,24 +1,97 @@
+<!-- Top Black Banner -->
+<div class="top-banner">
+  <div class="tw-max-w-7xl tw-mx-auto tw-px-4 tw-text-center">
+    <p class="tw-m-0 tw-text-white tw-text-xs tw-font-medium tw-tracking-wide">
+      MIỄN PHÍ TRẢ HÀNG 7 NGÀY
+    </p>
+  </div>
+</div>
+
 <!-- Top Header Row -->
 <nz-header class="tw-w-full tw-bg-cream header-container">
   <div
-    class="tw-max-w-7xl tw-mx-auto tw-px-4 tw-py-3 tw-flex tw-items-center tw-justify-center tw-relative mobile-header"
+    class="tw-max-w-7xl tw-mx-auto tw-px-4 tw-py-1 tw-grid tw-grid-cols-3 tw-items-center mobile-header"
   >
     <button
-      class="md:tw-hidden tw-text-gray-800 tw-text-xl tw-absolute tw-left-4"
+      class="md:tw-hidden tw-text-gray-800 tw-text-xl tw-justify-self-start"
       (click)="openDrawer()"
     >
       <i nz-icon nzType="menu" nzTheme="outline"></i>
     </button>
 
-    <!-- Logo -->
+    <!-- Logo - Left Side -->
     <div
-      class="tw-text-2xl md:tw-text-3xl tw-font-light tw-text-gray-800 tw-text-center logo"
+      class="tw-text-2xl md:tw-text-3xl tw-font-light tw-text-gray-800 logo md:tw-block tw-hidden tw-justify-self-start"
     >
       OLIOLI
     </div>
 
+    <!-- Mobile Logo - Center -->
     <div
-      class="tw-flex tw-items-center tw-space-x-4 tw-text-gray-700 tw-absolute tw-right-4"
+      class="tw-text-2xl tw-font-light tw-text-gray-800 logo md:tw-hidden tw-justify-self-center"
+    >
+      OLIOLI
+    </div>
+
+    <!-- Navigation - Center (Desktop only) -->
+    <nav
+      class="tw-hidden md:tw-flex tw-items-center tw-justify-center tw-gap-8 tw-text-sm tw-font-medium tw-text-gray-700 tw-whitespace-nowrap"
+    >
+      <a
+        href="#"
+        (click)="setActiveMenu(HeaderMenuEnum.HOME)"
+        [class]="
+          activeMenu() === HeaderMenuEnum.HOME
+            ? 'tw-text-red-500 tw-font-semibold'
+            : 'hover:tw-text-gray-900 tw-transition-colors'
+        "
+        >{{ HeaderMenuEnum.HOME }}</a
+      >
+      <a
+        href="#"
+        (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS)"
+        [class]="
+          activeMenu() === HeaderMenuEnum.BEST_SELLERS
+            ? 'tw-text-red-500 tw-font-semibold'
+            : 'hover:tw-text-gray-900 tw-transition-colors'
+        "
+        >{{ HeaderMenuEnum.BEST_SELLERS }}</a
+      >
+      <a
+        href="#"
+        (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
+        [class]="
+          activeMenu() === HeaderMenuEnum.SHOP
+            ? 'tw-text-red-500 tw-font-semibold'
+            : 'hover:tw-text-gray-900 tw-transition-colors'
+        "
+        >{{ HeaderMenuEnum.SHOP }}</a
+      >
+      <a
+        href="#"
+        (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF)"
+        [class]="
+          activeMenu() === HeaderMenuEnum.SALE_OFF
+            ? 'tw-text-red-500 tw-font-semibold'
+            : 'hover:tw-text-gray-900 tw-transition-colors'
+        "
+        >{{ HeaderMenuEnum.SALE_OFF }}</a
+      >
+      <a
+        href="#"
+        (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
+        [class]="
+          activeMenu() === HeaderMenuEnum.CONTACT
+            ? 'tw-text-red-500 tw-font-semibold'
+            : 'hover:tw-text-gray-900 tw-transition-colors'
+        "
+        >{{ HeaderMenuEnum.CONTACT }}</a
+      >
+    </nav>
+
+    <!-- Right Side Icons -->
+    <div
+      class="tw-flex tw-items-center tw-space-x-4 tw-text-gray-700 tw-justify-self-end"
     >
       <i
         nz-icon
@@ -90,64 +163,6 @@
     </div>
   </div>
 </nz-header>
-
-<!-- Bottom Navigation Row -->
-<nav class="tw-hidden md:tw-flex tw-w-full tw-bg-cream tw-py-3">
-  <div
-    class="tw-max-w-7xl tw-mx-auto tw-px-4 tw-flex tw-items-center tw-justify-center tw-space-x-8 tw-text-sm tw-font-medium tw-text-gray-700"
-  >
-    <a
-      href="#"
-      (click)="setActiveMenu(HeaderMenuEnum.HOME)"
-      [class]="
-        activeMenu() === HeaderMenuEnum.HOME
-          ? 'tw-text-red-500 tw-font-semibold'
-          : 'hover:tw-text-gray-900 tw-transition-colors'
-      "
-      >{{ HeaderMenuEnum.HOME }}</a
-    >
-    <a
-      href="#"
-      (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS)"
-      [class]="
-        activeMenu() === HeaderMenuEnum.BEST_SELLERS
-          ? 'tw-text-red-500 tw-font-semibold'
-          : 'hover:tw-text-gray-900 tw-transition-colors'
-      "
-      >{{ HeaderMenuEnum.BEST_SELLERS }}</a
-    >
-    <a
-      href="#"
-      (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
-      [class]="
-        activeMenu() === HeaderMenuEnum.SHOP
-          ? 'tw-text-red-500 tw-font-semibold'
-          : 'hover:tw-text-gray-900 tw-transition-colors'
-      "
-      >{{ HeaderMenuEnum.SHOP }}</a
-    >
-    <a
-      href="#"
-      (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF)"
-      [class]="
-        activeMenu() === HeaderMenuEnum.SALE_OFF
-          ? 'tw-text-red-500 tw-font-semibold'
-          : 'hover:tw-text-gray-900 tw-transition-colors'
-      "
-      >{{ HeaderMenuEnum.SALE_OFF }}</a
-    >
-    <a
-      href="#"
-      (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
-      [class]="
-        activeMenu() === HeaderMenuEnum.CONTACT
-          ? 'tw-text-red-500 tw-font-semibold'
-          : 'hover:tw-text-gray-900 tw-transition-colors'
-      "
-      >{{ HeaderMenuEnum.CONTACT }}</a
-    >
-  </div>
-</nav>
 
 <!-- Mobile Drawer -->
 <nz-drawer
