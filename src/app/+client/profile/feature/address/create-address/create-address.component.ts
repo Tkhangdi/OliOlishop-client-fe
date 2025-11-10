@@ -131,25 +131,33 @@ export class CreateAddressComponent implements OnInit, OnChanges {
    */
   private initializeForm(): void {
     this.addressForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(3)]],
+      name: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.pattern(/^[a-zA-ZÀ-ỿ\s]+$/), // Chỉ chữ cái và khoảng trắng
+        ],
+      ],
       phoneNumber: [
         '',
-        [Validators.required, Validators.pattern(/^0[2-9]\d{8,9}$/)],
+        [
+          Validators.required,
+          Validators.pattern(/^0[2-9]\d{8}$/), // 0 + (2-9) + 8 chữ số = 10 tổng
+        ],
       ],
-      province: ['', Validators.required], // Tỉnh thành - required
-      district: ['', Validators.required], // Quận huyện - required
-      wardId: ['', Validators.required], // Mã phường/xã
-      // Chi tiết địa chỉ: không cho phép dấu phẩy, dấu chấm, dấu chấm phẩy
-      // Regex: ^(?!.*[,.;]).*$ = không chứa dấu phẩy, dấu chấm, hay dấu chấm phẩy
+      province: ['', Validators.required],
+      district: ['', Validators.required],
+      wardId: ['', Validators.required],
       detailAddress: [
         '',
         [
           Validators.required,
           Validators.minLength(5),
-          Validators.pattern(/^(?!.*[,.;]).*$/),
+          Validators.pattern(/^(?!.*[,.;]).*$/), // Không chứa dấu phẩy, dấu chấm, dấu chấm phẩy
         ],
       ],
-      addressType: ['home'], // mặc định nhà riêng
+      addressType: ['home'],
       isDefault: [false],
     });
 
@@ -416,21 +424,54 @@ export class CreateAddressComponent implements OnInit, OnChanges {
    */
   getFieldError(fieldName: string): string {
     const control = this.addressForm.get(fieldName);
-    if (control?.hasError('required')) {
+
+    if (!control || !control.touched) {
+      return '';
+    }
+
+    if (control.hasError('required')) {
+      // Tùy chỉnh thông báo cho từng field
+      if (fieldName === 'wardId') {
+        return 'Vui lòng chọn Phường / Xã';
+      }
+      if (fieldName === 'name') {
+        return 'Tên là bắt buộc';
+      }
+      if (fieldName === 'phoneNumber') {
+        return 'Số điện thoại là bắt buộc';
+      }
+      if (fieldName === 'detailAddress') {
+        return 'Địa chỉ chi tiết là bắt buộc';
+      }
+      if (fieldName === 'district') {
+        return 'Vui lòng chọn Quận / Huyện';
+      }
+      if (fieldName === 'province') {
+        return 'Vui lòng chọn Tỉnh / Thành phố';
+      }
       return `${fieldName} là bắt buộc`;
     }
-    if (fieldName === 'phoneNumber' && control?.hasError('pattern')) {
-      return 'Số điện thoại phải bắt đầu bằng 02-09 và có 10-11 chữ số';
+
+    if (fieldName === 'name' && control.hasError('minlength')) {
+      return 'Tên phải có ít nhất 3 ký tự';
     }
-    if (fieldName === 'detailAddress' && control?.hasError('pattern')) {
+
+    if (fieldName === 'name' && control.hasError('pattern')) {
+      return 'Tên không được chứa ký tự số';
+    }
+
+    if (fieldName === 'phoneNumber' && control.hasError('pattern')) {
+      return 'Số điện thoại phải bắt đầu bằng 02-09 và có 10 chữ số';
+    }
+
+    if (fieldName === 'detailAddress' && control.hasError('minlength')) {
+      return 'Địa chỉ chi tiết phải có ít nhất 5 ký tự';
+    }
+
+    if (fieldName === 'detailAddress' && control.hasError('pattern')) {
       return 'Địa chỉ không được chứa dấu phẩy, dấu chấm hoặc dấu chấm phẩy';
     }
-    if (control?.hasError('minlength')) {
-      return `${fieldName} phải có ít nhất ${control.getError('minlength').requiredLength} ký tự`;
-    }
-    if (control?.hasError('pattern')) {
-      return `${fieldName} không hợp lệ`;
-    }
+
     return '';
   }
 }

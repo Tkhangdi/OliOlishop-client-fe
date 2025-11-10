@@ -115,26 +115,36 @@ export class LoginComponent implements OnInit {
           // Backend trả về 400 với result là array
           const errorResponse = error.error || error;
 
-          // Nếu backend trả về lỗi validation chi tiết trong error response
-          if (errorResponse?.result && Array.isArray(errorResponse.result)) {
-            errorResponse.result.forEach((err: any) => {
-              this.message.error(err.message || 'Lỗi xác thực!');
-            });
-          } else {
-            let errorMessage = 'Đăng nhập thất bại!';
+          // Kiểm tra status code 401 (mật khẩu sai)
+          if (error.status === 401) {
+            this.message.error('Mật khẩu không đúng!');
+            return;
+          }
 
-            if (errorResponse?.message) {
-              errorMessage = errorResponse.message;
-            } else if (
-              error.message &&
-              !error.message.includes('Http failure')
-            ) {
-              errorMessage = error.message;
-            } else if (error.statusText) {
-              errorMessage = error.statusText;
+          try {
+            // Nếu backend trả về lỗi validation chi tiết trong error response
+            if (errorResponse?.result && Array.isArray(errorResponse.result)) {
+              errorResponse.result.forEach((err: any) => {
+                this.message.error(err.message || 'Lỗi xác thực!');
+              });
+            } else {
+              let errorMessage = 'Đăng nhập thất bại!';
+
+              if (errorResponse?.message) {
+                errorMessage = errorResponse.message;
+              } else if (
+                error.message &&
+                !error.message.includes('Http failure')
+              ) {
+                errorMessage = error.message;
+              } else if (error.statusText) {
+                errorMessage = error.statusText;
+              }
+
+              this.message.error(errorMessage);
             }
-
-            this.message.error(errorMessage);
+          } catch (err) {
+            this.message.error('Đăng nhập thất bại!');
           }
         },
         complete: () => {},

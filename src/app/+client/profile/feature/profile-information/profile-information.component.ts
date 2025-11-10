@@ -118,6 +118,30 @@ export class ProfileInformationComponent implements OnInit {
       return;
     }
 
+    // Validate name: không được chứa ký tự số
+    if (!/^[a-zA-ZÀ-ỿ\s]+$/.test(this.customerInfo.name)) {
+      this.message.error('Tên không được chứa ký tự số hoặc ký tự đặc biệt');
+      return;
+    }
+
+    // Validate age: phải >= 16 tuổi
+    const dobDate = new Date(this.customerInfo.dob);
+    const today = new Date();
+    let age = today.getFullYear() - dobDate.getFullYear();
+    const monthDiff = today.getMonth() - dobDate.getMonth();
+
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < dobDate.getDate())
+    ) {
+      age--;
+    }
+
+    if (age < 16) {
+      this.message.error('Khách hàng phải trên 16 tuổi');
+      return;
+    }
+
     this.isSaving.set(true);
     this.spinnerService.show();
 

@@ -109,16 +109,31 @@ export const interceptors: HttpInterceptorFn = (
         }
 
         if (error.status === HttpStatusCode.Unauthorized) {
-          // Nếu là login/register endpoint, throw error để component xử lý
+          // Nếu là refresh endpoint, logout ngay
+          if (req.url.includes('/auth/refresh')) {
+            isRefreshing$.next(false);
+            localStorage.removeItem('client_access_token');
+            localStorage.removeItem('client_refresh_token');
+            router.navigate(['/auth/login']);
+            return EMPTY;
+          }
+
+          // Nếu là login/register endpoint (POST /auth hoặc /auth với method POST), throw error để component xử lý
           if (
             req.url.includes('/auth') &&
-            (req.url.includes('login') || req.url.includes('register'))
+            (req.method === 'POST' ||
+              req.url.includes('login') ||
+              req.url.includes('register'))
           ) {
+            // Reset isRefreshing vì đây là endpoint auth, không cần refresh
+            if (isRefreshing$.value) {
+              isRefreshing$.next(false);
+            }
             return throwError(() => error);
           }
 
-          // Nếu không phải refresh endpoint, thử refresh token
-          if (!req.url.includes('/auth/refresh')) {
+          // Các endpoint khác bị 401, thử refresh token
+          if (true) {
             // Nếu đã có request refresh đang chạy, đợi nó hoàn tất trước khi retry
             if (!isRefreshing$.value) {
               isRefreshing$.next(true);
@@ -163,18 +178,13 @@ export const interceptors: HttpInterceptorFn = (
                   return next(newReq);
                 }),
                 catchError(retryError => {
+                  isRefreshing$.next(false);
                   router.navigate(['/auth/login']);
                   return EMPTY;
                 })
               );
             }
           }
-
-          // Nếu là refresh endpoint mà vẫn 401, logout
-          localStorage.removeItem('client_access_token');
-          localStorage.removeItem('client_refresh_token');
-          router.navigate(['/auth/login']);
-          return EMPTY;
         }
 
         if (!apiError?.message) {
