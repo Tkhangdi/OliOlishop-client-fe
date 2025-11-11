@@ -81,25 +81,40 @@
           <!-- Quantity -->
           <div class="qty-col">
             <div class="qty-wrapper">
-              <nz-input-number
-                [(ngModel)]="item.quantity"
-                [nzMin]="1"
-                [nzMax]="999"
-                (ngModelChange)="onQuantityFocus(item)"
-                [nzPlaceHolder]="'Số lượng'"
-              >
-              </nz-input-number>
               <button
-                nz-button
-                nzType="primary"
-                nzSize="small"
-                (click)="updateQuantity(item, item.quantity)"
+                class="qty-btn-minus"
+                (click)="decreaseQuantity(item)"
+                [disabled]="
+                  item.quantity <= 1 ||
+                  itemLoadingMap.get(item.cartItemId || item.id) ||
+                  false
+                "
+                type="button"
+                title="Giảm số lượng"
+              >
+                −
+              </button>
+              <input
+                type="text"
+                class="qty-input"
+                [(ngModel)]="item.quantity"
+                (input)="onQuantityInputChange(item, $event)"
+                (focus)="onQuantityInputFocus(item)"
+                (blur)="onQuantityInputBlur(item)"
                 [disabled]="
                   itemLoadingMap.get(item.cartItemId || item.id) || false
                 "
-                class="update-qty-btn"
+              />
+              <button
+                class="qty-btn-plus"
+                (click)="increaseQuantity(item)"
+                [disabled]="
+                  itemLoadingMap.get(item.cartItemId || item.id) || false
+                "
+                type="button"
+                title="Tăng số lượng"
               >
-                Cập nhật
+                +
               </button>
             </div>
           </div>

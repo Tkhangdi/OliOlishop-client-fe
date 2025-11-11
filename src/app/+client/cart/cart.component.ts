@@ -10,8 +10,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
@@ -33,8 +31,6 @@ import { takeUntil, finalize } from 'rxjs/operators';
     CommonModule,
     FormsModule,
     NzButtonModule,
-    NzIconModule,
-    NzInputNumberModule,
     NzCheckboxModule,
     NzTableModule,
     NzEmptyModule,
@@ -57,6 +53,7 @@ export class CartComponent implements OnInit, OnDestroy {
   private skuStockCache: Map<string, number> = new Map(); // Cache for SKU stocks
   private message = inject(NzMessageService);
   private authService = inject(AuthService);
+  qtyInputFocus: Set<string | number> = new Set(); // Track which qty inputs are focused
 
   constructor(
     private cartService: CartService,
@@ -229,6 +226,72 @@ export class CartComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Decrease quantity by 1 (with same logic as updateQuantity)
+   */
+  decreaseQuantity(item: CartItem): void {
+    const currentQty = Number(item.quantity) || 1;
+    const newQuantity = Math.max(1, currentQty - 1);
+    this.updateQuantity(item, newQuantity);
+  }
+
+  /**
+   * Increase quantity by 1 (with same logic as updateQuantity)
+   */
+  increaseQuantity(item: CartItem): void {
+    const currentQty = Number(item.quantity) || 1;
+    const newQuantity = currentQty + 1;
+    this.updateQuantity(item, newQuantity);
+  }
+
+  /**
+   * Handle quantity input blur - validate and update
+   */
+  onQuantityInputBlur(item: CartItem): void {
+    const cartItemId = item.cartItemId || item.id;
+
+    // Parse to number
+    const parsedQty = Number(item.quantity) || 1;
+    item.quantity = parsedQty;
+
+    // Validate quantity
+    if (parsedQty < 1) {
+      item.quantity = this.quantityBeforeEdit.get(cartItemId) || 1;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    // If quantity is same as before, don't update
+    const oldQuantity =
+      this.quantityBeforeEdit.get(cartItemId) || item.quantity;
+    if (parsedQty === oldQuantity) {
+      return;
+    }
+
+    // Update quantity
+    this.updateQuantity(item, parsedQty);
+    this.qtyInputFocus.delete(cartItemId);
+  }
+
+  /**
+   * Handle quantity input focus
+   */
+  onQuantityInputFocus(item: CartItem): void {
+    const cartItemId = item.cartItemId || item.id;
+    this.qtyInputFocus.add(cartItemId);
+  }
+
+  /**
+   * Parse quantity input to number
+   */
+  onQuantityInputChange(item: CartItem, event: any): void {
+    const value = event.target.value;
+    const parsed = Number(value);
+    if (!isNaN(parsed) && parsed > 0) {
+      item.quantity = parsed;
+    }
+  }
+
   private performQuantityUpdate(
     item: CartItem,
     quantity: number,
@@ -266,6 +329,7 @@ export class CartComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.destroy$),
         finalize(() => {
+          // Always clear loading state
           this.itemLoadingMap.delete(cartItemId);
           this.cdr.markForCheck();
         })
@@ -277,16 +341,19 @@ export class CartComponent implements OnInit, OnDestroy {
             item.quantity = quantity;
             this.quantityBeforeEdit.set(cartItemId, quantity);
             this.updateTotal();
+            this.cdr.markForCheck(); // Trigger change detection
             this.message.success('Cập nhật số lượng thành công!');
           } else {
             // Revert if failed
             item.quantity = oldQuantity;
+            this.cdr.markForCheck();
             this.message.error('Cập nhật thất bại!');
           }
         },
         error: (error: any) => {
           // Revert if failed
           item.quantity = oldQuantity;
+          this.cdr.markForCheck();
           this.message.error('Lỗi cập nhật số lượng!');
         },
       });
@@ -382,6 +449,7 @@ export class CartComponent implements OnInit, OnDestroy {
         this.totalQuantity += item.quantity;
       }
     });
+    this.cdr.markForCheck();
   }
 
   clearCart(): void {

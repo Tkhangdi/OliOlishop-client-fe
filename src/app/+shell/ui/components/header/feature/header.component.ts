@@ -18,7 +18,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../../../+client/+auth/data-access/api/auth.service';
 import { ProfileService } from '../../../../../+client/profile/data-access/api/profile.service';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 import { environment } from '../../../../../../environments/environment';
 
 @Component({
@@ -44,6 +44,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private cartPreviewService = inject(CartPreviewService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
+  private profileLoadSubject$ = new Subject<any>();
+  private lastLoadedUserId: string | null = null;
 
   cartCount = signal(0);
   drawerVisible = signal(false);
@@ -52,15 +54,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isLoggedIn = signal(false);
 
   ngOnInit(): void {
-    // Subscribe to auth state changes
+    // Subscribe to auth state changes with debounce and distinctUntilChanged
     this.authService.currentUser$
-      .pipe(takeUntil(this.destroy$))
+      .pipe(
+        distinctUntilChanged((prev, curr) => {
+          // Only trigger if user ID actually changes
+          return prev?.id === curr?.id;
+        }),
+        debounceTime(300),
+        takeUntil(this.destroy$)
+      )
       .subscribe(user => {
         this.currentUser.set(user);
         this.isLoggedIn.set(!!user);
 
-        // Load user profile to get avatar if user is logged in
-        if (user) {
+        // Load user profile only if user is logged in and is different from last loaded
+        if (user && user.id !== this.lastLoadedUserId) {
+          this.lastLoadedUserId = user.id;
           this.loadUserProfile();
         }
       });
