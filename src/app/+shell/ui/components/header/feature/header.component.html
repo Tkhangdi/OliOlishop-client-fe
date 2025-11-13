@@ -93,12 +93,37 @@
     <div
       class="tw-flex tw-items-center tw-space-x-4 tw-text-gray-700 tw-justify-self-end"
     >
-      <i
-        nz-icon
-        nzType="search"
-        nzTheme="outline"
-        class="tw-cursor-pointer tw-text-lg hover:tw-text-gray-900 tw-transition-colors"
-      ></i>
+      <div class="tw-relative tw-flex tw-items-center tw-space-x-2">
+        <input
+          #searchInput
+          type="text"
+          placeholder="Tìm sản phẩm..."
+          class="tw-hidden md:tw-block tw-w-48 lg:tw-w-64 tw-px-3 tw-py-1.5 tw-text-sm tw-border tw-border-gray-300 tw-rounded-full focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-purple-500 tw-transition-all"
+          (keydown.enter)="onTextSearch(searchInput.value)"
+          [(ngModel)]="searchQuery"
+        />
+
+        <button
+          class="tw-p-2 tw-rounded-full tw-transition-colors"
+          (click)="searchInput.focus()"
+        >
+          <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
+        </button>
+
+        <label
+          class="tw-p-2 tw-rounded-full tw-transition-colors tw-cursor-pointer"
+          nz-tooltip="Tìm kiếm bằng ảnh"
+        >
+          <i nz-icon nzType="camera" nzTheme="outline" class="tw-text-lg"></i>
+          <input
+            #imageInput
+            type="file"
+            accept="image/*"
+            class="tw-hidden"
+            (change)="onFileSelected($event)"
+          />
+        </label>
+      </div>
 
       <!-- User Avatar with Dropdown (when logged in) -->
       @if (isLoggedIn()) {
@@ -174,23 +199,6 @@
   [nzWidth]="280"
 >
   <div class="tw-p-4">
-    <!-- Language & Currency -->
-    <div class="tw-mb-6 tw-space-y-3 tw-pb-4 tw-border-b tw-border-gray-200">
-      <div
-        class="tw-flex tw-items-center tw-justify-between tw-text-sm tw-text-gray-600 tw-cursor-pointer"
-      >
-        <span>ENGLISH</span>
-        <i nz-icon nzType="down" nzTheme="outline" class="tw-text-xs"></i>
-      </div>
-      <div
-        class="tw-flex tw-items-center tw-justify-between tw-text-sm tw-text-gray-600 tw-cursor-pointer"
-      >
-        <span>US (USD $)</span>
-        <i nz-icon nzType="down" nzTheme="outline" class="tw-text-xs"></i>
-      </div>
-    </div>
-
-    <!-- Main Navigation -->
     <ul class="tw-space-y-4 tw-text-gray-700 tw-font-medium tw-text-base">
       <li
         (click)="setActiveMenu(HeaderMenuEnum.HOME); closeDrawer()"
@@ -245,3 +253,160 @@
     </ul>
   </div>
 </nz-drawer>
+
+<!-- MODAL TÌM KIẾM BẰNG ẢNH -->
+<nz-modal
+  [(nzVisible)]="imageSearchModalVisible"
+  nzTitle="Tìm kiếm bằng ảnh"
+  (nzOnCancel)="closeImageSearchModal()"
+  [nzFooter]="null"
+  [nzWidth]="800"
+>
+  <div *nzModalContent class="tw-p-4">
+    @if (!selectedImage) {
+      <div class="tw-text-center tw-py-8">
+        <input
+          #fileInput
+          type="file"
+          accept="image/*"
+          class="tw-hidden"
+          (change)="onFileSelected($event)"
+        />
+        <button
+          nz-button
+          nzType="primary"
+          class="tw-mb-4"
+          (click)="fileInput.click()"
+        >
+          Chọn ảnh từ máy tính
+        </button>
+        <p class="tw-text-sm tw-text-gray-500">Hoặc kéo thả ảnh vào đây</p>
+      </div>
+    }
+
+    @if (selectedImage) {
+      <div
+        class="tw-relative tw-border tw-border-gray-300 tw-rounded-lg tw-overflow-hidden"
+      >
+        <canvas
+          #cropCanvas
+          class="tw-max-w-full tw-h-auto tw-border tw-border-dashed tw-border-gray-400"
+          [ngClass]="{
+            'tw-cursor-crosshair': selectionMode === SelectionMode.NONE,
+            'tw-cursor-move': selectionMode === SelectionMode.MOVING,
+            'tw-cursor-nwse-resize':
+              selectionMode === SelectionMode.RESIZING_NW ||
+              selectionMode === SelectionMode.RESIZING_SE,
+            'tw-cursor-nesw-resize':
+              selectionMode === SelectionMode.RESIZING_NE ||
+              selectionMode === SelectionMode.RESIZING_SW,
+            'tw-cursor-ns-resize':
+              selectionMode === SelectionMode.RESIZING_N ||
+              selectionMode === SelectionMode.RESIZING_S,
+            'tw-cursor-ew-resize':
+              selectionMode === SelectionMode.RESIZING_W ||
+              selectionMode === SelectionMode.RESIZING_E,
+          }"
+          (mousedown)="onMouseDown($event)"
+          (mousemove)="onMouseMove($event)"
+        ></canvas>
+
+        <div
+          class="selection-box"
+          [class.hidden]="selection.width === 0 || selection.height === 0"
+          [ngStyle]="{
+            left: selection.x + 'px',
+            top: selection.y + 'px',
+            width: selection.width + 'px',
+            height: selection.height + 'px',
+          }"
+        >
+          <div
+            class="resize-handle top-left"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              left: -resizeHandleSize / 2 + 'px',
+              top: -resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+          <div
+            class="resize-handle top-right"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              right: -resizeHandleSize / 2 + 'px',
+              top: -resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+          <div
+            class="resize-handle bottom-left"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              left: -resizeHandleSize / 2 + 'px',
+              bottom: -resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+          <div
+            class="resize-handle bottom-right"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              right: -resizeHandleSize / 2 + 'px',
+              bottom: -resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+
+          <div
+            class="resize-handle top-center"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              left: selection.width / 2 - resizeHandleSize / 2 + 'px',
+              top: -resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+          <div
+            class="resize-handle bottom-center"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              left: selection.width / 2 - resizeHandleSize / 2 + 'px',
+              bottom: -resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+          <div
+            class="resize-handle left-center"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              left: -resizeHandleSize / 2 + 'px',
+              top: selection.height / 2 - resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+          <div
+            class="resize-handle right-center"
+            [class.hidden]="selectionMode === SelectionMode.DRAWING"
+            [ngStyle]="{
+              right: -resizeHandleSize / 2 + 'px',
+              top: selection.height / 2 - resizeHandleSize / 2 + 'px',
+            }"
+          ></div>
+        </div>
+      </div>
+
+      @if (selectedImage && !isCanvasReady()) {
+        <div class="tw-text-center tw-py-4">
+          <i nz-icon nzType="loading" class="tw-text-2xl"></i>
+          <p>Đang tải ảnh...</p>
+        </div>
+      }
+
+      <div class="tw-mt-4 tw-flex tw-justify-end tw-gap-2">
+        <button nz-button (click)="resetSelection()">Làm lại</button>
+        <button
+          nz-button
+          nzType="primary"
+          (click)="searchWithCroppedImage()"
+          [disabled]="selection.width === 0 || selection.height === 0"
+        >
+          Tìm kiếm
+        </button>
+      </div>
+    }
+  </div>
+</nz-modal>

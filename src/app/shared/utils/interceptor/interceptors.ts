@@ -22,10 +22,10 @@ import {
   take,
   filter,
 } from 'rxjs';
-import { ResponseResult } from '../../data-access/interface/response.type';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../+client/+auth/data-access/api/auth.service';
+import { ApiResponse } from '../../data-access/interface/response.type';
 
 export const SHOW_LOADING = new HttpContextToken<boolean>(() => true);
 export const SHOW_API_MESSAGE = new HttpContextToken<boolean>(() => true);
@@ -69,14 +69,14 @@ export const interceptors: HttpInterceptorFn = (
           if (response && response.body) {
             const apiType = checkApiType(response);
             if (apiType === 'success') {
-              const resp = response.body as ResponseResult<unknown>;
+              const resp = response.body as ApiResponse<unknown>;
               runIf(
                 showApiMessage && !!resp.message && req.method !== 'GET',
                 () => {}
               );
             } else if (apiType === 'error') {
-              const resp = response.body as ResponseResult<unknown>;
-              runIf(!resp.success && !!resp.message, () => {});
+              const resp = response.body as ApiResponse<unknown>;
+              runIf(!resp.message && !!resp.message, () => {});
             }
           }
         }
@@ -85,7 +85,7 @@ export const interceptors: HttpInterceptorFn = (
     }),
     catchError(
       (error: HttpErrorResponse, _: Observable<HttpEvent<unknown>>) => {
-        const apiError = error.error as ResponseResult<unknown> | Blob | null;
+        const apiError = error.error as ApiResponse<unknown> | Blob | null;
 
         if (apiError instanceof Blob) {
           apiError.text().then(val => {

@@ -45,7 +45,7 @@ export class AuthService {
       .pipe(
         tap(response => {
           // Kiểm tra response thành công (code 1000)
-          if (response.code === 1000 && response.result.authenticated) {
+          if (response.code === 1000 && response.result?.authenticated) {
             this.setToken(response.result.accessToken);
             // Tạo thông tin user đơn giản
             const userInfo = {
@@ -142,7 +142,7 @@ export class AuthService {
       )
       .pipe(
         tap(response => {
-          if (response.code === 1000 && response.result.accessToken) {
+          if (response.code === 1000 && response.result?.accessToken) {
             this.setToken(response.result.accessToken);
             if (response.result.refreshToken) {
               this.setRefreshToken(response.result.refreshToken);

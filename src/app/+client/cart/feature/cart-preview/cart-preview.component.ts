@@ -108,6 +108,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
         .subscribe({
           next: () => {
             this.loadServerCart();
+            this.cartPreviewService.refreshCart();
           },
           error: (error: any) => {
             this.message.error('Lỗi đồng bộ giỏ hàng');
@@ -191,6 +192,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
 
             this.loading = false;
             this.cdr.markForCheck();
+            this.cartPreviewService.refreshCart();
           } else if (response.code === 3016 || response.status === 404) {
             // Handle empty cart case (code 3016 = cart empty, status 404 = not found)
             this.cartData = {
@@ -201,6 +203,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
             };
             this.loading = false;
             this.cdr.markForCheck();
+            this.cartPreviewService.refreshCart();
           } else {
             // Handle other non-success cases
             this.cartData = {
@@ -245,7 +248,9 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       item.totalPrice = item.price * quantity;
       this.quantityBeforeEdit.set(cartItemId, quantity);
       this.loadLocalCart();
+      this.cartPreviewService.refreshCart();
       this.message.success('Cập nhật số lượng thành công!');
+      this.cartPreviewService.refreshCart();
       return;
     }
 
@@ -372,6 +377,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       // Remove from local cart
       this.cartService.removeFromLocalCart(idToDelete);
       this.loadLocalCart();
+      this.cartPreviewService.refreshCart();
       this.message.success('Đã xóa khỏi giỏ hàng!');
       return;
     }
@@ -385,6 +391,7 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
           if (response.code === 1000 || response.code === 3016) {
             // Success or cart becomes empty after removal
             this.loadCart();
+            this.cartPreviewService.refreshCart();
             this.message.success('Đã xóa khỏi giỏ hàng!');
           } else {
             this.message.error('Xóa thất bại!');

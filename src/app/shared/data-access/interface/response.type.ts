@@ -1,26 +1,34 @@
-export interface ResponseResult<T> {
-  message: string;
-  responseData: T | null;
-  success: boolean;
-  status: number | null;
-  violations: T | null;
-  path: string;
-  timestamp: number;
+export interface ResponseRowResult<T> {
+  content: T[];
+  page: number;
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
 }
 
 export interface ApiResponse<T> {
   code: number;
   message: string;
-  result: T;
+  result: T | null;
   status: number;
 }
 
-export interface Rows<T> {
-  rows: T[];
-  page: number;
-  take: number;
-  itemCount: number;
-  pageCount: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
+export type ErrorDetail = string | { property?: string; message: string };
+
+export interface ErrorItem {
+  code: number;
+  message: string;
+  details?: ErrorDetail[];
+}
+
+export interface ResponseError {
+  errors: ErrorItem[];
+}
+
+export interface PaginationInfo {
+  totalPages: number;
+  pageNumber: number;
+  pageSize: number;
 }
