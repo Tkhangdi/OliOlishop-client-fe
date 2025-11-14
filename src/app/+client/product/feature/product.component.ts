@@ -115,8 +115,8 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
       )
       .subscribe({
         next: response => {
-          this.products = response.result.content || [];
-          this.total = response.result.totalElements || 0;
+          this.products = response.result?.content || [];
+          this.total = response.result?.totalElements || 0;
           this.loading = false;
 
           this.cdr.detectChanges();

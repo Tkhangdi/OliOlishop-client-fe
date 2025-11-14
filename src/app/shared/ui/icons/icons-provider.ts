@@ -48,6 +48,7 @@ import {
   LockOutline,
   DownOutline,
   ShoppingOutline,
+  CameraOutline,
 } from '@ant-design/icons-angular/icons';
 
 export const icons = [
@@ -101,4 +102,5 @@ export const icons = [
   RollbackOutline,
   DownOutline,
   ShoppingOutline,
+  CameraOutline,
 ];
