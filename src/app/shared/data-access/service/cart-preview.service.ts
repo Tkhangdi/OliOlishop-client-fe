@@ -13,9 +13,7 @@ export class CartPreviewService {
   public isOpen$: Observable<boolean> = this.isOpenSubject.asObservable();
 
   cartItems = signal<CartItem[]>([]);
-  cartCount = computed(() =>
-    this.cartItems().reduce((sum, item) => sum + item.quantity, 0)
-  );
+  cartCount = computed(() => this.cartItems().length);
 
   constructor(
     private cartService: CartService,

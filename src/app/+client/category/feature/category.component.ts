@@ -53,6 +53,9 @@ export class CategoryComponent implements OnInit {
   selectedCategoryId: string = '';
   categoryPath: Category[] = [];
   loading = false;
+  imageSearchResults: any[] = [];
+  isImageSearch = false;
+  totalElements = 0;
 
   private transformer = (node: Category, level: number): FlatNode => {
     return {
@@ -83,6 +86,21 @@ export class CategoryComponent implements OnInit {
   hasChild = (_: number, node: FlatNode): boolean => node.expandable;
 
   ngOnInit() {
+    // Check if coming from image search
+    const searchResults = localStorage.getItem('imageSearchResults');
+
+    if (searchResults) {
+      this.isImageSearch = true;
+      const searchData = JSON.parse(searchResults);
+      // Handle both old format (array) and new format (object with products + totalElements)
+      this.imageSearchResults = searchData.products || searchData;
+      this.totalElements =
+        searchData.totalElements || this.imageSearchResults.length;
+      localStorage.removeItem('imageSearchResults'); // Clear after use
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.loadCategories();
 
     // Listen to query params for categoryId
@@ -245,5 +263,18 @@ export class CategoryComponent implements OnInit {
       }
     }
     return null;
+  }
+
+  goToCategory(): void {
+    // Reset image search state and reload to show normal categories
+    this.isImageSearch = false;
+    this.imageSearchResults = [];
+    this.selectedCategory = null;
+    this.selectedCategoryId = '';
+    this.categoryPath = [];
+    this.cdr.detectChanges();
+
+    // Reload categories
+    this.loadCategories();
   }
 }

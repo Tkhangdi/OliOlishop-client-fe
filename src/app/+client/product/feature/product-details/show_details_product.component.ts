@@ -106,6 +106,12 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = null; // Reset error
     this.productDetail = null; // Reset product detail
+    this.selectedSkuAttrs.clear(); // Reset selected SKU attributes
+    this.selectedSku = null; // Reset selected SKU
+    this.currentImageIndex = 0; // Reset image index
+    this.currentImageUrl = null; // Reset current image URL
+    this.quantity = 1; // Reset quantity
+    this.groupedSkuAttrs = []; // Reset grouped attributes
     this.cdr.detectChanges(); // Force UI update
 
     this.productService.getProductDetail(productId).subscribe({

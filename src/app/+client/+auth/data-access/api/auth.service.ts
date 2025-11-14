@@ -47,8 +47,9 @@ export class AuthService {
           // Kiểm tra response thành công (code 1000)
           if (response.code === 1000 && response.result?.authenticated) {
             this.setToken(response.result.accessToken);
-            // Tạo thông tin user đơn giản
+            // Tạo thông tin user với id
             const userInfo = {
+              id: loginData.username, // Dùng username làm ID tạm thời
               username: loginData.username,
               accessToken: response.result.accessToken,
               refreshToken: response.result.refreshToken,
