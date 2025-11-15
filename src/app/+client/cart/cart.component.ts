@@ -16,6 +16,7 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { CartService } from './data-access/api/cart.service';
 import { CartItem, CartResponse } from './data-access/model/cart.model';
 import { ProductService } from '../product/data-access/api/product.service';
@@ -23,6 +24,7 @@ import { AuthService } from '../+auth/data-access/api/auth.service';
 import { environment } from '../../../environments/environment';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize } from 'rxjs/operators';
+import { CartPreviewService } from '../../shared/data-access/service/cart-preview.service';
 
 @Component({
   selector: 'app-cart',
@@ -36,6 +38,7 @@ import { takeUntil, finalize } from 'rxjs/operators';
     NzEmptyModule,
     NzSpinModule,
     NzDividerModule,
+    NzIconModule,
   ],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.scss',
@@ -53,6 +56,7 @@ export class CartComponent implements OnInit, OnDestroy {
   private skuStockCache: Map<string, number> = new Map(); // Cache for SKU stocks
   private message = inject(NzMessageService);
   private authService = inject(AuthService);
+  private cartPreviewService = inject(CartPreviewService);
   qtyInputFocus: Set<string | number> = new Set(); // Track which qty inputs are focused
 
   constructor(
@@ -378,6 +382,7 @@ export class CartComponent implements OnInit, OnDestroy {
       this.selectedItems.delete(String(itemId));
       this.quantityBeforeEdit.delete(itemId);
       this.updateTotal();
+      this.cartPreviewService.refreshCart(); // Update cart count
       this.cdr.markForCheck();
       this.message.success('Đã xóa khỏi giỏ hàng!');
       return;
@@ -398,6 +403,7 @@ export class CartComponent implements OnInit, OnDestroy {
             this.selectedItems.delete(String(itemId));
             this.quantityBeforeEdit.delete(itemId);
             this.updateTotal();
+            this.cartPreviewService.refreshCart(); // Update cart count
             this.cdr.markForCheck();
             // Reload cart to sync with server
             this.loadCart();
@@ -463,6 +469,7 @@ export class CartComponent implements OnInit, OnDestroy {
               this.cartItems = [];
               this.selectedItems.clear();
               this.updateTotal();
+              this.cartPreviewService.refreshCart(); // Update cart count
               this.cdr.markForCheck();
             }
           },

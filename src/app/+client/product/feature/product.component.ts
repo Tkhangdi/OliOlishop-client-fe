@@ -47,9 +47,11 @@ interface Brand {
 })
 export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   @Input() selectedCategoryId: string = '';
+  @Input() imageSearchResults: any[] = [];
 
   products: Product[] = [];
   loading = false;
+  isImageSearch = false;
   currentPage = 1;
   pageSize = 30;
   total = 0;
@@ -82,7 +84,18 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    // Handle image search results
+    if (changes['imageSearchResults'] && this.imageSearchResults.length > 0) {
+      this.isImageSearch = true;
+      this.products = this.imageSearchResults;
+      this.total = this.imageSearchResults.length;
+      this.loading = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
     if (changes['selectedCategoryId']) {
+      this.isImageSearch = false;
       this.currentPage = 1;
       this.selectedBrandId = null; // Reset brand filter when category changes
       this.loadBrandsByCategory(); // Load brands for selected category

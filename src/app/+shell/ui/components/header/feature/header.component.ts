@@ -121,6 +121,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
       .subscribe(user => {
         this.currentUser.set(user);
         this.isLoggedIn.set(!!user);
+
+        // Reset lastLoadedUserId when user logs out (null)
+        if (!user) {
+          this.lastLoadedUserId = null;
+        }
+
+        // Load user profile only if user is logged in and is different from last loaded
         if (user && user.id !== this.lastLoadedUserId) {
           this.lastLoadedUserId = user.id;
           this.loadUserProfile();
@@ -131,18 +138,28 @@ export class HeaderComponent implements OnInit, OnDestroy {
   loadUserProfile(): void {
     this.profileService.getProfile().subscribe({
       next: (response: any) => {
-        if (
-          response.code === 1000 &&
-          response.result?.customerResponse?.image
-        ) {
-          this.currentUser.set({
-            ...this.currentUser(),
-            image: response.result.customerResponse.image,
-          });
-          this.authService.updateCurrentUser({
-            image: response.result.customerResponse.image,
-          });
-          this.cdr.markForCheck();
+        if (response.code === 1000) {
+          // Try customerResponse.image (profile structure)
+          let imageUrl = response.result?.customerResponse?.image;
+
+          // Fallback to direct image field
+          if (!imageUrl) {
+            imageUrl = response.result?.image;
+          }
+
+          if (imageUrl) {
+            // Update currentUser with image
+            this.currentUser.set({
+              ...this.currentUser(),
+              image: imageUrl,
+            });
+            // Update authService
+            this.authService.updateCurrentUser({
+              image: imageUrl,
+            });
+            // Trigger change detection
+            this.cdr.markForCheck();
+          }
         }
       },
       error: (error: any) => {},
@@ -618,19 +635,34 @@ export class HeaderComponent implements OnInit, OnDestroy {
           return;
         }
         const formData = new FormData();
-        formData.append('image', blob, 'crop.jpg');
+        formData.append('file', blob, 'crop.jpg');
+        formData.append('page', '0');
+        formData.append('size', '30');
 
-        this.http.post('/api/search/image', formData).subscribe({
-          next: (res: any) => {
-            this.router.navigate(['/category'], {
-              queryParams: { image: res.result?.imageId },
-            });
-            this.closeImageSearchModal();
-          },
-          error: err => {
-            alert('Không thể tìm kiếm. Vui lòng thử lại.');
-          },
-        });
+        this.http
+          .post(`${environment.API_DOMAIN}/spu/image-search`, formData)
+          .subscribe({
+            next: (res: any) => {
+              if (res.code === 1000 && res.result?.content?.length > 0) {
+                // Pass search results via localStorage with total count
+                const searchData = {
+                  products: res.result.content,
+                  totalElements: res.result.totalElements,
+                };
+                localStorage.setItem(
+                  'imageSearchResults',
+                  JSON.stringify(searchData)
+                );
+                // Force reload page to ensure component re-initializes
+                window.location.href = '/category';
+              } else {
+                alert('Không tìm thấy sản phẩm tương tự.');
+              }
+            },
+            error: err => {
+              alert('Không thể tìm kiếm. Vui lòng thử lại.');
+            },
+          });
       },
       'image/jpeg',
       0.95
