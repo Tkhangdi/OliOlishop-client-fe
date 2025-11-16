@@ -27,7 +27,9 @@ import { FormsModule } from '@angular/forms';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { HttpClient } from '@angular/common/http';
 import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzPaginationModule } from 'ng-zorro-antd/pagination';
 import { Console } from 'node:console';
+import { ImageSearchService } from '../../../../../shared/data-access/service/image-search.service';
 
 enum SelectionMode {
   NONE,
@@ -72,6 +74,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private profileLoadSubject$ = new Subject<any>();
   private lastLoadedUserId: string | null = null;
   private http = inject(HttpClient);
+  private imageSearchService = inject(ImageSearchService);
 
   cartCount = this.cartPreviewService.cartCount;
   drawerVisible = signal(false);
@@ -637,24 +640,24 @@ export class HeaderComponent implements OnInit, OnDestroy {
         const formData = new FormData();
         formData.append('file', blob, 'crop.jpg');
         formData.append('page', '0');
-        formData.append('size', '30');
+        formData.append('size', '10000'); // Get all results for pagination on category page
 
         this.http
           .post(`${environment.API_DOMAIN}/spu/image-search`, formData)
           .subscribe({
             next: (res: any) => {
               if (res.code === 1000 && res.result?.content?.length > 0) {
-                // Pass search results via localStorage with total count
+                // Set image search results via service
                 const searchData = {
                   products: res.result.content,
                   totalElements: res.result.totalElements,
                 };
-                localStorage.setItem(
-                  'imageSearchResults',
-                  JSON.stringify(searchData)
-                );
-                // Force reload page to ensure component re-initializes
-                window.location.href = '/category';
+                this.imageSearchService.setImageSearchResults(searchData);
+                // Close modal
+                this.imageSearchModalVisible = false;
+                this.cdr.detectChanges();
+                // Navigate to category to show results (no reload needed)
+                this.router.navigate(['/category']);
               } else {
                 alert('Không tìm thấy sản phẩm tương tự.');
               }

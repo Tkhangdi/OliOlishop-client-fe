@@ -4,6 +4,8 @@ import {
   ChangeDetectionStrategy,
   inject,
   ChangeDetectorRef,
+  OnDestroy,
+  signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,6 +18,10 @@ import { NzTreeFlatDataSource, NzTreeFlattener } from 'ng-zorro-antd/tree-view';
 import { CategoryService } from '../data-access/api/category.service';
 import { Category } from '../data-access/model/category.model';
 import { ShowProductComponent } from '../../product/feature/product.component';
+import { ImageSearchService } from '../../../shared/data-access/service/image-search.service';
+import { CategoryStateService } from '../../../shared/data-access/service/category-state.service';
+import { takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 
 interface FlatNode {
   expandable: boolean;
@@ -42,11 +48,14 @@ interface FlatNode {
   styleUrl: './category.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CategoryComponent implements OnInit {
+export class CategoryComponent implements OnInit, OnDestroy {
   private categoryService = inject(CategoryService);
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private imageSearchService = inject(ImageSearchService);
+  private categoryStateService = inject(CategoryStateService);
+  private destroy$ = new Subject<void>();
 
   categories: Category[] = [];
   selectedCategory: Category | null = null;
@@ -56,6 +65,7 @@ export class CategoryComponent implements OnInit {
   imageSearchResults: any[] = [];
   isImageSearch = false;
   totalElements = 0;
+  savedCategoryState = signal<any>(null); // Store saved state to pass to ShowProductComponent
 
   private transformer = (node: Category, level: number): FlatNode => {
     return {
@@ -86,6 +96,29 @@ export class CategoryComponent implements OnInit {
   hasChild = (_: number, node: FlatNode): boolean => node.expandable;
 
   ngOnInit() {
+    // Listen to image search results from service
+    this.imageSearchService.imageSearch$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(searchData => {
+        if (searchData) {
+          this.isImageSearch = true;
+          this.imageSearchResults = searchData.products;
+          this.totalElements = searchData.totalElements;
+          this.cdr.detectChanges();
+          return;
+        }
+      });
+
+    this.checkImageSearchResults();
+    this.loadCategories();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private checkImageSearchResults(): void {
     // Check if coming from image search
     const searchResults = localStorage.getItem('imageSearchResults');
 
@@ -98,18 +131,7 @@ export class CategoryComponent implements OnInit {
         searchData.totalElements || this.imageSearchResults.length;
       localStorage.removeItem('imageSearchResults'); // Clear after use
       this.cdr.detectChanges();
-      return;
     }
-
-    this.loadCategories();
-
-    // Listen to query params for categoryId
-    this.route.queryParams.subscribe(params => {
-      const categoryId = params['categoryId'];
-      if (categoryId && this.categories.length > 0) {
-        this.selectCategoryById(categoryId);
-      }
-    });
   }
 
   loadCategories() {
@@ -122,13 +144,22 @@ export class CategoryComponent implements OnInit {
           this.categories = response.result;
           this.dataSource.setData(this.categories);
 
-          // Check if there's a categoryId in query params
-          const categoryId = this.route.snapshot.queryParams['categoryId'];
-          if (categoryId) {
-            this.selectCategoryById(categoryId);
+          // Check if there's a saved category state from product detail page
+          const savedCategoryState =
+            this.categoryStateService.getCategoryState();
+          if (savedCategoryState && savedCategoryState.selectedCategoryId) {
+            this.savedCategoryState.set(savedCategoryState); // Store in signal
+            this.selectCategoryById(savedCategoryState.selectedCategoryId);
           } else {
-            // Auto-select first leaf category
-            this.autoSelectFirstLeafCategory();
+            this.savedCategoryState.set(null);
+            // Check if there's a categoryId in query params
+            const categoryId = this.route.snapshot.queryParams['categoryId'];
+            if (categoryId) {
+              this.selectCategoryById(categoryId);
+            } else {
+              // Auto-select first leaf category
+              this.autoSelectFirstLeafCategory();
+            }
           }
         }
         this.loading = false;
@@ -138,6 +169,14 @@ export class CategoryComponent implements OnInit {
         this.loading = false;
         this.cdr.detectChanges();
       },
+    });
+
+    // Listen to query params for categoryId changes
+    this.route.queryParams.subscribe(params => {
+      const categoryId = params['categoryId'];
+      if (categoryId && this.categories.length > 0) {
+        this.selectCategoryById(categoryId);
+      }
     });
   }
 
@@ -267,6 +306,8 @@ export class CategoryComponent implements OnInit {
 
   goToCategory(): void {
     // Reset image search state and reload to show normal categories
+    this.imageSearchService.clearImageSearchResults();
+    this.categoryStateService.clearCategoryState(); // Clear saved category state
     this.isImageSearch = false;
     this.imageSearchResults = [];
     this.selectedCategory = null;
