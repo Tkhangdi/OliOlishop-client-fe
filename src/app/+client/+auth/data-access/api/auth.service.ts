@@ -49,6 +49,7 @@ export class AuthService {
             this.setToken(response.result.accessToken);
             // Tạo thông tin user đơn giản
             const userInfo = {
+              id: loginData.username,
               username: loginData.username,
               accessToken: response.result.accessToken,
               refreshToken: response.result.refreshToken,
