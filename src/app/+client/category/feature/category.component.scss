@@ -407,3 +407,56 @@
   padding: 24px 32px;
   min-height: 400px;
 }
+
+.search-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+
+  .search-header-left {
+    flex: 1;
+
+    h2 {
+      margin: 0 0 8px 0;
+    }
+
+    .search-description {
+      margin: 0;
+      font-size: 14px;
+      color: #6b7280;
+      font-weight: 400;
+    }
+  }
+
+  .btn-view-category {
+    padding: 8px 16px;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    margin-top: 8px;
+
+    nz-icon {
+      font-size: 16px;
+    }
+
+    &:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}

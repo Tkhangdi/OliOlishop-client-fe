@@ -1,7 +1,8 @@
 <div class="category-page">
   <nz-layout class="layout">
-    <!-- Sidebar Categories -->
+    <!-- Sidebar Categories - Hidden for image search -->
     <nz-sider
+      *ngIf="!isImageSearch"
       class="category-sidebar"
       nzWidth="320px"
       nzTheme="light"
@@ -72,7 +73,7 @@
     <!-- Main Content -->
     <nz-content class="main-content">
       <!-- Selected Category Header with Breadcrumb -->
-      <div *ngIf="selectedCategory" class="content-header">
+      <div *ngIf="selectedCategory && !isImageSearch" class="content-header">
         <h2>{{ selectedCategory.name }}</h2>
         <div class="category-breadcrumb">
           <span class="breadcrumb-label">
@@ -100,8 +101,25 @@
         </div>
       </div>
 
+      <!-- Image Search Header -->
+      <div *ngIf="isImageSearch" class="content-header search-header">
+        <div class="search-header-left">
+          <h2>Kết Quả Tìm Kiếm Hình Ảnh</h2>
+          <p class="search-description">
+            Các sản phẩm tương tự với hình ảnh bạn tìm kiếm
+          </p>
+        </div>
+        <button class="btn-view-category" (click)="goToCategory()">
+          <nz-icon nzType="appstore" nzTheme="outline"></nz-icon>
+          Xem Danh Mục
+        </button>
+      </div>
+
       <!-- Default State -->
-      <div *ngIf="!selectedCategory && !loading" class="default-content">
+      <div
+        *ngIf="!selectedCategory && !isImageSearch && !loading"
+        class="default-content"
+      >
         <nz-icon
           nzType="inbox"
           nzTheme="outline"
@@ -115,6 +133,8 @@
       <div class="products-section">
         <app-show-product
           [selectedCategoryId]="selectedCategoryId"
+          [imageSearchResults]="imageSearchResults"
+          [savedCategoryState]="savedCategoryState()"
         ></app-show-product>
       </div>
     </nz-content>

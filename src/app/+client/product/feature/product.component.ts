@@ -7,6 +7,7 @@ import {
   SimpleChanges,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,6 +22,8 @@ import { Product } from '../data-access/model/product.model';
 import { ProductService } from '../data-access/api/product.service';
 import { ProductListComponent } from './product-list/product-list.component';
 import { ProductPageComponent } from './product-page/product-page.component';
+import { ImageSearchService } from '../../../shared/data-access/service/image-search.service';
+import { CategoryStateService } from '../../../shared/data-access/service/category-state.service';
 
 interface Brand {
   id: string;
@@ -47,12 +50,16 @@ interface Brand {
 })
 export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   @Input() selectedCategoryId: string = '';
+  @Input() imageSearchResults: any[] = [];
+  @Input() savedCategoryState: any = null; // Receive saved state directly
 
   products: Product[] = [];
   loading = false;
+  isImageSearch = false;
   currentPage = 1;
   pageSize = 30;
   total = 0;
+  imageSearchAllResults: any[] = []; // Store all results for pagination
 
   // Filter state
   minPrice = 0;
@@ -69,7 +76,9 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     private productService: ProductService,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private imageSearchService: ImageSearchService,
+    private categoryStateService: CategoryStateService
   ) {}
 
   ngOnInit(): void {
@@ -82,12 +91,56 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    // Handle image search results
+    if (changes['imageSearchResults'] && this.imageSearchResults.length > 0) {
+      this.isImageSearch = true;
+      this.imageSearchAllResults = this.imageSearchResults;
+      this.total = this.imageSearchResults.length;
+      // Restore previous page if available
+      const previousState = this.imageSearchService.getImageSearchResults();
+      this.currentPage = previousState?.currentPage || 1;
+      this.pageSize = 21; // 21 products per page for image search
+      this.updateImageSearchProducts();
+      this.loading = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
     if (changes['selectedCategoryId']) {
-      this.currentPage = 1;
-      this.selectedBrandId = null; // Reset brand filter when category changes
+      // Check if we still have image search data in service
+      const imageSearchState = this.imageSearchService.getImageSearchResults();
+      if (imageSearchState && imageSearchState.products.length > 0) {
+        return;
+      }
+
+      this.isImageSearch = false;
+      this.pageSize = 30; // Reset to 30 for category view
+
+      // Check if there's a saved state passed from parent component (signal)
+      const savedState =
+        this.savedCategoryState || this.categoryStateService.getCategoryState();
+      if (
+        savedState &&
+        savedState.selectedCategoryId === this.selectedCategoryId
+      ) {
+        this.currentPage = savedState.currentPage;
+        this.minPrice = savedState.minPrice;
+        this.maxPrice = savedState.maxPrice;
+        this.selectedBrandId = savedState.selectedBrandId;
+      } else {
+        this.currentPage = 1;
+        this.selectedBrandId = null; // Reset brand filter when category changes
+      }
+
       this.loadBrandsByCategory(); // Load brands for selected category
       this.loadProducts();
     }
+  }
+
+  private updateImageSearchProducts(): void {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.products = this.imageSearchAllResults.slice(startIndex, endIndex);
   }
 
   loadProducts(): void {
@@ -132,7 +185,15 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
 
   onPageChange(page: number): void {
     this.currentPage = page;
-    this.loadProducts();
+    if (this.isImageSearch) {
+      this.updateImageSearchProducts();
+      // Update service to remember current page
+      this.imageSearchService.updateCurrentPage(page);
+    } else {
+      this.loadProducts();
+      // Save category state when page changes
+      this.saveCategoryState();
+    }
   }
 
   onFilterChange(filters: any): void {
@@ -141,11 +202,27 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     this.selectedBrandId = filters.brandId;
     this.currentPage = 1; // Reset to first page when filter changes
     this.loadProducts();
+    // Save state after filter changes
+    this.saveCategoryState();
   }
 
   onAddToCart(product: Product): void {
+    // Save current category state before navigating to product detail
+    this.saveCategoryState();
     // Navigate to product detail page
     this.router.navigate(['/product', product.id]);
+  }
+
+  private saveCategoryState(): void {
+    if (!this.isImageSearch && this.selectedCategoryId) {
+      this.categoryStateService.saveCategoryState({
+        selectedCategoryId: this.selectedCategoryId,
+        currentPage: this.currentPage,
+        minPrice: this.minPrice,
+        maxPrice: this.maxPrice,
+        selectedBrandId: this.selectedBrandId,
+      });
+    }
   }
 
   // ==================== FILTER METHODS ====================

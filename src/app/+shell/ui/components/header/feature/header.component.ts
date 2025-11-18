@@ -28,6 +28,9 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { HttpClient } from '@angular/common/http';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
+import { NzPaginationModule } from 'ng-zorro-antd/pagination';
+import { Console } from 'node:console';
+import { ImageSearchService } from '../../../../../shared/data-access/service/image-search.service';
 
 @Component({
   selector: 'app-header',
@@ -59,6 +62,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private profileLoadSubject$ = new Subject<any>();
   private lastLoadedUserId: string | null = null;
   private http = inject(HttpClient);
+  private imageSearchService = inject(ImageSearchService);
 
   cartCount = this.cartPreviewService.cartCount;
   drawerVisible = signal(false);
@@ -84,6 +88,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
       .subscribe(user => {
         this.currentUser.set(user);
         this.isLoggedIn.set(!!user);
+
+        // Reset lastLoadedUserId when user logs out (null)
+        if (!user) {
+          this.lastLoadedUserId = null;
+        }
+
+        // Load user profile only if user is logged in and is different from last loaded
         if (user && user.id !== this.lastLoadedUserId) {
           this.lastLoadedUserId = user.id;
           this.loadUserProfile();
@@ -94,18 +105,28 @@ export class HeaderComponent implements OnInit, OnDestroy {
   loadUserProfile(): void {
     this.profileService.getProfile().subscribe({
       next: (response: any) => {
-        if (
-          response.code === 1000 &&
-          response.result?.customerResponse?.image
-        ) {
-          this.currentUser.set({
-            ...this.currentUser(),
-            image: response.result.customerResponse.image,
-          });
-          this.authService.updateCurrentUser({
-            image: response.result.customerResponse.image,
-          });
-          this.cdr.markForCheck();
+        if (response.code === 1000) {
+          // Try customerResponse.image (profile structure)
+          let imageUrl = response.result?.customerResponse?.image;
+
+          // Fallback to direct image field
+          if (!imageUrl) {
+            imageUrl = response.result?.image;
+          }
+
+          if (imageUrl) {
+            // Update currentUser with image
+            this.currentUser.set({
+              ...this.currentUser(),
+              image: imageUrl,
+            });
+            // Update authService
+            this.authService.updateCurrentUser({
+              image: imageUrl,
+            });
+            // Trigger change detection
+            this.cdr.markForCheck();
+          }
         }
       },
       error: (error: any) => {},
