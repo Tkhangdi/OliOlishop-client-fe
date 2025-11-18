@@ -231,16 +231,35 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
 
     const formData = new FormData();
-    formData.append('image', this.croppedImage, 'crop.jpg');
+    formData.append('file', this.croppedImage, 'crop.jpg'); // Changed from 'image' to 'file'
+    formData.append('page', '0'); // Start from page 0
+    formData.append('size', '10000'); // Get all results
 
-    this.http.post('/api/search/image', formData).subscribe({
+    this.http.post('/spu/image-search', formData).subscribe({
       next: (res: any) => {
-        this.router.navigate(['/category'], {
-          queryParams: { image: res.result?.imageId },
-        });
+        if (res.code === 1000 && res.result) {
+          // Store search results in service
+          const products = res.result.content || res.result;
+          this.imageSearchService.setImageSearchResults({
+            products: Array.isArray(products) ? products : [],
+            totalElements: res.result.totalElements || products.length || 0,
+            currentPage: 1,
+          });
+
+          // Close modal FIRST
+          this.closeImageSearchModal();
+
+          // Navigate to category
+          this.router.navigate(['/category']);
+        } else {
+          alert('Không tìm thấy sản phẩm tương tự');
+          this.closeImageSearchModal();
+        }
+      },
+      error: error => {
+        alert('Tìm kiếm thất bại!');
         this.closeImageSearchModal();
       },
-      error: () => alert('Tìm kiếm thất bại!'),
     });
   }
 
@@ -249,5 +268,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.showCropper = false;
     this.imageChangedEvent = null;
     this.croppedImage = null;
+    this.cdr.markForCheck(); // Force Angular to update the view
   }
 }
