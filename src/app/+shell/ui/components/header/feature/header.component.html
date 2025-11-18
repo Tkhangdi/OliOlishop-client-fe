@@ -259,154 +259,54 @@
   [(nzVisible)]="imageSearchModalVisible"
   nzTitle="Tìm kiếm bằng ảnh"
   (nzOnCancel)="closeImageSearchModal()"
-  [nzFooter]="null"
-  [nzWidth]="800"
+  [nzWidth]="900"
 >
-  <div *nzModalContent class="tw-p-4">
-    @if (!selectedImage) {
-      <div class="tw-text-center tw-py-8">
-        <input
-          #fileInput
-          type="file"
-          accept="image/*"
-          class="tw-hidden"
-          (change)="onFileSelected($event)"
-        />
-        <button
-          nz-button
-          nzType="primary"
-          class="tw-mb-4"
-          (click)="fileInput.click()"
-        >
-          Chọn ảnh từ máy tính
-        </button>
-        <p class="tw-text-sm tw-text-gray-500">Hoặc kéo thả ảnh vào đây</p>
-      </div>
-    }
-
-    @if (selectedImage) {
-      <div
-        class="tw-relative tw-border tw-border-gray-300 tw-rounded-lg tw-overflow-hidden"
+  <div *nzModalContent class="tw-p-6">
+    <div class="tw-text-center" *ngIf="!imageChangedEvent">
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        class="tw-hidden"
+        (change)="onFileSelected($event)"
+      />
+      <button
+        nz-button
+        nzType="primary"
+        class="tw-mb-4"
+        (click)="fileInput.click()"
       >
-        <canvas
-          #cropCanvas
-          class="tw-max-w-full tw-h-auto tw-border tw-border-dashed tw-border-gray-400"
-          [ngClass]="{
-            'tw-cursor-crosshair': selectionMode === SelectionMode.NONE,
-            'tw-cursor-move': selectionMode === SelectionMode.MOVING,
-            'tw-cursor-nwse-resize':
-              selectionMode === SelectionMode.RESIZING_NW ||
-              selectionMode === SelectionMode.RESIZING_SE,
-            'tw-cursor-nesw-resize':
-              selectionMode === SelectionMode.RESIZING_NE ||
-              selectionMode === SelectionMode.RESIZING_SW,
-            'tw-cursor-ns-resize':
-              selectionMode === SelectionMode.RESIZING_N ||
-              selectionMode === SelectionMode.RESIZING_S,
-            'tw-cursor-ew-resize':
-              selectionMode === SelectionMode.RESIZING_W ||
-              selectionMode === SelectionMode.RESIZING_E,
-          }"
-          (mousedown)="onMouseDown($event)"
-          (mousemove)="onMouseMove($event)"
-        ></canvas>
+        Chọn ảnh từ máy tính
+      </button>
+      <p class="tw-text-sm tw-text-gray-500">Hoặc kéo thả ảnh vào đây</p>
+    </div>
 
-        <div
-          class="selection-box"
-          [class.hidden]="selection.width === 0 || selection.height === 0"
-          [ngStyle]="{
-            left: selection.x + 'px',
-            top: selection.y + 'px',
-            width: selection.width + 'px',
-            height: selection.height + 'px',
-          }"
-        >
-          <div
-            class="resize-handle top-left"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              left: -resizeHandleSize / 2 + 'px',
-              top: -resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
-          <div
-            class="resize-handle top-right"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              right: -resizeHandleSize / 2 + 'px',
-              top: -resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
-          <div
-            class="resize-handle bottom-left"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              left: -resizeHandleSize / 2 + 'px',
-              bottom: -resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
-          <div
-            class="resize-handle bottom-right"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              right: -resizeHandleSize / 2 + 'px',
-              bottom: -resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
+    <div *ngIf="imageChangedEvent && showCropper">
+      <image-cropper
+        [imageChangedEvent]="imageChangedEvent"
+        [maintainAspectRatio]="false"
+        [resizeToWidth]="800"
+        [cropperMinWidth]="50"
+        [cropperMinHeight]="50"
+        format="jpeg"
+        output="blob"
+        (imageCropped)="imageCropped($event)"
+        [style.display]="'block'"
+        [roundCropper]="false"
+        [autoCrop]="true"
+      ></image-cropper>
+    </div>
 
-          <div
-            class="resize-handle top-center"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              left: selection.width / 2 - resizeHandleSize / 2 + 'px',
-              top: -resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
-          <div
-            class="resize-handle bottom-center"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              left: selection.width / 2 - resizeHandleSize / 2 + 'px',
-              bottom: -resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
-          <div
-            class="resize-handle left-center"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              left: -resizeHandleSize / 2 + 'px',
-              top: selection.height / 2 - resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
-          <div
-            class="resize-handle right-center"
-            [class.hidden]="selectionMode === SelectionMode.DRAWING"
-            [ngStyle]="{
-              right: -resizeHandleSize / 2 + 'px',
-              top: selection.height / 2 - resizeHandleSize / 2 + 'px',
-            }"
-          ></div>
-        </div>
-      </div>
-
-      @if (selectedImage && !isCanvasReady()) {
-        <div class="tw-text-center tw-py-4">
-          <i nz-icon nzType="loading" class="tw-text-2xl"></i>
-          <p>Đang tải ảnh...</p>
-        </div>
-      }
-
-      <div class="tw-mt-4 tw-flex tw-justify-end tw-gap-2">
-        <button nz-button (click)="resetSelection()">Làm lại</button>
-        <button
-          nz-button
-          nzType="primary"
-          (click)="searchWithCroppedImage()"
-          [disabled]="selection.width === 0 || selection.height === 0"
-        >
-          Tìm kiếm
-        </button>
-      </div>
-    }
+    <div class="tw-mt-6 tw-flex tw-justify-end tw-gap-3">
+      <button nz-button (click)="closeImageSearchModal()">Hủy</button>
+      <button
+        nz-button
+        nzType="primary"
+        (click)="searchWithCroppedImage()"
+        [disabled]="!croppedImage"
+      >
+        Tìm kiếm ngay
+      </button>
+    </div>
   </div>
 </nz-modal>
