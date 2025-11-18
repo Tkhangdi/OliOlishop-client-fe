@@ -10,15 +10,24 @@ import { SpinnerComponent } from './shared/ui/components/spinner/spinner.compone
 import { CartPreviewComponent } from './+client/cart/feature/cart-preview/cart-preview.component';
 import { Title } from '@angular/platform-browser';
 import { filter, map, mergeMap } from 'rxjs';
-
+import { FashionChatbotComponent } from './shared/ui/components/chatbot/fashion-chatbot.component';
+import { NbLayoutModule } from '@nebular/theme';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, SpinnerComponent, CartPreviewComponent],
+  imports: [
+    CommonModule,
+    NbLayoutModule,
+    RouterOutlet,
+    SpinnerComponent,
+    CartPreviewComponent,
+    FashionChatbotComponent,
+  ],
   template: `
     <app-cart-preview></app-cart-preview>
     <router-outlet />
     <app-spinner></app-spinner>
+    <app-fashion-chatbot></app-fashion-chatbot>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

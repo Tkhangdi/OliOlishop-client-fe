@@ -1,0 +1,21 @@
+:host {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  width: 380px;
+  height: 600px;
+}
+
+nb-chat {
+  height: 100%;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+// Màu bubble bot đẹp như Shopee
+nb-chat-message[reply='true'] {
+  --chat-message-background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  --chat-message-color: white;
+}

@@ -1,0 +1,26 @@
+<nb-layout>
+  <nb-layout-column>
+    <nb-chat
+      title="OLIOLI Trợ Lý Thời Trang"
+      subtitle="Online 24/7 • Tư vấn size, màu, giá, mã giảm"
+      placeholder="Nhập tin nhắn..."
+      size="large"
+    >
+      @for (msg of messages(); track msg.date) {
+        <nb-chat-message
+          [message]="msg.text"
+          [reply]="msg.reply"
+          [sender]="msg.sender"
+          [date]="msg.date"
+          [avatar]="msg.avatar"
+        >
+        </nb-chat-message>
+      }
+
+      <nb-chat-form
+        (sendMessage)="sendMessage($event)"
+        [dropFiles]="true"
+      ></nb-chat-form>
+    </nb-chat>
+  </nb-layout-column>
+</nb-layout>

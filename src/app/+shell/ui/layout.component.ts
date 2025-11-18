@@ -5,6 +5,7 @@ import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './components/header/feature/header.component';
 import { SidebarComponent } from './components/sidebar/feature/sidebar.component';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
+import { NbLayoutModule } from '@nebular/theme';
 
 @Component({
   selector: 'app-layout',
@@ -15,6 +16,7 @@ import { NzLayoutModule } from 'ng-zorro-antd/layout';
     HeaderComponent,
     RouterOutlet,
     NzLayoutModule,
+    NbLayoutModule,
   ],
 
   templateUrl: 'layout.component.html',
