@@ -37,3 +37,33 @@ nb-chat-message[reply='true'] {
 ::ng-deep .nb-theme-default nb-chat.size-small {
   height: 37rem;
 }
+nb-chat {
+  height: 100%;
+
+  ::ng-deep {
+    .nb-chat {
+      height: 100%;
+    }
+
+    // Style cho message content
+    nb-chat-message {
+      strong {
+        font-weight: 600;
+        color: #2e3a59;
+      }
+
+      // Style cho danh sách sản phẩm
+      div {
+        line-height: 1.6;
+      }
+    }
+
+    // Style cho typing indicator
+    nb-chat-message[type='typing'] {
+      .message-text {
+        font-style: italic;
+        color: #8f9bb3;
+      }
+    }
+  }
+}

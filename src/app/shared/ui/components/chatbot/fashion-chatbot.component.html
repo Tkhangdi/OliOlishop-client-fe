@@ -26,12 +26,11 @@
         [sender]="msg.user.name"
         [date]="msg.date"
         [avatar]="msg.user.avatar"
+        [message]="msg.text"
       >
-        <div [innerHTML]="msg.text"></div>
       </nb-chat-message>
 
-      <nb-chat-form (send)="sendMessage($event)" [dropFiles]="false">
-      </nb-chat-form>
+      <nb-chat-form (send)="sendMessage($event)"> </nb-chat-form>
     </nb-chat>
   </nb-layout-column>
 </nb-layout>

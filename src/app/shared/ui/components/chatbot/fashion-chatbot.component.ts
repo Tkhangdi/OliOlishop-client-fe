@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
   inject,
   OnInit,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { NbChatModule, NbLayoutModule } from '@nebular/theme';
 import { finalize } from 'rxjs/operators';
@@ -37,37 +38,15 @@ interface NebularMessage {
 })
 export class FashionChatbotComponent implements OnInit {
   private chatService = inject(FashionChatService);
-
+  private cdr = inject(ChangeDetectorRef);
   messages = signal<NebularMessage[]>([]);
   isLoading = signal(false);
-  sessionId = signal<string>('');
+  sessionId = signal<string>('cf43ddd9-68d2-494c-af2f-963de6b98fc9');
 
   private readonly BOT_AVATAR = 'https://i.imgur.com/1QYrZ5G.png';
   private readonly USER_AVATAR = 'https://i.imgur.com/73hZDYK.png';
 
-  ngOnInit() {
-    this.initSession();
-  }
-
-  private initSession() {
-    let sessionId = localStorage.getItem('chatSessionId');
-
-    if (!sessionId) {
-      sessionId = this.generateSessionId();
-      localStorage.setItem('chatSessionId', sessionId);
-    }
-
-    this.sessionId.set(sessionId);
-    this.loadChatHistory();
-  }
-
-  private generateSessionId(): string {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-      const r = (Math.random() * 16) | 0;
-      const v = c === 'x' ? r : (r & 0x3) | 0x8;
-      return v.toString(16);
-    });
-  }
+  ngOnInit() {}
 
   private loadChatHistory() {
     this.isLoading.set(true);
@@ -143,7 +122,7 @@ export class FashionChatbotComponent implements OnInit {
 
     // Thêm tin nhắn user vào UI ngay lập tức
     const userMessage: NebularMessage = {
-      text: messageText,
+      text: this.formatMessage(messageText),
       date: new Date(),
       reply: true,
       user: {
@@ -153,7 +132,7 @@ export class FashionChatbotComponent implements OnInit {
     };
 
     this.messages.update(msgs => [...msgs, userMessage]);
-
+    this.cdr.markForCheck();
     // Hiển thị typing indicator
     this.isLoading.set(true);
     const typingMessage: NebularMessage = {
@@ -167,7 +146,7 @@ export class FashionChatbotComponent implements OnInit {
       },
     };
     this.messages.update(msgs => [...msgs, typingMessage]);
-
+    this.cdr.markForCheck();
     // Gọi API POST - response đã có sẵn assistant message
     this.chatService
       .sendMessage(messageText, this.sessionId())
@@ -190,6 +169,7 @@ export class FashionChatbotComponent implements OnInit {
             };
             this.messages.update(msgs => [...msgs, assistantMessage]);
           }
+          this.cdr.markForCheck();
         },
         error: error => {
           console.error('Error sending message:', error);
@@ -208,15 +188,13 @@ export class FashionChatbotComponent implements OnInit {
             },
           };
           this.messages.update(msgs => [...msgs, errorMessage]);
+          this.cdr.markForCheck();
         },
       });
   }
 
   // Reset chat và tạo session mới
   resetChat() {
-    const newSessionId = this.generateSessionId();
-    this.sessionId.set(newSessionId);
-    localStorage.setItem('chatSessionId', newSessionId);
     this.showWelcomeMessage();
   }
 }
