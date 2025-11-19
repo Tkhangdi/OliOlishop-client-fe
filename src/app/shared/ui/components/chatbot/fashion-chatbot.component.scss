@@ -19,3 +19,21 @@ nb-chat-message[reply='true'] {
   --chat-message-background: linear-gradient(135deg, #ff6b6b, #ee5a52);
   --chat-message-color: white;
 }
+::ng-deep .nb-theme-default nb-layout .layout {
+  background-color: white;
+}
+
+::ng-deep
+  .nb-theme-default
+  nb-layout
+  .layout
+  .layout-container
+  .content
+  .columns
+  nb-layout-column {
+  padding: 0;
+}
+
+::ng-deep .nb-theme-default nb-chat.size-small {
+  height: 37rem;
+}

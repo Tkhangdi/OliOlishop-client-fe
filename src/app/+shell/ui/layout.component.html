@@ -1,21 +1,12 @@
-<nb-layout
-  style="
-    position: fixed;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    pointer-events: none;
-  "
-></nb-layout>
-
 <nz-layout class="app-layout">
   <app-sidebar />
   <nz-layout class="main-layout">
-    <app-header />
+    <app-header></app-header>
     <nz-content class="main-content">
       <div class="content-wrapper">
         <router-outlet></router-outlet>
       </div>
     </nz-content>
   </nz-layout>
+  <app-fashion-chatbot></app-fashion-chatbot>
 </nz-layout>

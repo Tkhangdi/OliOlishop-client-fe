@@ -34,16 +34,12 @@
     </div>
 
     <!-- Navigation - Center (Desktop only) -->
-    <nav
-      class="tw-hidden md:tw-flex tw-items-center tw-justify-center tw-gap-8 tw-text-sm tw-font-medium tw-text-gray-700 tw-whitespace-nowrap"
-    >
+    <nav class="header-nav">
       <a
         href="#"
         (click)="setActiveMenu(HeaderMenuEnum.HOME)"
         [class]="
-          activeMenu() === HeaderMenuEnum.HOME
-            ? 'tw-text-red-500 tw-font-semibold'
-            : 'hover:tw-text-gray-900 tw-transition-colors'
+          activeMenu() === HeaderMenuEnum.HOME ? 'nav-link active' : 'nav-link'
         "
         >{{ HeaderMenuEnum.HOME }}</a
       >
@@ -52,8 +48,8 @@
         (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS)"
         [class]="
           activeMenu() === HeaderMenuEnum.BEST_SELLERS
-            ? 'tw-text-red-500 tw-font-semibold'
-            : 'hover:tw-text-gray-900 tw-transition-colors'
+            ? 'nav-link active'
+            : 'nav-link'
         "
         >{{ HeaderMenuEnum.BEST_SELLERS }}</a
       >
@@ -61,9 +57,7 @@
         href="#"
         (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
         [class]="
-          activeMenu() === HeaderMenuEnum.SHOP
-            ? 'tw-text-red-500 tw-font-semibold'
-            : 'hover:tw-text-gray-900 tw-transition-colors'
+          activeMenu() === HeaderMenuEnum.SHOP ? 'nav-link active' : 'nav-link'
         "
         >{{ HeaderMenuEnum.SHOP }}</a
       >
@@ -72,8 +66,8 @@
         (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF)"
         [class]="
           activeMenu() === HeaderMenuEnum.SALE_OFF
-            ? 'tw-text-red-500 tw-font-semibold'
-            : 'hover:tw-text-gray-900 tw-transition-colors'
+            ? 'nav-link active'
+            : 'nav-link'
         "
         >{{ HeaderMenuEnum.SALE_OFF }}</a
       >
@@ -82,8 +76,8 @@
         (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
         [class]="
           activeMenu() === HeaderMenuEnum.CONTACT
-            ? 'tw-text-red-500 tw-font-semibold'
-            : 'hover:tw-text-gray-900 tw-transition-colors'
+            ? 'nav-link active'
+            : 'nav-link'
         "
         >{{ HeaderMenuEnum.CONTACT }}</a
       >

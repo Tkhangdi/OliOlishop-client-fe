@@ -21,13 +21,11 @@ import { NbLayoutModule } from '@nebular/theme';
     RouterOutlet,
     SpinnerComponent,
     CartPreviewComponent,
-    FashionChatbotComponent,
   ],
   template: `
     <app-cart-preview></app-cart-preview>
     <router-outlet />
     <app-spinner></app-spinner>
-    <app-fashion-chatbot></app-fashion-chatbot>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

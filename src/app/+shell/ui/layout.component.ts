@@ -5,6 +5,7 @@ import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './components/header/feature/header.component';
 import { SidebarComponent } from './components/sidebar/feature/sidebar.component';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
+import { FashionChatbotComponent } from '../../shared/ui/components/chatbot/fashion-chatbot.component';
 import { NbLayoutModule } from '@nebular/theme';
 
 @Component({
@@ -16,7 +17,7 @@ import { NbLayoutModule } from '@nebular/theme';
     HeaderComponent,
     RouterOutlet,
     NzLayoutModule,
-    NbLayoutModule,
+    FashionChatbotComponent,
   ],
 
   templateUrl: 'layout.component.html',
