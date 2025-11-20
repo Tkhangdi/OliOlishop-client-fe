@@ -145,6 +145,8 @@ export class AddressComponent implements OnInit {
    * Delete address
    */
   deleteAddress(id: string): void {
+    this.loading = true;
+    this.cdr.markForCheck();
     this.addressService.deleteAddress(id).subscribe({
       next: response => {
         this.notificationService.success('Xóa địa chỉ thành công');
@@ -152,6 +154,8 @@ export class AddressComponent implements OnInit {
       },
       error: error => {
         this.notificationService.error('Lỗi khi xóa địa chỉ');
+        this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -162,6 +166,8 @@ export class AddressComponent implements OnInit {
   setDefaultAddress(id: string): void {
     const address = this.addresses.find(a => a.id === id);
     if (address) {
+      this.loading = true;
+      this.cdr.markForCheck();
       const request = {
         name: address.name,
         phoneNumber: address.phoneNumber,
@@ -179,6 +185,8 @@ export class AddressComponent implements OnInit {
         },
         error: error => {
           this.notificationService.error('Lỗi khi đặt địa chỉ mặc định');
+          this.loading = false;
+          this.cdr.markForCheck();
         },
       });
     }
