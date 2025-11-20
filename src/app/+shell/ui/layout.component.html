@@ -8,5 +8,20 @@
       </div>
     </nz-content>
   </nz-layout>
-  <app-fashion-chatbot></app-fashion-chatbot>
+
+  @if (isLoggedIn()) {
+    <button
+      *ngIf="!isChatbotOpen()"
+      class="chatbot-float-button"
+      (click)="toggleChatbot()"
+      title="Trợ lý AI"
+    >
+      <span nz-icon nzType="message" nzTheme="outline"></span>
+    </button>
+
+    <app-fashion-chatbot
+      [isOpen]="isChatbotOpen()"
+      (onClose)="closeChatbot()"
+    ></app-fashion-chatbot>
+  }
 </nz-layout>

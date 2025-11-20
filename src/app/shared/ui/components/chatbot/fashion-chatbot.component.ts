@@ -1,4 +1,3 @@
-// fashion-chatbot.component.ts
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -7,8 +6,14 @@ import {
   inject,
   OnInit,
   ChangeDetectorRef,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { NbChatModule, NbLayoutModule } from '@nebular/theme';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { finalize } from 'rxjs/operators';
 import { FashionChatService } from '../../../data-access/api/fashion-chat.service';
 import { ChatMessage } from '../../../data-access/model/chat.models';
@@ -31,22 +36,38 @@ interface NebularMessage {
 @Component({
   selector: 'app-fashion-chatbot',
   standalone: true,
-  imports: [NbChatModule, CommonModule, NbLayoutModule],
+  imports: [NbChatModule, CommonModule, NbLayoutModule, NzIconModule],
   templateUrl: './fashion-chatbot.component.html',
   styleUrls: ['./fashion-chatbot.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FashionChatbotComponent implements OnInit {
+export class FashionChatbotComponent implements OnInit, OnChanges {
   private chatService = inject(FashionChatService);
   private cdr = inject(ChangeDetectorRef);
+
+  @Input() isOpen: boolean = false;
+  @Output() onClose = new EventEmitter<void>();
+
   messages = signal<NebularMessage[]>([]);
   isLoading = signal(false);
   sessionId = signal<string>('cf43ddd9-68d2-494c-af2f-963de6b98fc9');
+  private hasLoadedHistory = false;
 
   private readonly BOT_AVATAR = 'https://i.imgur.com/1QYrZ5G.png';
   private readonly USER_AVATAR = 'https://i.imgur.com/73hZDYK.png';
 
   ngOnInit() {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['isOpen'] && this.isOpen && !this.hasLoadedHistory) {
+      this.hasLoadedHistory = true;
+      this.loadChatHistory();
+    }
+  }
+
+  close() {
+    this.onClose.emit();
+  }
 
   private loadChatHistory() {
     this.isLoading.set(true);
@@ -69,7 +90,6 @@ export class FashionChatbotComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: error => {
-        console.error('Error loading chat history:', error);
         this.showWelcomeMessage();
         this.isLoading.set(false);
       },
@@ -102,12 +122,9 @@ export class FashionChatbotComponent implements OnInit {
     };
   }
 
-  // Format message để hiển thị markdown (bold, list, v.v.)
   private formatMessage(text: string): string {
-    // Chuyển **text** thành <strong>text</strong>
     let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 
-    // Chuyển line break thành <br>
     formatted = formatted.replace(/\n/g, '<br>');
 
     return formatted;
@@ -120,7 +137,6 @@ export class FashionChatbotComponent implements OnInit {
       return;
     }
 
-    // Thêm tin nhắn user vào UI ngay lập tức
     const userMessage: NebularMessage = {
       text: this.formatMessage(messageText),
       date: new Date(),
@@ -133,7 +149,6 @@ export class FashionChatbotComponent implements OnInit {
 
     this.messages.update(msgs => [...msgs, userMessage]);
     this.cdr.markForCheck();
-    // Hiển thị typing indicator
     this.isLoading.set(true);
     const typingMessage: NebularMessage = {
       text: 'Đang tìm kiếm...',
@@ -147,16 +162,13 @@ export class FashionChatbotComponent implements OnInit {
     };
     this.messages.update(msgs => [...msgs, typingMessage]);
     this.cdr.markForCheck();
-    // Gọi API POST - response đã có sẵn assistant message
     this.chatService
       .sendMessage(messageText, this.sessionId())
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: response => {
-          // Xóa typing indicator
           this.messages.update(msgs => msgs.filter(m => m.type !== 'typing'));
 
-          // Thêm response của assistant từ POST response
           if (response.code === 1000 && response?.result?.assistant_message) {
             const assistantMessage: NebularMessage = {
               text: this.formatMessage(response.result.assistant_message),
@@ -172,12 +184,8 @@ export class FashionChatbotComponent implements OnInit {
           this.cdr.markForCheck();
         },
         error: error => {
-          console.error('Error sending message:', error);
-
-          // Xóa typing indicator
           this.messages.update(msgs => msgs.filter(m => m.type !== 'typing'));
 
-          // Hiển thị thông báo lỗi
           const errorMessage: NebularMessage = {
             text: 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại sau! 😔',
             date: new Date(),
@@ -193,7 +201,6 @@ export class FashionChatbotComponent implements OnInit {
       });
   }
 
-  // Reset chat và tạo session mới
   resetChat() {
     this.showWelcomeMessage();
   }

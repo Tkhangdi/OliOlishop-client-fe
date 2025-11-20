@@ -1,5 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  signal,
+  inject,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { HeaderComponent } from './components/header/feature/header.component';
@@ -7,6 +13,8 @@ import { SidebarComponent } from './components/sidebar/feature/sidebar.component
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { FashionChatbotComponent } from '../../shared/ui/components/chatbot/fashion-chatbot.component';
 import { NzFloatButtonModule } from 'ng-zorro-antd/float-button';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { AuthService } from '../../+client/+auth/data-access/api/auth.service';
 
 @Component({
   selector: 'app-layout',
@@ -19,6 +27,7 @@ import { NzFloatButtonModule } from 'ng-zorro-antd/float-button';
     NzLayoutModule,
     FashionChatbotComponent,
     NzFloatButtonModule,
+    NzIconModule,
   ],
 
   templateUrl: 'layout.component.html',
@@ -26,6 +35,22 @@ import { NzFloatButtonModule } from 'ng-zorro-antd/float-button';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LayoutComponent implements OnInit {
-  constructor() {}
-  ngOnInit() {}
+  isLoggedIn = signal<boolean>(false);
+  isChatbotOpen = signal<boolean>(false);
+
+  private authService = inject(AuthService);
+
+  ngOnInit() {
+    this.authService.currentUser$.subscribe(user => {
+      this.isLoggedIn.set(!!user);
+    });
+  }
+
+  toggleChatbot() {
+    this.isChatbotOpen.update(val => !val);
+  }
+
+  closeChatbot() {
+    this.isChatbotOpen.set(false);
+  }
 }
