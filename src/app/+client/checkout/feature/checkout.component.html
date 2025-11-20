@@ -50,8 +50,7 @@
                   <p class="address-phone">{{ addr.phoneNumber }}</p>
                 </div>
                 <p class="address-detail">
-                  {{ addr.detailAddress }}, {{ addr.ward?.name }},
-                  {{ addr.district?.name }}, {{ addr.province?.name }}
+                  {{ addr.detailAddress }}
                 </p>
                 <span class="badge" *ngIf="addr.defaultAddress">Mặc định</span>
               </div>

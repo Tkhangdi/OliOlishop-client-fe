@@ -183,11 +183,17 @@ export class CreateAddressComponent implements OnInit, OnChanges {
     if (this.editingAddress) {
       const startTime = performance.now();
 
+      // Extract only the street address part (before first comma)
+      // Example: "123 abc, Phường An Khê, Quận Thanh Khê, Đà Nẵng" -> "123 abc"
+      const streetAddressPart = this.editingAddress.detailAddress
+        .split(',')[0]
+        .trim();
+
       // Set basic form values
       this.addressForm.patchValue({
         name: this.editingAddress.name,
         phoneNumber: this.editingAddress.phoneNumber,
-        detailAddress: this.editingAddress.detailAddress,
+        detailAddress: streetAddressPart, // Only street address (before first comma)
         isDefault: this.editingAddress.defaultAddress,
         wardId:
           this.editingAddress.ward?.id || this.editingAddress.wardId || '',
@@ -359,15 +365,15 @@ export class CreateAddressComponent implements OnInit, OnChanges {
           formValue.isDefault === true || formValue.isDefault === 'true';
       }
 
-      // Build full address logic:
-      // - Gửi chỉ detailAddress đơn, backend sẽ nối
-      let detailAddress = formValue.detailAddress.trim();
+      // Build full address by combining street address + ward + district + province
+      // Example: "54 Bạch Đằng, Phường An Lợi Đông, Quận 2, Hồ Chí Minh"
+      const fullAddress = this.buildFullAddress(formValue);
 
       const addressData: CreateAddressRequest = {
         name: formValue.name,
         phoneNumber: formValue.phoneNumber,
         wardId: formValue.wardId,
-        detailAddress: detailAddress, // Chỉ gửi số nhà, tên đường - backend sẽ nối
+        detailAddress: fullAddress, // Gửi địa chỉ đầy đủ (số nhà + phường + quận + tỉnh)
         isDefault: isDefault,
       };
       this.submitted.emit(addressData);
