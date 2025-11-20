@@ -1,9 +1,9 @@
 :host {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 35px;
+  right: 25px;
   z-index: 9999;
-  width: 380px;
+  width: 500px;
   height: 600px;
 }
 
@@ -22,7 +22,9 @@ nb-chat-message[reply='true'] {
 ::ng-deep .nb-theme-default nb-layout .layout {
   background-color: white;
 }
-
+::ng-deep .nb-theme-default nb-chat.size-medium {
+  height: 37.5rem;
+}
 ::ng-deep
   .nb-theme-default
   nb-layout

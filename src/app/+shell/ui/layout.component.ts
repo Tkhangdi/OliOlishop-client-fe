@@ -6,7 +6,7 @@ import { HeaderComponent } from './components/header/feature/header.component';
 import { SidebarComponent } from './components/sidebar/feature/sidebar.component';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { FashionChatbotComponent } from '../../shared/ui/components/chatbot/fashion-chatbot.component';
-import { NbLayoutModule } from '@nebular/theme';
+import { NzFloatButtonModule } from 'ng-zorro-antd/float-button';
 
 @Component({
   selector: 'app-layout',
@@ -18,11 +18,11 @@ import { NbLayoutModule } from '@nebular/theme';
     RouterOutlet,
     NzLayoutModule,
     FashionChatbotComponent,
+    NzFloatButtonModule,
   ],
 
   templateUrl: 'layout.component.html',
   styleUrls: ['layout.component.scss'],
-  animations: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LayoutComponent implements OnInit {
