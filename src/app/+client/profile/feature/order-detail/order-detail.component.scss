@@ -1,0 +1,185 @@
+.order-details-container {
+  padding: 0;
+
+  .error-state {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .details-content {
+    .section {
+      margin-bottom: 24px;
+
+      h3 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #333;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 8px;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+
+        .info-item {
+          display: flex;
+          flex-direction: column;
+
+          &.full-width {
+            grid-column: 1 / -1;
+          }
+
+          label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+          }
+
+          .value {
+            font-size: 13px;
+            color: #333;
+            word-break: break-word;
+
+            &.order-id {
+              font-family: 'Courier New', monospace;
+              color: #1890ff;
+              font-weight: 500;
+            }
+          }
+
+          .status-tag {
+            width: fit-content;
+          }
+        }
+      }
+
+      .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #e5e7eb;
+
+        thead {
+          background: #f9fafb;
+
+          th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 14px;
+            border-bottom: 2px solid #e5e7eb;
+          }
+        }
+
+        tbody {
+          tr {
+            border-bottom: 1px solid #e5e7eb;
+
+            &:hover {
+              background: #f9fafb;
+            }
+
+            td {
+              padding: 12px;
+              font-size: 14px;
+              color: #1f2937;
+            }
+          }
+        }
+      }
+
+      .payment-summary {
+        background-color: #fafafa;
+        padding: 12px;
+        border-radius: 4px;
+
+        .summary-item {
+          display: flex;
+          justify-content: space-between;
+          padding: 6px 0;
+          font-size: 13px;
+          color: #333;
+
+          &.total {
+            font-weight: 600;
+            border-top: 1px solid #e8e8e8;
+            padding-top: 8px;
+            margin-top: 8px;
+            font-size: 14px;
+          }
+
+          .amount {
+            font-weight: 500;
+
+            &.discount {
+              color: #f5222d;
+            }
+          }
+        }
+      }
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #f0f0f0;
+      justify-content: flex-end;
+
+      .btn {
+        padding: 6px 16px;
+        border: 1px solid #d9d9d9;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.3s;
+        background-color: white;
+        color: #333;
+
+        &:hover {
+          border-color: #1890ff;
+          color: #1890ff;
+        }
+
+        &.btn-danger {
+          background-color: #ff4d4f;
+          color: white;
+          border-color: #ff4d4f;
+
+          &:hover {
+            background-color: #ff7875;
+            border-color: #ff7875;
+          }
+        }
+
+        &.btn-default {
+          &:hover {
+            background-color: #f5f5f5;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Scrollbar styling
+.order-details-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.order-details-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.order-details-container::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+
+  &:hover {
+    background: #555;
+  }
+}

@@ -72,10 +72,7 @@
               <p class="address-name">{{ selectedAddress.name }}</p>
               <p class="address-phone">{{ selectedAddress.phoneNumber }}</p>
               <p class="address-detail">
-                {{ selectedAddress.detailAddress }},
-                {{ selectedAddress.ward?.name }},
-                {{ selectedAddress.district?.name }},
-                {{ selectedAddress.province?.name }}
+                {{ selectedAddress.detailAddress }}
               </p>
               <span class="badge" *ngIf="selectedAddress.defaultAddress"
                 >Mặc định</span

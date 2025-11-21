@@ -5,8 +5,10 @@ import {
   ChangeDetectorRef,
   inject,
   ViewChild,
+  signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { OrderService } from '../../data-access/api/oder.service';
@@ -18,6 +20,7 @@ import {
 } from '../../data-access/model/order.model';
 import { SpinnerService } from '../../../../shared/data-access/service/spinner.service';
 import { RatingComponent } from '../rating/rating.component';
+import { OrderDetailComponent } from '../order-detail/order-detail.component';
 import { NzPaginationModule } from 'ng-zorro-antd/pagination';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
@@ -27,6 +30,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { environment } from '../../../../../environments/environment';
 
 @Component({
@@ -41,7 +45,9 @@ import { environment } from '../../../../../environments/environment';
     NzCardModule,
     NzButtonModule,
     NzModalModule,
+    NzIconModule,
     RatingComponent,
+    OrderDetailComponent,
   ],
   templateUrl: './order-management.component.html',
   styleUrl: './order-management.component.scss',
@@ -51,8 +57,8 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
 
   orderStatuses: OrderStatus[] = [];
   tabs: TabItem[] = [];
-  activeTabKey = 'pending_confirmation'; // Thay từ 'all' -> 'pending_confirmation'
-  activeTabIndex = 0; // Thêm property theo dõi index thay vì key
+  activeTabKey = 'pending_confirmation';
+  activeTabIndex = 0;
 
   orders: Order[] = [];
   currentPage = 0;
@@ -61,10 +67,14 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
   isLoading = false;
   isInitialized = false;
 
+  selectedOrderId = signal<string | null>(null);
+  showDetails = signal(false);
+
   private destroy$ = new Subject<void>();
   private message = inject(NzMessageService);
   private modal = inject(NzModalService);
   private spinnerService = inject(SpinnerService);
+  private activatedRoute = inject(ActivatedRoute);
 
   constructor(
     private orderService: OrderService,
@@ -72,12 +82,54 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.loadOrderStatuses();
+    // Check if orderId is passed in query params (from checkout confirmation)
+    this.activatedRoute.queryParams
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(params => {
+        if (params['orderId']) {
+          // Store orderId to open details after loading
+          const orderId = params['orderId'];
+          // Load statuses first, then open details
+          this.loadOrderStatusesAndShowDetails(orderId);
+        } else {
+          this.loadOrderStatuses();
+        }
+      });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  /**
+   * Load order statuses and auto-show order details if orderId provided
+   */
+  private loadOrderStatusesAndShowDetails(orderId: string): void {
+    this.isLoading = true;
+    this.orderService
+      .getOrderStatuses()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.result) {
+            this.orderStatuses = response.result;
+            this.buildTabs();
+            // Load default tab then show details
+            this.loadOrdersByTab(this.activeTabKey, () => {
+              // After loading, show the order details
+              this.selectedOrderId.set(orderId);
+              this.showDetails.set(true);
+              this.cdr.markForCheck();
+            });
+          } else {
+            this.isLoading = false;
+          }
+        },
+        error: error => {
+          this.isLoading = false;
+        },
+      });
   }
 
   /**
@@ -185,7 +237,7 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
   /**
    * Tải danh sách đơn hàng theo tab được chọn
    */
-  private loadOrdersByTab(tabKey: string): void {
+  private loadOrdersByTab(tabKey: string, onComplete?: () => void): void {
     this.isLoading = true;
 
     let statusList: string[] | 'all' = 'all';
@@ -215,12 +267,20 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
           this.isLoading = false;
           this.isInitialized = true;
           this.cdr.markForCheck();
+          // Call callback if provided
+          if (onComplete) {
+            onComplete();
+          }
         },
         error: error => {
           this.isLoading = false;
           this.isInitialized = true;
           this.orders = [];
           this.cdr.markForCheck();
+          // Call callback even on error
+          if (onComplete) {
+            onComplete();
+          }
         },
       });
   }
@@ -382,5 +442,22 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
    */
   onRatingSubmitted(): void {
     this.loadOrdersByTab(this.activeTabKey);
+  }
+
+  /**
+   * Xem chi tiết đơn hàng (modal)
+   */
+  onViewOrderDetail(order: Order): void {
+    this.selectedOrderId.set(order.id);
+    this.showDetails.set(true);
+    this.cdr.markForCheck();
+  }
+
+  /**
+   * Đóng modal chi tiết đơn hàng
+   */
+  closeDetails(): void {
+    this.showDetails.set(false);
+    this.selectedOrderId.set(null);
   }
 }
