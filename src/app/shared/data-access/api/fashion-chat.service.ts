@@ -18,21 +18,23 @@ export class FashionChatService {
   private http = inject(HttpClient);
   private readonly httpParamsUtil = inject(HttpParamsUtil);
 
-  sendMessage(
-    message: string,
-    sessionId: string
-  ): Observable<ApiResponse<ChatResponse>> {
-    return this.http.post<ApiResponse<ChatResponse>>(`/chat`, {
+  sendMessage(message: string, session_id: string): Observable<ChatResponse> {
+    return this.http.post<ChatResponse>(`http://localhost:8001/api/chat`, {
       message,
-      sessionId,
+      session_id,
     });
   }
 
   getChatHistory(): Observable<ApiResponse<ResponseRowResult<ChatMessage>>> {
-    return this.http.get<ApiResponse<ResponseRowResult<ChatMessage>>>(`/chat`);
+    return this.http.get<ApiResponse<ResponseRowResult<ChatMessage>>>(
+      `http://localhost:8001/api/chat/session`
+    );
   }
 
   clearChatHistory(): Observable<ApiResponse<null>> {
-    return this.http.post<ApiResponse<null>>(`/chat/clean`, null);
+    return this.http.post<ApiResponse<null>>(
+      `http://localhost:8001/api/chat/session/new`,
+      null
+    );
   }
 }

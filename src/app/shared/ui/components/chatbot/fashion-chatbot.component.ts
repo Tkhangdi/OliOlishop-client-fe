@@ -50,7 +50,7 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
 
   messages = signal<NebularMessage[]>([]);
   isLoading = signal(false);
-  sessionId = signal<string>('cf43ddd9-68d2-494c-af2f-963de6b98fc9');
+  sessionId = signal<string>('4c01682a-fd5f-4aaa-a510-12d6d6162ba7');
   private hasLoadedHistory = false;
 
   private readonly BOT_AVATAR = 'https://i.imgur.com/1QYrZ5G.png';
@@ -112,7 +112,7 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
 
   private convertToNebularMessage(apiMsg: ChatMessage): NebularMessage {
     return {
-      text: this.formatMessage(apiMsg.message),
+      text: apiMsg.message,
       date: new Date(apiMsg.createdAt),
       reply: apiMsg.role === 'user',
       user: {
@@ -120,14 +120,6 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
         avatar: apiMsg.role === 'user' ? this.USER_AVATAR : this.BOT_AVATAR,
       },
     };
-  }
-
-  private formatMessage(text: string): string {
-    let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-
-    formatted = formatted.replace(/\n/g, '<br>');
-
-    return formatted;
   }
 
   sendMessage(event: any) {
@@ -138,7 +130,7 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
     }
 
     const userMessage: NebularMessage = {
-      text: this.formatMessage(messageText),
+      text: messageText,
       date: new Date(),
       reply: true,
       user: {
@@ -169,9 +161,9 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
         next: response => {
           this.messages.update(msgs => msgs.filter(m => m.type !== 'typing'));
 
-          if (response.code === 1000 && response?.result?.assistant_message) {
+          if (response && response?.assistant_message) {
             const assistantMessage: NebularMessage = {
-              text: this.formatMessage(response.result.assistant_message),
+              text: response.assistant_message,
               date: new Date(),
               reply: false,
               user: {

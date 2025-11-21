@@ -1,6 +1,6 @@
 export interface ChatMessage {
   id: string;
-  sessionId: string;
+  session_id: string;
   message: string;
   role: 'user' | 'assistant';
   createdAt: string;
@@ -15,5 +15,5 @@ export interface ChatResponse {
 
 export interface SendMessageRequest {
   message: string;
-  sessionId: string;
+  session_id: string;
 }
