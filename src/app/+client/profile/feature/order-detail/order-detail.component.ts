@@ -10,6 +10,7 @@ import {
   output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { OrderService } from '../../data-access/api/oder.service';
 import { Order, OrderStatus } from '../../data-access/model/order.model';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
@@ -39,6 +40,7 @@ export class OrderDetailComponent implements OnInit {
   private orderService = inject(OrderService);
   private cdr = inject(ChangeDetectorRef);
   private modal = inject(NzModalService);
+  private router = inject(Router);
 
   orderId = input<string>('');
   closeDetails = output<void>();
@@ -215,5 +217,12 @@ export class OrderDetailComponent implements OnInit {
    */
   onClose(): void {
     this.closeDetails.emit();
+  }
+
+  /**
+   * Navigate to product detail page
+   */
+  viewProductDetail(productSpuId: string): void {
+    this.router.navigate(['/product', productSpuId]);
   }
 }

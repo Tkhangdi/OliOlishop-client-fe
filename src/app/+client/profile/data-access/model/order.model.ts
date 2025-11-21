@@ -12,6 +12,7 @@ export interface TabItem {
 export interface OrderItem {
   id: string;
   productSkuId: string;
+  productSpuId: string;
   name: string;
   thumbnail: string;
   variant: string;

@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { OrderService } from '../../data-access/api/oder.service';
@@ -75,6 +75,7 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
   private modal = inject(NzModalService);
   private spinnerService = inject(SpinnerService);
   private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
 
   constructor(
     private orderService: OrderService,
@@ -459,5 +460,12 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
   closeDetails(): void {
     this.showDetails.set(false);
     this.selectedOrderId.set(null);
+  }
+
+  /**
+   * Navigate to product detail page
+   */
+  viewProductDetail(productSpuId: string): void {
+    this.router.navigate(['/product', productSpuId]);
   }
 }

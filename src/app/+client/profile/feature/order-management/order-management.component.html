@@ -51,7 +51,11 @@
 
             <!-- Order Items -->
             <div class="order-items">
-              <div *ngFor="let item of order.orderItems" class="order-item">
+              <div
+                *ngFor="let item of order.orderItems"
+                class="order-item clickable-item"
+                (click)="viewProductDetail(item.productSpuId)"
+              >
                 <div class="item-image">
                   <img
                     [src]="getImagePath(item.thumbnail)"
@@ -72,7 +76,7 @@
                   <button
                     class="btn-rating"
                     *ngIf="!item.rated && order.status === 'delivered'"
-                    (click)="onRating(order, item)"
+                    (click)="onRating(order, item); $event.stopPropagation()"
                   >
                     Đánh giá
                   </button>

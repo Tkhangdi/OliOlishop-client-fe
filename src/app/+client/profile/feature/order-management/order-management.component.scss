@@ -99,6 +99,19 @@
           margin-bottom: 0;
         }
 
+        &.clickable-item {
+          cursor: pointer;
+          transition: background-color 0.2s ease;
+          padding: 8px;
+          border-radius: 4px;
+          margin-left: -8px;
+          margin-right: -8px;
+
+          &:hover {
+            background-color: #f9f9f9;
+          }
+        }
+
         .item-image {
           flex-shrink: 0;
 

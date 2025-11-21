@@ -82,6 +82,15 @@
               background: #f9fafb;
             }
 
+            &.clickable-row {
+              cursor: pointer;
+              transition: background-color 0.2s ease;
+
+              &:hover {
+                background: #f0f0f0;
+              }
+            }
+
             td {
               padding: 12px;
               font-size: 14px;
