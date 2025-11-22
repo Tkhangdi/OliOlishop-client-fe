@@ -16,6 +16,7 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -23,6 +24,7 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzListModule } from 'ng-zorro-antd/list';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CheckoutService } from '../data-access/api/checkout.service';
@@ -44,6 +46,7 @@ import { CartItem } from '../../cart/data-access/model/cart.model';
 import { environment } from '../../../../environments/environment';
 import { CheckoutAddressComponent } from './checkout-address/checkout-address.component';
 import { AddressService } from '../../profile/data-access/api/address.service';
+import { ProductService } from '../../product/data-access/api/product.service';
 
 @Component({
   selector: 'app-checkout',
@@ -64,6 +67,7 @@ import { AddressService } from '../../profile/data-access/api/address.service';
     NzBadgeModule,
     NzTagModule,
     NzListModule,
+    NzModalModule,
     CheckoutAddressComponent,
   ],
   templateUrl: './checkout.component.html',
@@ -95,19 +99,22 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   totalWeight = 0;
   expectedDeliveryTime = '';
 
+  private skuStockCache: Map<string, number> = new Map(); // Cache for SKU stocks
   private cartItemRequests: CartItemRequest[] = []; // Store original cart items
 
   private destroy$ = new Subject<void>();
   private message = inject(NzMessageService);
   private authService = inject(AuthService);
   private addressService = inject(AddressService);
+  private modal = inject(NzModalService);
 
   constructor(
     private checkoutService: CheckoutService,
     private cartService: CartService,
     private router: Router,
     private activatedRoute: ActivatedRoute,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private productService: ProductService
   ) {}
 
   ngOnInit(): void {
@@ -327,7 +334,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Reload addresses from API
+   * Reload addresses from API and recalculate checkout
    */
   private reloadAddresses(): void {
     this.addressService
@@ -336,16 +343,29 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           this.addresses = response.result || [];
-          // Auto select the first address if none selected
-          if (!this.selectedAddress && this.addresses.length > 0) {
-            const defaultAddr = this.addresses.find(
-              addr => addr.defaultAddress
-            );
-            this.selectedAddress = defaultAddr || this.addresses[0];
-          }
-          // Auto show the address list after loading
-          this.showAddressList = true;
+          // // Auto select the first address if none selected
+          // if (!this.selectedAddress && this.addresses.length > 0) {
+          //   const defaultAddr = this.addresses.find(
+          //     addr => addr.defaultAddress
+          //   );
+          //   this.selectedAddress = defaultAddr || this.addresses[0];
+          // }
+          // // Auto show the address list after loading
+          // this.showAddressList = true;
           this.cdr.markForCheck();
+
+          // Auto-select the newly added address (last one in list)
+          if (this.addresses.length > 0) {
+            const newAddress = this.addresses[this.addresses.length - 1];
+            this.selectedAddress = newAddress;
+
+            // Close modal and refresh checkout with new address to recalculate fees
+            this.isAddressModalVisible = false;
+            this.refreshCheckout(
+              this.selectedVoucher?.voucherCode,
+              newAddress.id
+            );
+          }
         },
         error: error => {
           this.message.error('Lỗi khi tải danh sách địa chỉ');
@@ -403,7 +423,12 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   placeOrder(): void {
     // Validate required fields
     if (!this.selectedAddress) {
-      this.message.error('Vui lòng chọn địa chỉ nhận hàng');
+      this.modal.error({
+        nzTitle: 'Thông báo',
+        nzContent: 'Vui lòng thêm địa chỉ nhận hàng',
+        nzOkText: 'Đóng',
+        nzCentered: true,
+      });
       return;
     }
 
@@ -417,22 +442,145 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.loading = true;
+    // Step 1: Check stock availability for all items (similar to cart-preview logic)
+    this.checkStockAndPlaceOrder();
+  }
 
+  /**
+   * Check stock for all items before placing order
+   * Similar to cart-preview.component.ts updateItemQuantity logic
+   */
+  private checkStockAndPlaceOrder(): void {
+    this.loading = true;
+    let itemsToCheck = [...this.items];
+    let outOfStockItems: { name: string; skuId: string }[] = [];
+
+    // Check each item's stock sequentially
+    const checkNextItem = (index: number) => {
+      if (index >= itemsToCheck.length) {
+        // All items checked
+        if (outOfStockItems.length > 0) {
+          this.loading = false;
+          // this.message.error('Một số sản phẩm đã hết hàng');
+          this.showOutOfStockMessage(outOfStockItems);
+          this.cdr.markForCheck();
+          return;
+        }
+        // All items have stock, proceed to create order
+        this.createOrder();
+        return;
+      }
+
+      const item = itemsToCheck[index];
+      const skuId = item.productSkuId;
+
+      // Check if we have cached stock
+      if (this.skuStockCache.has(skuId)) {
+        const cachedStock = this.skuStockCache.get(skuId)!;
+        if (cachedStock <= 0 || item.quantity > cachedStock) {
+          outOfStockItems.push({
+            name: item.name,
+            skuId: skuId,
+          });
+        }
+        // Check next item
+        checkNextItem(index + 1);
+        return;
+      }
+
+      // Fetch product detail to get stock (like cart-preview does)
+      this.productService
+        .getProductDetail(item.productSpuId)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (response: any) => {
+            if (response.code === 1000 && response.result) {
+              const product = response.result;
+              // Find SKU and get its stock
+              const sku = product.skus?.find((s: any) => s.id === skuId);
+              const stock = sku
+                ? sku.skuStock !== undefined
+                  ? sku.skuStock
+                  : sku.stock || 0
+                : 0;
+
+              // Cache the stock
+              this.skuStockCache.set(skuId, stock);
+
+              // Check if item's quantity exceeds stock
+              if (stock <= 0 || item.quantity > stock) {
+                outOfStockItems.push({
+                  name: item.name,
+                  skuId: skuId,
+                });
+              }
+            }
+            // Check next item
+            checkNextItem(index + 1);
+          },
+          error: (error: any) => {
+            // On error, skip this item and continue (don't block the order)
+            checkNextItem(index + 1);
+          },
+        });
+    };
+
+    // Start checking items
+    checkNextItem(0);
+  }
+
+  /**
+   * Show out of stock message in modal dialog
+   */
+  private showOutOfStockMessage(
+    products: { name: string; skuId: string }[]
+  ): void {
+    const productList = products.map(p => `• ${p.name}`).join('\n');
+    this.modal.create({
+      nzTitle: 'Thông báo',
+      nzContent: `Sản phẩm này đã hết hàng! Vui lòng chọn sản phẩm khác giúp shop!`,
+      nzOkText: 'Đi tới danh mục',
+      nzCancelText: 'Quay lại',
+      nzOnOk: () => {
+        this.router.navigate(['/category']);
+      },
+    });
+  }
+
+  /**
+   * Create order after stock check passes
+   */
+  private createOrder(): void {
     // Get buyFromCart flag from sessionStorage
     const buyFromCart = sessionStorage.getItem('buyFromCart') === 'true';
+
+    // Build shipping address safely (handle null ward/district/province)
+    const shippingAddressParts: string[] = [];
+    if (this.selectedAddress?.detailAddress) {
+      shippingAddressParts.push(this.selectedAddress.detailAddress);
+    }
+    if (this.selectedAddress?.ward?.name) {
+      shippingAddressParts.push(this.selectedAddress.ward.name);
+    }
+    if (this.selectedAddress?.district?.name) {
+      shippingAddressParts.push(this.selectedAddress.district.name);
+    }
+    if (this.selectedAddress?.province?.name) {
+      shippingAddressParts.push(this.selectedAddress.province.name);
+    }
+    const shippingAddress = shippingAddressParts.join(', ');
 
     // Prepare order data
     const createOrderRequest: any = {
       voucherCode: this.selectedVoucher?.voucherCode,
       feeShip: this.feeShip,
-      receiverName: this.selectedAddress.name,
-      receiverPhone: this.selectedAddress.phoneNumber,
-      shippingStreet: this.selectedAddress.detailAddress,
-      wardId: this.selectedAddress.ward?.id || '',
-      districtId: this.selectedAddress.district?.id || '',
-      provinceId: this.selectedAddress.province?.id || '',
-      shippingAddress: `${this.selectedAddress.detailAddress}, ${this.selectedAddress.ward?.name}, ${this.selectedAddress.district?.name}, ${this.selectedAddress.province?.name}`,
+      receiverName: this.selectedAddress?.name || '',
+      receiverPhone: this.selectedAddress?.phoneNumber || '',
+      shippingStreet: this.selectedAddress?.detailAddress || '',
+      wardId: this.selectedAddress?.ward?.id || '',
+      districtId: this.selectedAddress?.district?.id || '',
+      provinceId: this.selectedAddress?.province?.id || '',
+      shippingAddress: shippingAddress,
       orderItems: this.items.map(item => ({
         productSkuId: item.productSkuId,
         quantity: item.quantity,
@@ -440,7 +588,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       buyFromCart: buyFromCart,
     };
 
-    // Step 1: Create order
+    // Create order
     this.checkoutService
       .createOrder(createOrderRequest)
       .pipe(takeUntil(this.destroy$))
@@ -448,7 +596,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.code === 1000 && response.result) {
             const orderId = response.result.id;
-            // Step 2: Get payment URL
+            // Get payment URL
             this.getPaymentUrl(orderId);
           } else {
             this.message.error('Lỗi khi tạo đơn hàng');

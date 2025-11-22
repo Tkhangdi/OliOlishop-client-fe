@@ -16,6 +16,8 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { CartService } from './data-access/api/cart.service';
 import { CartItem, CartResponse } from './data-access/model/cart.model';
@@ -39,10 +41,32 @@ import { CartPreviewService } from '../../shared/data-access/service/cart-previe
     NzSpinModule,
     NzDividerModule,
     NzIconModule,
+    NzModalModule,
   ],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      :host ::ng-deep .out-of-stock-modal .ant-modal {
+        border-radius: 0 !important;
+      }
+
+      :host ::ng-deep .out-of-stock-modal .ant-modal-content {
+        border-radius: 0 !important;
+      }
+
+      :host ::ng-deep .out-of-stock-modal .ant-btn-primary {
+        background-color: #ff4d4f !important;
+        border-color: #ff4d4f !important;
+      }
+
+      :host ::ng-deep .out-of-stock-modal .ant-btn-primary:hover {
+        background-color: #ff7875 !important;
+        border-color: #ff7875 !important;
+      }
+    `,
+  ],
 })
 export class CartComponent implements OnInit, OnDestroy {
   cartItems: CartItem[] = [];
@@ -55,6 +79,7 @@ export class CartComponent implements OnInit, OnDestroy {
   private quantityBeforeEdit: Map<string | number, number> = new Map();
   private skuStockCache: Map<string, number> = new Map(); // Cache for SKU stocks
   private message = inject(NzMessageService);
+  private modal = inject(NzModalService);
   private authService = inject(AuthService);
   private cartPreviewService = inject(CartPreviewService);
   qtyInputFocus: Set<string | number> = new Set(); // Track which qty inputs are focused
@@ -489,7 +514,113 @@ export class CartComponent implements OnInit, OnDestroy {
       this.selectedItems.has(String(item.id))
     );
 
-    // Store selected items in sessionStorage for checkout component
+    // Check stock for all selected items before checkout
+    this.verifySelectedItemsStock(selectedItems);
+  }
+
+  /**
+   * Verify stock availability for all selected items
+   */
+  private verifySelectedItemsStock(selectedItems: CartItem[]): void {
+    this.loading = true;
+    this.cdr.markForCheck();
+
+    let completedChecks = 0;
+    let hasStockIssue = false;
+    const outOfStockItems: string[] = [];
+    const productsToCheck = new Set<string>();
+
+    // Collect unique SPU IDs to check
+    selectedItems.forEach(item => {
+      productsToCheck.add(item.productSpuId);
+    });
+
+    // Check stock for each product
+    productsToCheck.forEach(spuId => {
+      this.productService
+        .getProductDetail(spuId)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (response: any) => {
+            completedChecks++;
+
+            if (response.code === 1000 && response.result) {
+              const product = response.result;
+
+              // Check each selected item with this SPU ID
+              selectedItems.forEach(cartItem => {
+                if (cartItem.productSpuId === spuId) {
+                  const skuId = cartItem.productSkuId;
+                  const sku = product.skus?.find((s: any) => s.id === skuId);
+                  const stock = sku
+                    ? sku.skuStock !== undefined
+                      ? sku.skuStock
+                      : sku.stock || 0
+                    : 0;
+
+                  // Check if requested quantity exceeds stock
+                  if (cartItem.quantity > stock) {
+                    hasStockIssue = true;
+                    outOfStockItems.push(
+                      `${cartItem.name} (yêu cầu: ${cartItem.quantity}, còn: ${stock})`
+                    );
+                  }
+                }
+              });
+            }
+
+            // If all checks completed, proceed or show error
+            if (completedChecks === productsToCheck.size) {
+              this.loading = false;
+              this.cdr.markForCheck();
+
+              if (hasStockIssue) {
+                const messageLines = outOfStockItems
+                  .map(item => `• ${item}`)
+                  .join('\n');
+                this.modal.error({
+                  nzTitle: 'Sản phẩm không đủ hàng',
+                  nzContent: messageLines,
+                  nzOkText: 'Đóng',
+                  nzOkType: 'primary',
+                  nzOkDanger: true,
+                  nzCentered: true,
+                  nzWidth: 500,
+                  nzBodyStyle: {
+                    'border-radius': '0px',
+                    padding: '16px',
+                  },
+                  nzWrapClassName: 'out-of-stock-modal',
+                });
+                return;
+              }
+
+              // All stock checks passed, proceed to checkout
+              this.proceedToCheckout(selectedItems);
+            }
+          },
+          error: (error: any) => {
+            completedChecks++;
+
+            if (completedChecks === productsToCheck.size) {
+              this.loading = false;
+              this.modal.error({
+                nzTitle: 'Lỗi',
+                nzContent: 'Lỗi kiểm tra tồn kho. Vui lòng thử lại!',
+                nzOkText: 'Đóng',
+              });
+              this.cdr.markForCheck();
+            }
+          },
+        });
+    });
+  }
+
+  /**
+   * Proceed to checkout after stock verification
+   */
+  private proceedToCheckout(selectedItems: CartItem[]): void {
+    // Get selected items in format for checkout
     const cartItemRequests = selectedItems.map(item => ({
       productSkuId: item.productSkuId,
       quantity: item.quantity,

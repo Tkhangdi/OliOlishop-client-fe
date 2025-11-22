@@ -51,7 +51,11 @@
 
             <!-- Order Items -->
             <div class="order-items">
-              <div *ngFor="let item of order.orderItems" class="order-item">
+              <div
+                *ngFor="let item of order.orderItems"
+                class="order-item clickable-item"
+                (click)="viewProductDetail(item.productSpuId)"
+              >
                 <div class="item-image">
                   <img
                     [src]="getImagePath(item.thumbnail)"
@@ -72,7 +76,7 @@
                   <button
                     class="btn-rating"
                     *ngIf="!item.rated && order.status === 'delivered'"
-                    (click)="onRating(order, item)"
+                    (click)="onRating(order, item); $event.stopPropagation()"
                   >
                     Đánh giá
                   </button>
@@ -109,7 +113,9 @@
 
             <!-- Action Buttons -->
             <div class="order-actions">
-              <button class="btn-secondary">Xem chi tiết</button>
+              <button class="btn-secondary" (click)="onViewOrderDetail(order)">
+                Xem chi tiết
+              </button>
               <button
                 class="btn-primary"
                 *ngIf="order.status === 'pending_confirmation'"
@@ -147,3 +153,24 @@
 
 <!-- Rating Modal -->
 <app-rating (ratingSubmitted)="onRatingSubmitted()"></app-rating>
+
+<!-- Custom Modal Overlay -->
+<div class="modal-overlay" *ngIf="showDetails()" (click)="closeDetails()"></div>
+
+<!-- Custom Modal -->
+<div class="custom-modal" *ngIf="showDetails()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Chi tiết đơn hàng</h2>
+      <button class="modal-close" (click)="closeDetails()">
+        <span nz-icon [nzType]="'close'"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-order-detail
+        [orderId]="selectedOrderId() || ''"
+        (closeDetails)="closeDetails()"
+      ></app-order-detail>
+    </div>
+  </div>
+</div>

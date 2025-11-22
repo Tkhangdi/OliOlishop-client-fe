@@ -82,6 +82,9 @@ export class CheckoutConfirmComponent implements OnInit {
   }
 
   viewOrder(): void {
-    this.router.navigate(['/profile/orders']);
+    // Navigate to order management and pass orderId to show details
+    this.router.navigate(['/profile/orders'], {
+      queryParams: { orderId: this.orderId },
+    });
   }
 }

@@ -1,0 +1,124 @@
+<div class="order-details-container">
+  <!-- Loading State -->
+  <nz-spin *ngIf="loading()" nzSimple></nz-spin>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading() && !order()" class="error-state">
+    <nz-empty nzNotFoundContent="Không tìm thấy thông tin đơn hàng"></nz-empty>
+  </div>
+
+  <!-- Order Details -->
+  <div *ngIf="!loading() && order()" class="details-content">
+    <!-- Order Info Section -->
+    <div class="section">
+      <h3>Thông tin đơn hàng</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Mã đơn hàng:</label>
+          <span class="value order-id">{{ order()!.id }}</span>
+        </div>
+        <div class="info-item">
+          <label>Trạng thái:</label>
+          <nz-tag class="status-tag">
+            {{ getStatusLabel(order()!.status) }}
+          </nz-tag>
+        </div>
+        <div class="info-item">
+          <label>Ngày đặt:</label>
+          <span class="value">{{ formatDate(order()!.createDate) }}</span>
+        </div>
+        <div class="info-item">
+          <label>Cập nhật lần cuối:</label>
+          <span class="value">{{ formatDate(order()!.updateDate) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Info Section -->
+    <div class="section">
+      <h3>Thông tin khách hàng</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Tên khách hàng:</label>
+          <span class="value">{{ order()!.receiverName }}</span>
+        </div>
+        <div class="info-item">
+          <label>Số điện thoại:</label>
+          <span class="value">{{ order()!.receiverPhone }}</span>
+        </div>
+        <div class="info-item full-width">
+          <label>Địa chỉ giao hàng:</label>
+          <span class="value">{{ order()!.shippingAddress }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Items Section -->
+    <div class="section">
+      <h3>Sản phẩm trong đơn ({{ order()!.orderItems.length }})</h3>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Tên sản phẩm</th>
+            <th>Biến thể</th>
+            <th>Giá</th>
+            <th>Số lượng</th>
+            <th>Thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let item of order()!.orderItems"
+            class="clickable-row"
+            (click)="viewProductDetail(item.productSpuId)"
+          >
+            <td>{{ item.name }}</td>
+            <td>{{ item.variant || 'N/A' }}</td>
+            <td>{{ item.unitPrice | number: '1.0-0' }}đ</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unitPrice * item.quantity | number: '1.0-0' }}đ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Payment Info Section -->
+    <div class="section">
+      <h3>Thông tin thanh toán</h3>
+      <div class="payment-summary">
+        <div class="summary-item">
+          <span>Tổng tiền hàng:</span>
+          <span class="amount">{{ formatPrice(order()!.totalAmount) }}</span>
+        </div>
+        <div class="summary-item" *ngIf="order()!.feeShip > 0">
+          <span>Phí vận chuyển:</span>
+          <span class="amount">{{ formatPrice(order()!.feeShip) }}</span>
+        </div>
+        <div class="summary-item" *ngIf="(order()!.discountAmount || 0) > 0">
+          <span>Giảm giá:</span>
+          <span class="amount discount"
+            >-{{ formatPrice(order()!.discountAmount || 0) }}</span
+          >
+        </div>
+        <div
+          class="summary-item"
+          *ngIf="(order()!.voucherDiscountAmount || 0) > 0"
+        >
+          <span>Mã giảm giá:</span>
+          <span class="amount discount"
+            >-{{ formatPrice(order()!.voucherDiscountAmount || 0) }}</span
+          >
+        </div>
+        <div class="summary-item total">
+          <span>Tổng cộng:</span>
+          <span class="amount">{{ formatPrice(order()!.finalAmount) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="button-group">
+      <button class="btn btn-default" (click)="onClose()">Đóng</button>
+    </div>
+  </div>
+</div>
