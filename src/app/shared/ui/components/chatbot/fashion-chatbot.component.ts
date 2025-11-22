@@ -16,11 +16,10 @@ import { NbChatModule, NbLayoutModule } from '@nebular/theme';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { finalize } from 'rxjs/operators';
 import { FashionChatService } from '../../../data-access/api/fashion-chat.service';
-import { ChatMessage } from '../../../data-access/model/chat.models';
 import {
-  ApiResponse,
-  ResponseRowResult,
-} from '../../../data-access/interface/response.type';
+  ChatSession,
+  ChatSessopnHistory,
+} from '../../../data-access/model/chat.models';
 
 interface NebularMessage {
   text: string;
@@ -49,19 +48,20 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
   @Output() onClose = new EventEmitter<void>();
 
   messages = signal<NebularMessage[]>([]);
-  isLoading = signal(false);
-  sessionId = signal<string>('4c01682a-fd5f-4aaa-a510-12d6d6162ba7');
+  isLoading = signal<boolean>(false);
+  sessionId = signal<string>('');
   private hasLoadedHistory = false;
 
   private readonly BOT_AVATAR = 'https://i.imgur.com/1QYrZ5G.png';
   private readonly USER_AVATAR = 'https://i.imgur.com/73hZDYK.png';
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.loadChatHistory();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['isOpen'] && this.isOpen && !this.hasLoadedHistory) {
       this.hasLoadedHistory = true;
-      this.loadChatHistory();
     }
   }
 
@@ -73,14 +73,14 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
     this.isLoading.set(true);
 
     this.chatService.getChatHistory().subscribe({
-      next: (response: ApiResponse<ResponseRowResult<ChatMessage>>) => {
+      next: (response: ChatSession) => {
         if (
-          response.code === 1000 &&
-          response?.result?.content &&
-          Array.isArray(response.result.content) &&
-          response.result.content.length > 0
+          response &&
+          Array.isArray(response.history) &&
+          response.history.length > 0
         ) {
-          const nebularMessages = response.result.content.map(msg =>
+          this.sessionId.set(response.session_id);
+          const nebularMessages = response.history.map(msg =>
             this.convertToNebularMessage(msg)
           );
           this.messages.set(nebularMessages);
@@ -110,10 +110,10 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
     ]);
   }
 
-  private convertToNebularMessage(apiMsg: ChatMessage): NebularMessage {
+  private convertToNebularMessage(apiMsg: ChatSessopnHistory): NebularMessage {
     return {
       text: apiMsg.message,
-      date: new Date(apiMsg.createdAt),
+      date: new Date(apiMsg.created_at),
       reply: apiMsg.role === 'user',
       user: {
         name: apiMsg.role === 'user' ? 'Bạn' : 'Trợ lý AI',
@@ -155,7 +155,7 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
     this.messages.update(msgs => [...msgs, typingMessage]);
     this.cdr.markForCheck();
     this.chatService
-      .sendMessage(messageText, this.sessionId())
+      .postChatMessage(messageText, this.sessionId())
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: response => {
@@ -195,5 +195,12 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
 
   resetChat() {
     this.showWelcomeMessage();
+    this.chatService.postNewChatSesssion().subscribe({
+      next: response => {
+        if (response) {
+          this.sessionId.set(response.session_id);
+        }
+      },
+    });
   }
 }

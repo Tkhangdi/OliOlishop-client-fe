@@ -17,3 +17,19 @@ export interface SendMessageRequest {
   message: string;
   session_id: string;
 }
+
+export interface ChatSession {
+  session_id: string;
+  username: string;
+  customer_id: string;
+  history: ChatSessopnHistory[];
+}
+export interface ChatSessopnHistory {
+  id: string;
+  session_id: string;
+  customer_id: string;
+  username: string;
+  message: string;
+  role: string;
+  created_at: string;
+}

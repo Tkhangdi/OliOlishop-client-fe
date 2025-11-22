@@ -2,13 +2,9 @@
 
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, catchError, of } from 'rxjs';
-import {
-  ChatMessage,
-  ChatResponse,
-  SendMessageRequest,
-} from '../model/chat.models';
-import { ApiResponse, ResponseRowResult } from '../interface/response.type';
+import { Observable } from 'rxjs';
+import { ChatResponse, ChatSession } from '../model/chat.models';
+import { ApiResponse } from '../interface/response.type';
 import { HttpParamsUtil } from '../service/httpParamsUtil.service';
 
 @Injectable({
@@ -17,23 +13,25 @@ import { HttpParamsUtil } from '../service/httpParamsUtil.service';
 export class FashionChatService {
   private http = inject(HttpClient);
   private readonly httpParamsUtil = inject(HttpParamsUtil);
+  private API_BASE_URL = 'http://localhost:8001/api/chat';
 
-  sendMessage(message: string, session_id: string): Observable<ChatResponse> {
-    return this.http.post<ChatResponse>(`http://localhost:8001/api/chat`, {
+  postChatMessage(
+    message: string,
+    session_id: string
+  ): Observable<ChatResponse> {
+    return this.http.post<ChatResponse>(`${this.API_BASE_URL}`, {
       message,
       session_id,
     });
   }
 
-  getChatHistory(): Observable<ApiResponse<ResponseRowResult<ChatMessage>>> {
-    return this.http.get<ApiResponse<ResponseRowResult<ChatMessage>>>(
-      `http://localhost:8001/api/chat/session`
-    );
+  getChatHistory(): Observable<ChatSession> {
+    return this.http.get<ChatSession>(`${this.API_BASE_URL}/session`);
   }
 
-  clearChatHistory(): Observable<ApiResponse<null>> {
-    return this.http.post<ApiResponse<null>>(
-      `http://localhost:8001/api/chat/session/new`,
+  postNewChatSesssion(): Observable<ChatSession> {
+    return this.http.post<ChatSession>(
+      `${this.API_BASE_URL}/session/new`,
       null
     );
   }
