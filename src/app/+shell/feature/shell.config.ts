@@ -19,7 +19,7 @@ import en from '@angular/common/locales/en';
 import { icons } from '../../shared/ui/icons/icons-provider';
 import { interceptors } from '../../shared/utils/interceptor/interceptors';
 import { shellRoutes } from './shell.routes';
-import { NbLayoutModule, NbThemeModule } from '@nebular/theme';
+import { NbThemeModule } from '@nebular/theme';
 import { NbEvaIconsModule } from '@nebular/eva-icons';
 
 registerLocaleData(en);

@@ -55,13 +55,12 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
   private readonly BOT_AVATAR = 'https://i.imgur.com/1QYrZ5G.png';
   private readonly USER_AVATAR = 'https://i.imgur.com/73hZDYK.png';
 
-  ngOnInit() {
-    this.loadChatHistory();
-  }
+  ngOnInit() {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['isOpen'] && this.isOpen && !this.hasLoadedHistory) {
       this.hasLoadedHistory = true;
+      this.loadChatHistory();
     }
   }
 
@@ -74,12 +73,11 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
 
     this.chatService.getChatHistory().subscribe({
       next: (response: ChatSession) => {
-        if (
-          response &&
-          Array.isArray(response.history) &&
-          response.history.length > 0
-        ) {
-          this.sessionId.set(response.session_id);
+        this.sessionId.set(response?.session_id);
+
+        const hasHistory = !!response?.history?.length;
+
+        if (hasHistory) {
           const nebularMessages = response.history.map(msg =>
             this.convertToNebularMessage(msg)
           );
@@ -87,9 +85,11 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
         } else {
           this.showWelcomeMessage();
         }
+
         this.isLoading.set(false);
       },
-      error: error => {
+
+      error: () => {
         this.showWelcomeMessage();
         this.isLoading.set(false);
       },

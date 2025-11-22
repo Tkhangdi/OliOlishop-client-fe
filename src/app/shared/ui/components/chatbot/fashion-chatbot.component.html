@@ -1,51 +1,47 @@
 @if (isOpen) {
-  <nb-layout>
-    <nb-layout-column>
-      <nb-chat size="medium">
-        <ng-template
-          nbChatTitle
-          [context]="{ text: 'Trợ lí AI Olioli Shop' }"
-          let-data
-        >
-          <div class="chat-header">
-            <span class="chat-title">{{ data.text }}</span>
-            <div class="chat-actions">
-              <button
-                nbButton
-                size="small"
-                status="info"
-                class="btn-new-chat"
-                (click)="resetChat()"
-              >
-                <span nz-icon nzType="reload" nzTheme="outline"></span>
-                Chat mới
-              </button>
-              <button
-                nbButton
-                size="small"
-                status="danger"
-                class="btn-close"
-                (click)="close()"
-              >
-                <span nz-icon nzType="close" nzTheme="outline"></span>
-                Đóng
-              </button>
-            </div>
-          </div>
-        </ng-template>
+  <nb-chat size="medium">
+    <ng-template
+      nbChatTitle
+      [context]="{ text: 'Trợ lí AI Olioli Shop' }"
+      let-data
+    >
+      <div class="chat-header">
+        <span class="chat-title">{{ data.text }}</span>
+        <div class="chat-actions">
+          <button
+            nbButton
+            size="small"
+            status="info"
+            class="btn-new-chat"
+            (click)="resetChat()"
+          >
+            <span nz-icon nzType="reload" nzTheme="outline"></span>
+            Chat mới
+          </button>
+          <button
+            nbButton
+            size="small"
+            status="danger"
+            class="btn-close"
+            (click)="close()"
+          >
+            <span nz-icon nzType="close" nzTheme="outline"></span>
+            Đóng
+          </button>
+        </div>
+      </div>
+    </ng-template>
 
-        <nb-chat-message
-          *ngFor="let msg of messages()"
-          [reply]="msg.reply"
-          [sender]="msg.user.name"
-          [date]="msg.date"
-          [avatar]="msg.user.avatar"
-          [message]="msg.text"
-        >
-        </nb-chat-message>
+    <nb-chat-message
+      *ngFor="let msg of messages()"
+      [reply]="msg.reply"
+      [sender]="msg.user.name"
+      [date]="msg.date"
+      [avatar]="msg.user.avatar"
+      [message]="msg.text"
+    >
+    </nb-chat-message>
 
-        <nb-chat-form (send)="sendMessage($event)"> </nb-chat-form>
-      </nb-chat>
-    </nb-layout-column>
-  </nb-layout>
+    <nb-chat-form (send)="sendMessage($event)"> </nb-chat-form>
+  </nb-chat>
 }

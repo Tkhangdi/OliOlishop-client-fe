@@ -20,11 +20,16 @@ import { NbLayoutModule } from '@nebular/theme';
     RouterOutlet,
     SpinnerComponent,
     CartPreviewComponent,
+    NbLayoutModule,
   ],
   template: `
-    <app-cart-preview></app-cart-preview>
-    <router-outlet />
-    <app-spinner></app-spinner>
+    <nb-layout>
+      <nb-layout-column>
+        <app-cart-preview></app-cart-preview>
+        <router-outlet />
+        <app-spinner></app-spinner>
+      </nb-layout-column>
+    </nb-layout>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

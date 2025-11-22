@@ -6,9 +6,6 @@ import {
   OnInit,
   OnDestroy,
   ChangeDetectorRef,
-  ElementRef,
-  ViewChild,
-  HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
@@ -28,8 +25,6 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { HttpClient } from '@angular/common/http';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
-import { NzPaginationModule } from 'ng-zorro-antd/pagination';
-import { Console } from 'node:console';
 import { ImageSearchService } from '../../../../../shared/data-access/service/image-search.service';
 
 @Component({
