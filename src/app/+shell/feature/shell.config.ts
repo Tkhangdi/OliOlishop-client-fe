@@ -19,6 +19,8 @@ import en from '@angular/common/locales/en';
 import { icons } from '../../shared/ui/icons/icons-provider';
 import { interceptors } from '../../shared/utils/interceptor/interceptors';
 import { shellRoutes } from './shell.routes';
+import { NbThemeModule } from '@nebular/theme';
+import { NbEvaIconsModule } from '@nebular/eva-icons';
 
 registerLocaleData(en);
 
@@ -36,5 +38,9 @@ export const shellConfig: ApplicationConfig = {
     ),
     provideNzI18n(en_US),
     provideNzIcons(icons),
+    importProvidersFrom(
+      NbThemeModule.forRoot({ name: 'default' }), // hoặc 'cosmic', 'corporate', 'dark'
+      NbEvaIconsModule
+    ),
   ],
 };

@@ -10,15 +10,26 @@ import { SpinnerComponent } from './shared/ui/components/spinner/spinner.compone
 import { CartPreviewComponent } from './+client/cart/feature/cart-preview/cart-preview.component';
 import { Title } from '@angular/platform-browser';
 import { filter, map, mergeMap } from 'rxjs';
-
+import { NbLayoutModule } from '@nebular/theme';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, SpinnerComponent, CartPreviewComponent],
+  imports: [
+    CommonModule,
+    NbLayoutModule,
+    RouterOutlet,
+    SpinnerComponent,
+    CartPreviewComponent,
+    NbLayoutModule,
+  ],
   template: `
-    <app-cart-preview></app-cart-preview>
-    <router-outlet />
-    <app-spinner></app-spinner>
+    <nb-layout>
+      <nb-layout-column>
+        <app-cart-preview></app-cart-preview>
+        <router-outlet />
+        <app-spinner></app-spinner>
+      </nb-layout-column>
+    </nb-layout>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

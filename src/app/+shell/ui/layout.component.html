@@ -1,11 +1,27 @@
 <nz-layout class="app-layout">
   <app-sidebar />
   <nz-layout class="main-layout">
-    <app-header />
+    <app-header></app-header>
     <nz-content class="main-content">
       <div class="content-wrapper">
         <router-outlet></router-outlet>
       </div>
     </nz-content>
   </nz-layout>
+
+  @if (isLoggedIn()) {
+    <button
+      *ngIf="!isChatbotOpen()"
+      class="chatbot-float-button"
+      (click)="toggleChatbot()"
+      title="Trợ lý AI"
+    >
+      <span nz-icon nzType="message" nzTheme="outline"></span>
+    </button>
+
+    <app-fashion-chatbot
+      [isOpen]="isChatbotOpen()"
+      (onClose)="closeChatbot()"
+    ></app-fashion-chatbot>
+  }
 </nz-layout>
