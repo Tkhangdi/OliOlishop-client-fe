@@ -44,7 +44,7 @@
         >{{ HeaderMenuEnum.HOME }}</a
       >
 
-      <a
+      <!-- <a
         (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS)"
         [class]="
           activeMenu() === HeaderMenuEnum.BEST_SELLERS
@@ -52,7 +52,7 @@
             : 'nav-link'
         "
         >{{ HeaderMenuEnum.BEST_SELLERS }}</a
-      >
+      > -->
       <a
         (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
         [class]="
@@ -60,7 +60,7 @@
         "
         >{{ HeaderMenuEnum.SHOP }}</a
       >
-      <a
+      <!-- <a
         (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF)"
         [class]="
           activeMenu() === HeaderMenuEnum.SALE_OFF
@@ -68,7 +68,7 @@
             : 'nav-link'
         "
         >{{ HeaderMenuEnum.SALE_OFF }}</a
-      >
+      > -->
       <a
         (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
         [class]="
