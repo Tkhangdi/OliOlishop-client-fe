@@ -125,11 +125,16 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
       ) {
         this.currentPage = savedState.currentPage;
         this.minPrice = savedState.minPrice;
-        this.maxPrice = savedState.maxPrice;
+        this.maxPrice =
+          savedState.maxPrice && savedState.maxPrice > 0
+            ? savedState.maxPrice
+            : 10000000;
         this.selectedBrandId = savedState.selectedBrandId;
       } else {
         this.currentPage = 1;
         this.selectedBrandId = null; // Reset brand filter when category changes
+        this.minPrice = 0;
+        this.maxPrice = 10000000;
       }
 
       this.loadBrandsByCategory(); // Load brands for selected category
@@ -157,13 +162,16 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     this.products = []; // Clear previous products
     this.cdr.detectChanges();
 
+    const effectiveMaxPrice =
+      this.maxPrice && this.maxPrice > 0 ? this.maxPrice : 10000000;
+
     this.productService
       .getProductsByCategory(
         this.selectedCategoryId,
         this.currentPage - 1,
         this.pageSize,
         this.minPrice,
-        this.maxPrice,
+        effectiveMaxPrice,
         this.selectedBrandId || undefined
       )
       .subscribe({
