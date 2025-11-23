@@ -1,1 +1,20 @@
-<p>banner works!</p>
+<div class="home-banner" *ngIf="banners$ | async as banners">
+  <nz-carousel
+    nzAutoPlay
+    *ngIf="banners && banners.length > 0"
+    class="banner-carousel"
+  >
+    <div nz-carousel-content *ngFor="let b of banners; trackBy: trackById">
+      <div class="slide" (click)="onBannerClick(b)" role="button" tabindex="0">
+        <img class="slide-image" [src]="getImageUrl(b.image)" [alt]="b.name" />
+        <!-- <div class="slide-overlay">
+					<div class="slide-text">{{ b.name }}</div>
+				</div> -->
+      </div>
+    </div>
+  </nz-carousel>
+
+  <div *ngIf="!banners || banners.length === 0" class="no-banner">
+    <p>Không có banner</p>
+  </div>
+</div>
