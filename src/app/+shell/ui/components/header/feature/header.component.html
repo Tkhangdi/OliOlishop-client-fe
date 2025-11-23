@@ -2,7 +2,7 @@
 <div class="top-banner">
   <div class="tw-max-w-7xl tw-mx-auto tw-px-4 tw-text-center">
     <p class="tw-m-0 tw-text-white tw-text-xs tw-font-medium tw-tracking-wide">
-      MIỄN PHÍ TRẢ HÀNG 7 NGÀY
+      HÀNG CHUẨN – GIÁ TỐT – SHIP NHANH
     </p>
   </div>
 </div>
@@ -36,15 +36,15 @@
     <!-- Navigation - Center (Desktop only) -->
     <nav class="header-nav">
       <a
-        href="#"
+        routerLink="/home"
         (click)="setActiveMenu(HeaderMenuEnum.HOME)"
         [class]="
           activeMenu() === HeaderMenuEnum.HOME ? 'nav-link active' : 'nav-link'
         "
         >{{ HeaderMenuEnum.HOME }}</a
       >
+
       <a
-        href="#"
         (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS)"
         [class]="
           activeMenu() === HeaderMenuEnum.BEST_SELLERS
@@ -54,7 +54,6 @@
         >{{ HeaderMenuEnum.BEST_SELLERS }}</a
       >
       <a
-        href="#"
         (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
         [class]="
           activeMenu() === HeaderMenuEnum.SHOP ? 'nav-link active' : 'nav-link'
@@ -62,7 +61,6 @@
         >{{ HeaderMenuEnum.SHOP }}</a
       >
       <a
-        href="#"
         (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF)"
         [class]="
           activeMenu() === HeaderMenuEnum.SALE_OFF
@@ -72,7 +70,6 @@
         >{{ HeaderMenuEnum.SALE_OFF }}</a
       >
       <a
-        href="#"
         (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
         [class]="
           activeMenu() === HeaderMenuEnum.CONTACT

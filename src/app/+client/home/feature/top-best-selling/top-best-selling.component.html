@@ -1,0 +1,11 @@
+<nz-row [nzGutter]="16">
+  <nz-col
+    *ngFor="let product of products$ | async; trackBy: trackById"
+    [nzXs]="24"
+    [nzSm]="12"
+    [nzMd]="12"
+    [nzLg]="6"
+  >
+    <app-product-card [product]="product"></app-product-card>
+  </nz-col>
+</nz-row>

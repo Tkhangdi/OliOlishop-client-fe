@@ -23,8 +23,8 @@ import { NbLayoutModule } from '@nebular/theme';
     NbLayoutModule,
   ],
   template: `
-    <nb-layout>
-      <nb-layout-column>
+    <nb-layout class="tw-p-0 bg">
+      <nb-layout-column class="tw-p-0">
         <app-cart-preview></app-cart-preview>
         <router-outlet />
         <app-spinner></app-spinner>

@@ -123,6 +123,7 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
         savedState &&
         savedState.selectedCategoryId === this.selectedCategoryId
       ) {
+        // Restore pagination/filters
         this.currentPage = savedState.currentPage;
         this.minPrice = savedState.minPrice;
         this.maxPrice =
@@ -130,6 +131,25 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
             ? savedState.maxPrice
             : 10000000;
         this.selectedBrandId = savedState.selectedBrandId;
+
+        // If preloaded products exist for this category, use them and avoid
+        // refetching from API immediately.
+        if (
+          savedState.preloadedProducts &&
+          savedState.preloadedProducts.length
+        ) {
+          this.products = savedState.preloadedProducts.slice(
+            (this.currentPage - 1) * this.pageSize,
+            (this.currentPage - 1) * this.pageSize + this.pageSize
+          );
+          this.total =
+            savedState.totalElements || savedState.preloadedProducts.length;
+          this.loading = false;
+          this.cdr.detectChanges();
+          // Still load brands to populate filters
+          this.loadBrandsByCategory();
+          return;
+        }
       } else {
         this.currentPage = 1;
         this.selectedBrandId = null; // Reset brand filter when category changes

@@ -10,6 +10,9 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+import { BannerComponent } from './banner/banner.component';
+import { TopBestSellingComponent } from './top-best-selling/top-best-selling.component';
+import { TopNewProductComponent } from './top-new-product/top-new-product.component';
 
 @Component({
   selector: 'app-home',
@@ -21,6 +24,9 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
     NzButtonModule,
     NzSpinModule,
     NzIconModule,
+    BannerComponent,
+    TopBestSellingComponent,
+    TopNewProductComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],

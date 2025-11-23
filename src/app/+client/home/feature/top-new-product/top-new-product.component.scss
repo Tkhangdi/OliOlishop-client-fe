@@ -1,0 +1,21 @@
+/* Top new product section styles - reuse same spacing as best-selling */
+.products-row {
+  .ant-row {
+    margin: 0 -8px;
+  }
+
+  nz-col {
+    padding: 0 8px 18px;
+    display: flex;
+  }
+
+  app-product-card {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 576px) {
+  .products-row nz-col {
+    padding-bottom: 12px;
+  }
+}

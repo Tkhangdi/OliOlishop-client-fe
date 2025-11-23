@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
-import { initialBannerState } from './banner.state';
-import { BannerActions } from './banner.actions';
+import { initialHomeState } from './home.state';
+import { HomeActions } from './home.actions';
 import { ApiResponse } from '../../../../shared/data-access/interface/response.type';
 import { BannerResponse } from '../model/banner.model';
 
@@ -13,17 +13,17 @@ const updatePagination = (banner: ApiResponse<BannerResponse[]> | null) => {
   };
 };
 
-export const bannerReducer = createReducer(
-  initialBannerState,
+export const homeReducer = createReducer(
+  initialHomeState,
 
   // Toggle Modal
-  on(BannerActions.toggleBannerModal, state => ({
+  on(HomeActions.toggleBannerModal, state => ({
     ...state,
     isModalOpen: !state.isModalOpen,
   })),
 
   // Clear Banner Status
-  on(BannerActions.clearBannerStatus, state => ({
+  on(HomeActions.clearBannerStatus, state => ({
     ...state,
     isSuccess: false,
     isEdit: false,
@@ -32,19 +32,19 @@ export const bannerReducer = createReducer(
   })),
 
   // Set Edit Mode
-  on(BannerActions.setEditMode, (state, { isEdit }) => ({
+  on(HomeActions.setEditMode, (state, { isEdit }) => ({
     ...state,
     isEdit,
   })),
 
   // Load Banner
-  on(BannerActions.loadBanner, state => ({
+  on(HomeActions.loadBanner, state => ({
     ...state,
     isLoading: true,
     errors: [],
   })),
 
-  on(BannerActions.loadBannerSuccess, (state, { banner }) => ({
+  on(HomeActions.loadBannerSuccess, (state, { banner }) => ({
     ...state,
     banners: banner?.result?.content || [],
     pagination: banner?.result
@@ -60,7 +60,7 @@ export const bannerReducer = createReducer(
     errors: [],
   })),
 
-  on(BannerActions.loadBannerFailure, (state, { errors }) => ({
+  on(HomeActions.loadBannerFailure, (state, { errors }) => ({
     ...state,
     isLoading: false,
     errors: [errors],
@@ -72,34 +72,34 @@ export const bannerReducer = createReducer(
   })),
 
   // Load Banner By ID
-  on(BannerActions.loadBannerByID, state => ({
+  on(HomeActions.loadBannerByID, state => ({
     ...state,
     isLoading: true,
     errors: [],
   })),
 
-  on(BannerActions.loadBannerByIDSuccess, (state, { banner }) => ({
+  on(HomeActions.loadBannerByIDSuccess, (state, { banner }) => ({
     ...state,
     selectedBanner: banner || null,
     isLoading: false,
     errors: [],
   })),
 
-  on(BannerActions.loadBannerByIDFailure, (state, { errors }) => ({
+  on(HomeActions.loadBannerByIDFailure, (state, { errors }) => ({
     ...state,
     isLoading: false,
     errors: [errors],
   })),
 
   // Search Banner
-  on(BannerActions.searchBanner, state => ({
+  on(HomeActions.searchBanner, state => ({
     ...state,
     isLoading: true,
     errors: [],
   })),
 
   on(
-    BannerActions.searchBannerSuccess,
+    HomeActions.searchBannerSuccess,
     (state, { banner, name, categoryId }) => ({
       ...state,
       banners: banner?.result?.content || [],
@@ -117,7 +117,7 @@ export const bannerReducer = createReducer(
     })
   ),
 
-  on(BannerActions.searchBannerFailure, (state, { errors }) => ({
+  on(HomeActions.searchBannerFailure, (state, { errors }) => ({
     ...state,
     isLoading: false,
     errors: [errors],
@@ -126,5 +126,42 @@ export const bannerReducer = createReducer(
       pageNumber: 0,
       pageSize: 10,
     },
+  })),
+
+  // Load Top Products
+  on(HomeActions.loadTopBestSelling, state => ({
+    ...state,
+    topProductsLoading: true,
+    topProductsError: null,
+  })),
+
+  on(HomeActions.loadTopBestSellingSuccess, (state, { products }) => ({
+    ...state,
+    topBestSelling: products?.result || [],
+    topProductsLoading: false,
+  })),
+
+  on(HomeActions.loadTopBestSellingFailure, (state, { errors }) => ({
+    ...state,
+    topProductsLoading: false,
+    topProductsError: errors,
+  })),
+
+  on(HomeActions.loadTopNewProduct, state => ({
+    ...state,
+    topProductsLoading: true,
+    topProductsError: null,
+  })),
+
+  on(HomeActions.loadTopNewProductSuccess, (state, { products }) => ({
+    ...state,
+    topNewProduct: products?.result || [],
+    topProductsLoading: false,
+  })),
+
+  on(HomeActions.loadTopNewProductFailure, (state, { errors }) => ({
+    ...state,
+    topProductsLoading: false,
+    topProductsError: errors,
   }))
 );

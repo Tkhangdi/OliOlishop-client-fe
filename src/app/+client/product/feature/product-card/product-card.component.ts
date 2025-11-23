@@ -4,6 +4,7 @@ import {
   Output,
   EventEmitter,
   ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -11,6 +12,7 @@ import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { Product } from '../../data-access/model/product.model';
 import { environment } from '../../../../../environments/environment';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-product-card',
@@ -26,8 +28,23 @@ export class ProductCardComponent {
 
   imageLoaded = true;
 
-  onAddToCart(): void {
+  private router = inject(Router);
+
+  onAddToCart(event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
     this.addToCart.emit(this.product);
+  }
+
+  viewProductDetail(): void {
+    const id =
+      (this.product &&
+        (this.product.id || (this.product as any).productSpuId)) ||
+      '';
+    if (id) {
+      this.router.navigate(['/product', id]);
+    }
   }
 
   onImageLoad(event: Event): void {
