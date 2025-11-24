@@ -67,7 +67,7 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
   selectedSkuAttrs: Map<string, string> = new Map();
   selectedSku: Sku | null = null; // SKU được chọn dựa trên combination
 
-  currentImageIndex = 0;
+  currentImageIndex = 0; // Start from first image in media array
   currentImageUrl: string | null = null; // Ảnh hiện tại (có thể từ media hoặc attribute)
   ratingValue = 4.5;
   groupedSkuAttrs: { name: string; attrs: SkuAttr[] }[] = [];
@@ -319,7 +319,7 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
     ) {
       // Set ảnh attribute làm ảnh chính
       this.currentImageUrl = this.getImagePath(selectedAttr.image);
-      this.currentImageIndex = -1; // -1 để đánh dấu đang dùng custom image
+      this.currentImageIndex = 0; // Reset to first image by default
 
       this.cdr.detectChanges();
     }
