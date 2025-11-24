@@ -19,3 +19,60 @@
     padding-bottom: 12px;
   }
 }
+
+:host {
+  display: block;
+  position: relative;
+}
+
+.top-new-carousel {
+  position: relative;
+}
+
+.top-new-window {
+  position: relative;
+  padding: 12px 0;
+}
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.04);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #374151;
+  z-index: 1100;
+  cursor: pointer;
+}
+
+.carousel-arrow.left {
+  left: 8px;
+}
+
+.carousel-arrow.right {
+  right: 8px;
+}
+
+.slide-row {
+  display: flex;
+  align-items: stretch;
+}
+
+/* Ensure product cards stretch to same height */
+app-product-card {
+  height: 100%;
+}
+
+@media (max-width: 768px) {
+  .carousel-arrow.left,
+  .carousel-arrow.right {
+    display: none;
+  }
+}

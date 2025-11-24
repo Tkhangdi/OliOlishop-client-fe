@@ -1,11 +1,30 @@
-<nz-row [nzGutter]="16">
-  <nz-col
-    *ngFor="let product of products$ | async; trackBy: trackById"
-    [nzXs]="24"
-    [nzSm]="12"
-    [nzMd]="12"
-    [nzLg]="6"
+<div class="top-best-carousel">
+  <button
+    *ngIf="canPrev$ | async"
+    class="carousel-arrow left"
+    (click)="prevSlide()"
   >
-    <app-product-card [product]="product"></app-product-card>
-  </nz-col>
-</nz-row>
+    &#8249;
+  </button>
+  <button
+    *ngIf="canNext$ | async"
+    class="carousel-arrow right"
+    (click)="nextSlide()"
+  >
+    &#8250;
+  </button>
+
+  <div class="top-best-window">
+    <nz-row [nzGutter]="16" class="slide-row">
+      <nz-col
+        *ngFor="let product of visibleProducts$ | async; trackBy: trackById"
+        [nzXs]="24"
+        [nzSm]="12"
+        [nzMd]="12"
+        [nzLg]="6"
+      >
+        <app-product-card [product]="product"></app-product-card>
+      </nz-col>
+    </nz-row>
+  </div>
+</div>
