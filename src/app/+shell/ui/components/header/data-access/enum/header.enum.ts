@@ -1,7 +1,7 @@
 export enum HeaderMenuEnum {
   HOME = 'HOME',
-  BEST_SELLERS = 'BEST SELLERS',
   SHOP = 'SHOP',
-  SALE_OFF = 'SALE OFF',
+  FASHION_MAN = 'THỜI TRANG NAM',
+  FASHION_WOMAN = 'THỜI TRANG NỮ',
   CONTACT = 'CONTACT',
 }

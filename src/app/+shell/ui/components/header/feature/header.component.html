@@ -44,15 +44,6 @@
         >{{ HeaderMenuEnum.HOME }}</a
       >
 
-      <!-- <a
-        (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS)"
-        [class]="
-          activeMenu() === HeaderMenuEnum.BEST_SELLERS
-            ? 'nav-link active'
-            : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.BEST_SELLERS }}</a
-      > -->
       <a
         (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
         [class]="
@@ -60,15 +51,24 @@
         "
         >{{ HeaderMenuEnum.SHOP }}</a
       >
-      <!-- <a
-        (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF)"
+      <a
+        (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN)"
         [class]="
-          activeMenu() === HeaderMenuEnum.SALE_OFF
+          activeMenu() === HeaderMenuEnum.FASHION_MAN
             ? 'nav-link active'
             : 'nav-link'
         "
-        >{{ HeaderMenuEnum.SALE_OFF }}</a
-      > -->
+        >{{ HeaderMenuEnum.FASHION_MAN }}</a
+      >
+      <a
+        (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN)"
+        [class]="
+          activeMenu() === HeaderMenuEnum.FASHION_WOMAN
+            ? 'nav-link active'
+            : 'nav-link'
+        "
+        >{{ HeaderMenuEnum.FASHION_WOMAN }}</a
+      >
       <a
         (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
         [class]="
@@ -202,14 +202,14 @@
         {{ HeaderMenuEnum.HOME }}
       </li>
       <li
-        (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS); closeDrawer()"
+        (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN); closeDrawer()"
         [class]="
-          activeMenu() === HeaderMenuEnum.BEST_SELLERS
+          activeMenu() === HeaderMenuEnum.FASHION_MAN
             ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
             : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
         "
       >
-        {{ HeaderMenuEnum.BEST_SELLERS }}
+        {{ HeaderMenuEnum.FASHION_MAN }}
       </li>
       <li
         (click)="setActiveMenu(HeaderMenuEnum.SHOP); closeDrawer()"
@@ -222,14 +222,14 @@
         {{ HeaderMenuEnum.SHOP }}
       </li>
       <li
-        (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF); closeDrawer()"
+        (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN); closeDrawer()"
         [class]="
-          activeMenu() === HeaderMenuEnum.SALE_OFF
+          activeMenu() === HeaderMenuEnum.FASHION_WOMAN
             ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
             : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
         "
       >
-        {{ HeaderMenuEnum.SALE_OFF }}
+        {{ HeaderMenuEnum.FASHION_WOMAN }}
       </li>
       <li
         (click)="setActiveMenu(HeaderMenuEnum.CONTACT); closeDrawer()"
