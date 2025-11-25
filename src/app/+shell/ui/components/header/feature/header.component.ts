@@ -43,6 +43,7 @@ import { ImageSearchService } from '../../../../../shared/data-access/service/im
     NzToolTipModule,
     NzModalModule,
     ImageCropperComponent,
+    NzDropDownModule,
   ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
@@ -50,6 +51,11 @@ import { ImageSearchService } from '../../../../../shared/data-access/service/im
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   readonly HeaderMenuEnum = HeaderMenuEnum;
+  // Map header menu to parent category ids (adjust ids if needed)
+  readonly fashionParentIds: Record<string, string> = {
+    [HeaderMenuEnum.FASHION_MAN]: '915',
+    [HeaderMenuEnum.FASHION_WOMAN]: '931',
+  };
   private router = inject(Router);
   private authService = inject(AuthService);
   private profileService = inject(ProfileService);
@@ -77,6 +83,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Categories for header mega menu
   categories = signal<Category[]>([]);
   filteredParents = signal<Category[]>([]);
+
+  // Return the parent category associated with a header menu (if loaded)
+  getParentForMenu(menu: HeaderMenuEnum): Category | undefined {
+    const id = this.fashionParentIds[menu];
+    if (!id) return undefined;
+    return this.filteredParents().find(p => p.id === id);
+  }
+
+  // Safe getter for children
+  getChildren(cat?: Category): Category[] {
+    return cat?.children || [];
+  }
 
   ngOnInit(): void {
     this.authService.currentUser$
@@ -108,26 +126,78 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   loadCategories(): void {
-    this.categoryService
-      .getCategories()
+    // Try to load a local mock first (helpful in dev / quick UI checks).
+    // Responses can come in several formats (array, object, wrapper) so normalize them.
+    const processAll = (allRaw: any, sourceLabel = 'unknown') => {
+      const all = this.normalizeCategories(allRaw);
+      this.categories.set(all);
+      this.setFilteredParents(all);
+      this.cdr.markForCheck();
+      console.log(
+        `header: loaded filteredParents (${sourceLabel}):`,
+        this.filteredParents()
+      );
+    };
+
+    this.http
+      .get('/assets/mock/header-categories.json')
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (res: any) => {
-          const all: Category[] = res?.result || [];
-          this.categories.set(all);
-
-          // We only want parents with ids 915 (nam) and 931 (nữ)
-          const desiredIds = ['915', '931'];
-          const parents: Category[] = desiredIds
-            .map(id => this.categoryService.findCategoryById(all, id))
-            .filter((c): c is Category => !!c);
-
-          this.filteredParents.set(parents);
-          this.cdr.markForCheck();
-          console.log(this.filteredParents());
+        next: res => processAll(res, 'mock'),
+        error: err => {
+          // Fallback to API if local mock isn't present or failed
+          console.warn(
+            'header: failed loading mock categories, falling back to API',
+            err
+          );
+          this.categoryService
+            .getCategories()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: apiRes => processAll(apiRes, 'api'),
+              error: apiErr =>
+                console.error(
+                  'header: failed loading categories from API',
+                  apiErr
+                ),
+            });
         },
-        error: () => {},
       });
+  }
+
+  // Normalize various API/mock response shapes into Category[]
+  private normalizeCategories(payload: any): Category[] {
+    if (!payload) return [];
+
+    // If payload is already an array of categories
+    if (Array.isArray(payload)) return payload as Category[];
+
+    // If payload contains .result which is an array
+    if (Array.isArray(payload.result)) return payload.result as Category[];
+
+    // If payload contains content (common paged responses)
+    if (payload.result && Array.isArray(payload.result.content))
+      return payload.result.content as Category[];
+
+    // If payload is a single category object (the API might return one node)
+    if (payload.id && payload.name) return [payload as Category];
+
+    // If payload contains data array
+    if (Array.isArray(payload.data)) return payload.data as Category[];
+
+    // Nothing matched — return empty
+    return [];
+  }
+
+  private setFilteredParents(all: Category[]) {
+    const desiredIds = ['915', '931'];
+    const parents: Category[] = desiredIds
+      .map(id => this.categoryService.findCategoryById(all, id))
+      .filter((c): c is Category => !!c);
+
+    // If API already returned the parent nodes directly (e.g. payload includes id 915 and 931 as top-level items)
+    // categoryService.findCategoryById will already return them. If not found, filteredParents will be empty.
+    this.filteredParents.set(parents);
   }
 
   loadUserProfile(): void {

@@ -51,24 +51,42 @@
         "
         >{{ HeaderMenuEnum.SHOP }}</a
       >
-      <a
-        (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN)"
-        [class]="
-          activeMenu() === HeaderMenuEnum.FASHION_MAN
-            ? 'nav-link active'
-            : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.FASHION_MAN }}</a
+      <div
+        nz-dropdown
+        [nzDropdownMenu]="fashionManMenu"
+        nzTrigger="hover"
+        nzPlacement="bottomLeft"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
-      <a
-        (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN)"
-        [class]="
-          activeMenu() === HeaderMenuEnum.FASHION_WOMAN
-            ? 'nav-link active'
-            : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.FASHION_WOMAN }}</a
+        <a
+          (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN)"
+          [class]="
+            activeMenu() === HeaderMenuEnum.FASHION_MAN
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.FASHION_MAN }}</a
+        >
+      </div>
+      <div
+        nz-dropdown
+        [nzDropdownMenu]="fashionWomanMenu"
+        nzTrigger="hover"
+        nzPlacement="bottomLeft"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
+        <a
+          (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN)"
+          [class]="
+            activeMenu() === HeaderMenuEnum.FASHION_WOMAN
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.FASHION_WOMAN }}</a
+        >
+      </div>
       <a
         (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
         [class]="
@@ -179,6 +197,86 @@
     </div>
   </div>
 </nz-header>
+
+<nz-dropdown-menu #fashionManMenu="nzDropdownMenu">
+  <div
+    class="mega-menu-card tw-min-w-[700px] tw-max-w-[1100px] tw-p-6 tw-bg-white tw-rounded-md"
+  >
+    <!-- Dropdown content renders only from data returned by API / mock — no static mock UI -->
+    <div class="tw-grid tw-grid-cols-4 tw-gap-6">
+      <ng-container
+        *ngFor="
+          let group of getChildren(getParentForMenu(HeaderMenuEnum.FASHION_MAN))
+        "
+      >
+        <div class="mega-col tw-space-y-3 tw-pr-4">
+          <div class="tw-flex tw-items-baseline tw-justify-between">
+            <h4 class="group-title tw-font-semibold tw-text-gray-800">
+              {{ group.name }}
+            </h4>
+            <span class="group-count tw-text-xs tw-text-gray-400"
+              >{{ (group.children || []).length }} items</span
+            >
+          </div>
+
+          <ul class="mega-list tw-text-sm tw-text-gray-600">
+            <li
+              *ngFor="let sub of group.children"
+              (click)="navigateToCategory(sub)"
+              class="mega-item tw-cursor-pointer hover:tw-bg-gray-50 tw-rounded-md tw-px-2 tw-py-1"
+            >
+              <span class="tw-font-normal">{{ sub.name }}</span>
+              <small
+                *ngIf="sub.leaf"
+                class="tw-ml-2 tw-text-xs tw-text-gray-400"
+                >(chi tiết)</small
+              >
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+      <!-- If there are fewer groups than columns, we can leave spaces or add promotional area -->
+    </div>
+  </div>
+</nz-dropdown-menu>
+
+<nz-dropdown-menu #fashionWomanMenu="nzDropdownMenu">
+  <div
+    class="mega-menu-card tw-min-w-[700px] tw-max-w-[1100px] tw-p-6 tw-bg-white tw-rounded-md"
+  >
+    <!-- Render women menu from loaded data -->
+    <div class="tw-grid tw-grid-cols-4 tw-gap-6">
+      <ng-container
+        *ngFor="
+          let group of getChildren(
+            getParentForMenu(HeaderMenuEnum.FASHION_WOMAN)
+          )
+        "
+      >
+        <div class="mega-col tw-space-y-3 tw-pr-4">
+          <div class="tw-flex tw-items-baseline tw-justify-between">
+            <h4 class="group-title tw-font-semibold tw-text-gray-800">
+              {{ group.name }}
+            </h4>
+            <span class="group-count tw-text-xs tw-text-gray-400"
+              >{{ (group.children || []).length }} items</span
+            >
+          </div>
+
+          <ul class="mega-list tw-text-sm tw-text-gray-600">
+            <li
+              *ngFor="let sub of group.children"
+              (click)="navigateToCategory(sub)"
+              class="mega-item tw-cursor-pointer hover:tw-bg-gray-50 tw-rounded-md tw-px-2 tw-py-1"
+            >
+              <span class="tw-font-normal">{{ sub.name }}</span>
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</nz-dropdown-menu>
 
 <!-- Mobile Drawer -->
 <nz-drawer

@@ -155,3 +155,8 @@ i[nz-icon] {
   color: #ef4444;
   font-weight: 600;
 }
+
+/* Ensure dropdown overlay appears above other content */
+.mega-menu-overlay {
+  z-index: 9999 !important;
+}

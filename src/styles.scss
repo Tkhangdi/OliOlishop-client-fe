@@ -22,6 +22,66 @@ body {
   height: 100%;
   scroll-behavior: smooth;
 }
+
+/* Make sure the dropdown overlay appears above everything else */
+.mega-menu-overlay {
+  z-index: 99999 !important;
+}
+
+/* Mega menu visual styles (applies to overlay appended to body) */
+.mega-menu-overlay .mega-menu-card {
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  padding: 18px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+}
+
+.mega-menu-overlay .mega-col {
+  min-height: 120px;
+}
+
+.mega-menu-overlay .mega-col + .mega-col {
+  padding-left: 18px;
+}
+
+.mega-menu-overlay .promo-col img {
+  max-height: 120px;
+  object-fit: cover;
+}
+
+.mega-menu-overlay .group-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mega-menu-overlay .group-count {
+  color: #9ca3af;
+}
+
+.mega-menu-overlay .mega-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mega-menu-overlay .mega-item {
+  transition:
+    background-color 0.12s ease,
+    transform 0.06s ease;
+}
+
+.mega-menu-overlay .mega-item:hover {
+  background: rgba(0, 0, 0, 0.03);
+  transform: translateY(-1px);
+}
+
+.mega-menu-overlay .promo-badge {
+  background: linear-gradient(90deg, #f97316, #f43f5e);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 16px;
+}
 body {
   margin: 0;
   font-family: Reddit Sans;
