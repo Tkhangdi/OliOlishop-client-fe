@@ -51,17 +51,27 @@ export class ProductCardComponent {
     this.imageLoaded = true;
   }
 
-  onImageError(event: Event): void {
-    const target = event.target as HTMLImageElement;
-    if (target) {
-      target.src = 'assets/images/no-image.svg';
-      this.imageLoaded = true;
-    }
-  }
+  // onImageError(event: Event): void {
+  //   const target = event.target as HTMLImageElement;
+  //   if (target) {
+  //     // Prevent recursive error events by clearing the handler before assigning fallback
+  //     try {
+  //       target.onerror = null as any;
+  //     } catch (e) {
+  //       // ignore
+  //     }
+  //     // Use absolute path to avoid route-relative resolution
+  //     const fallback = '/assets/images/no-image.svg';
+  //     if (!target.src || !target.src.includes('no-image.svg')) {
+  //       target.src = fallback;
+  //     }
+  //     this.imageLoaded = true;
+  //   }
+  // }
 
   getImagePath(imagePath: string): string {
     if (!imagePath) {
-      return 'assets/images/no-image.svg';
+      return '../../../../../assets/images/aothun.jpg';
     }
     const fullImageUrl = `${environment.API_DOMAIN}/image/${imagePath}`;
     return fullImageUrl;
