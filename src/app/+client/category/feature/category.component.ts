@@ -13,6 +13,8 @@ import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzTreeViewModule } from 'ng-zorro-antd/tree-view';
+import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzButtonModule } from 'ng-zorro-antd/button';
 import { FlatTreeControl } from '@angular/cdk/tree';
 import { NzTreeFlatDataSource, NzTreeFlattener } from 'ng-zorro-antd/tree-view';
 import { CategoryService } from '../data-access/api/category.service';
@@ -42,6 +44,8 @@ interface FlatNode {
     NzSpinModule,
     NzIconModule,
     NzTreeViewModule,
+    NzModalModule,
+    NzButtonModule,
     ShowProductComponent,
   ],
   templateUrl: './category.component.html',
@@ -66,6 +70,8 @@ export class CategoryComponent implements OnInit, OnDestroy {
   isImageSearch = false;
   totalElements = 0;
   savedCategoryState = signal<any>(null); // Store saved state to pass to ShowProductComponent
+  // Mobile category modal visibility
+  isCategoryModalVisible = signal(false);
 
   private transformer = (node: Category, level: number): FlatNode => {
     return {
@@ -317,5 +323,16 @@ export class CategoryComponent implements OnInit, OnDestroy {
 
     // Reload categories
     this.loadCategories();
+  }
+
+  // Mobile modal open/close
+  openCategoryModal(): void {
+    this.isCategoryModalVisible.set(true);
+    this.cdr.detectChanges();
+  }
+
+  closeCategoryModal(): void {
+    this.isCategoryModalVisible.set(false);
+    this.cdr.detectChanges();
   }
 }

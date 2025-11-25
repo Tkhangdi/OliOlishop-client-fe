@@ -115,6 +115,65 @@
         </button>
       </div>
 
+      <!-- Mobile Category Modal -->
+      <nz-modal
+        [nzVisible]="isCategoryModalVisible()"
+        nzTitle="Danh mục sản phẩm"
+        [nzWidth]="320"
+        nzCentered
+        nzClassName="category-modal"
+        (nzOnCancel)="closeCategoryModal()"
+        [nzFooter]="null"
+      >
+        <div *nzModalContent class="tw-p-2">
+          <div class="categories-container modal-categories">
+            <nz-tree-view
+              [nzTreeControl]="treeControl"
+              [nzDataSource]="dataSource"
+            >
+              <nz-tree-node *nzTreeNodeDef="let node" nzTreeNodePadding>
+                <nz-tree-node-toggle nzTreeNodeNoopToggle></nz-tree-node-toggle>
+                <nz-tree-node-option
+                  [nzSelected]="node.id === selectedCategoryId"
+                  [nzDisabled]="node.disabled"
+                  (nzClick)="onNodeClick(node); closeCategoryModal()"
+                  [class.leaf-node]="node.leaf"
+                  [class.parent-node]="!node.leaf"
+                >
+                  <span class="category-icon" *ngIf="node.leaf">
+                    <nz-icon nzType="tag" nzTheme="outline"></nz-icon>
+                  </span>
+                  <span class="category-name">{{ node.name }}</span>
+                </nz-tree-node-option>
+              </nz-tree-node>
+
+              <nz-tree-node
+                *nzTreeNodeDef="let node; when: hasChild"
+                nzTreeNodePadding
+              >
+                <nz-tree-node-toggle>
+                  <nz-icon
+                    nzType="caret-down"
+                    nzTreeNodeToggleRotateIcon
+                  ></nz-icon>
+                </nz-tree-node-toggle>
+                <nz-tree-node-option
+                  [nzSelected]="node.id === selectedCategoryId"
+                  [nzDisabled]="node.disabled"
+                  (nzClick)="onNodeClick(node)"
+                  [class.parent-node]="!node.leaf"
+                >
+                  <span class="category-icon">
+                    <nz-icon nzType="folder" nzTheme="fill"></nz-icon>
+                  </span>
+                  <span class="category-name parent-name">{{ node.name }}</span>
+                </nz-tree-node-option>
+              </nz-tree-node>
+            </nz-tree-view>
+          </div>
+        </div>
+      </nz-modal>
+
       <!-- Default State -->
       <div
         *ngIf="!selectedCategory && !isImageSearch && !loading"
@@ -137,6 +196,17 @@
           [savedCategoryState]="savedCategoryState()"
         ></app-show-product>
       </div>
+
+      <!-- Floating filter button (mobile/tablet) - stays visible while scrolling -->
+      <button
+        nz-button
+        nzType="default"
+        class="floating-filter lg:tw-hidden"
+        (click)="openCategoryModal()"
+        aria-label="Lọc danh mục"
+      >
+        <i nz-icon nzType="filter" nzTheme="outline"></i>
+      </button>
     </nz-content>
   </nz-layout>
 </div>
