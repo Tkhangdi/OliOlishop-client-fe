@@ -11,6 +11,7 @@ import {
   EventEmitter,
   OnChanges,
   SimpleChanges,
+  HostBinding,
 } from '@angular/core';
 import { NbChatModule, NbLayoutModule } from '@nebular/theme';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -46,6 +47,14 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
 
   @Input() isOpen: boolean = false;
   @Output() onClose = new EventEmitter<void>();
+
+  @HostBinding('style.pointer-events') get pointerEvents() {
+    return this.isOpen ? 'auto' : 'none';
+  }
+
+  @HostBinding('style.visibility') get visibility() {
+    return this.isOpen ? 'visible' : 'hidden';
+  }
 
   messages = signal<NebularMessage[]>([]);
   isLoading = signal<boolean>(false);

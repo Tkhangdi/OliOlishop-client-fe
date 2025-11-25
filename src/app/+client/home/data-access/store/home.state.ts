@@ -4,9 +4,12 @@ import {
   ResponseError,
 } from '../../../../shared/data-access/interface/response.type';
 import { BannerResponse } from '../model/banner.model';
+import { TopProduct } from '../model/top-product.model';
 
-export interface BannerState {
+export interface HomeState {
   banners: BannerResponse[];
+  topBestSelling: TopProduct[];
+  topNewProduct: TopProduct[];
   selectedBanner: ApiResponse<BannerResponse> | null;
   pagination: PaginationInfo | null;
   isEdit: boolean;
@@ -16,10 +19,14 @@ export interface BannerState {
   name?: string;
   categoryId?: string;
   errors: ResponseError[];
+  bannersLoading: boolean;
+  productsLoading: boolean;
 }
 
-export const initialBannerState: BannerState = {
+export const initialHomeState: HomeState = {
   banners: [],
+  topBestSelling: [],
+  topNewProduct: [],
   selectedBanner: null,
   pagination: null,
   isEdit: false,
@@ -29,4 +36,6 @@ export const initialBannerState: BannerState = {
   name: undefined,
   categoryId: undefined,
   errors: [],
+  bannersLoading: false,
+  productsLoading: false,
 };

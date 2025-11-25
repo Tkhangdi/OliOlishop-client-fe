@@ -15,6 +15,7 @@ import { FashionChatbotComponent } from '../../shared/ui/components/chatbot/fash
 import { NzFloatButtonModule } from 'ng-zorro-antd/float-button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { AuthService } from '../../+client/+auth/data-access/api/auth.service';
+import { FooterComponent } from './components/footer/feature/footer.component';
 
 @Component({
   selector: 'app-layout',
@@ -28,6 +29,7 @@ import { AuthService } from '../../+client/+auth/data-access/api/auth.service';
     FashionChatbotComponent,
     NzFloatButtonModule,
     NzIconModule,
+    FooterComponent,
   ],
 
   templateUrl: 'layout.component.html',

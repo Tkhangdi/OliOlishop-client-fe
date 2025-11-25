@@ -123,13 +123,38 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
         savedState &&
         savedState.selectedCategoryId === this.selectedCategoryId
       ) {
+        // Restore pagination/filters
         this.currentPage = savedState.currentPage;
         this.minPrice = savedState.minPrice;
-        this.maxPrice = savedState.maxPrice;
+        this.maxPrice =
+          savedState.maxPrice && savedState.maxPrice > 0
+            ? savedState.maxPrice
+            : 10000000;
         this.selectedBrandId = savedState.selectedBrandId;
+
+        // If preloaded products exist for this category, use them and avoid
+        // refetching from API immediately.
+        if (
+          savedState.preloadedProducts &&
+          savedState.preloadedProducts.length
+        ) {
+          this.products = savedState.preloadedProducts.slice(
+            (this.currentPage - 1) * this.pageSize,
+            (this.currentPage - 1) * this.pageSize + this.pageSize
+          );
+          this.total =
+            savedState.totalElements || savedState.preloadedProducts.length;
+          this.loading = false;
+          this.cdr.detectChanges();
+          // Still load brands to populate filters
+          this.loadBrandsByCategory();
+          return;
+        }
       } else {
         this.currentPage = 1;
         this.selectedBrandId = null; // Reset brand filter when category changes
+        this.minPrice = 0;
+        this.maxPrice = 10000000;
       }
 
       this.loadBrandsByCategory(); // Load brands for selected category
@@ -157,13 +182,16 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     this.products = []; // Clear previous products
     this.cdr.detectChanges();
 
+    const effectiveMaxPrice =
+      this.maxPrice && this.maxPrice > 0 ? this.maxPrice : 10000000;
+
     this.productService
       .getProductsByCategory(
         this.selectedCategoryId,
         this.currentPage - 1,
         this.pageSize,
         this.minPrice,
-        this.maxPrice,
+        effectiveMaxPrice,
         this.selectedBrandId || undefined
       )
       .subscribe({

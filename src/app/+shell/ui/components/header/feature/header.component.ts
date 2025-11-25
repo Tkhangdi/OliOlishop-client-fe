@@ -15,6 +15,8 @@ import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { HeaderMenuEnum } from '../data-access/enum/header.enum';
 import { Router } from '@angular/router';
+import { Category } from '../../../../../+client/category/data-access/model/category.model';
+import { CategoryService } from '../../../../../+client/category/data-access/api/category.service';
 import { AuthService } from '../../../../../+client/+auth/data-access/api/auth.service';
 import { ProfileService } from '../../../../../+client/profile/data-access/api/profile.service';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
@@ -58,6 +60,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private lastLoadedUserId: string | null = null;
   private http = inject(HttpClient);
   private imageSearchService = inject(ImageSearchService);
+  private categoryService = inject(CategoryService);
 
   cartCount = this.cartPreviewService.cartCount;
   drawerVisible = signal(false);
@@ -70,6 +73,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   imageChangedEvent: any = null;
   croppedImage: any = null;
   showCropper: boolean = false;
+
+  // Categories for header mega menu
+  categories = signal<Category[]>([]);
+  filteredParents = signal<Category[]>([]);
 
   ngOnInit(): void {
     this.authService.currentUser$
@@ -94,6 +101,32 @@ export class HeaderComponent implements OnInit, OnDestroy {
           this.lastLoadedUserId = user.id;
           this.loadUserProfile();
         }
+      });
+
+    // Load categories for header menu
+    this.loadCategories();
+  }
+
+  loadCategories(): void {
+    this.categoryService
+      .getCategories()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const all: Category[] = res?.result || [];
+          this.categories.set(all);
+
+          // We only want parents with ids 915 (nam) and 931 (nữ)
+          const desiredIds = ['915', '931'];
+          const parents: Category[] = desiredIds
+            .map(id => this.categoryService.findCategoryById(all, id))
+            .filter((c): c is Category => !!c);
+
+          this.filteredParents.set(parents);
+          this.cdr.markForCheck();
+          console.log(this.filteredParents());
+        },
+        error: () => {},
       });
   }
 
@@ -184,6 +217,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   navigateTo(route: string): void {
     this.router.navigate([route]);
+  }
+
+  navigateToCategory(category: Category): void {
+    if (!category) return;
+    // Navigate to category page, passing category id as query param
+    this.router.navigate(['/category'], {
+      queryParams: { category: category.id },
+    });
+    this.cdr.markForCheck();
   }
 
   onLogout(): void {
