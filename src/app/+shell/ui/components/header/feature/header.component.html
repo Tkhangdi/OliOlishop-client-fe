@@ -35,27 +35,44 @@
 
     <!-- Navigation - Center (Desktop only) -->
     <nav class="header-nav">
-      <a
-        routerLink="/home"
-        (click)="setActiveMenu(HeaderMenuEnum.HOME)"
-        [class]="
-          activeMenu() === HeaderMenuEnum.HOME ? 'nav-link active' : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.HOME }}</a
+      <div
+        nz-dropdown
+        nzTrigger="hover"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
-
-      <a
-        (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.SHOP ? 'nav-link active' : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.SHOP }}</a
+        <a
+          routerLink="/home"
+          (click)="setActiveMenu(HeaderMenuEnum.HOME)"
+          [class]="
+            activeMenu() === HeaderMenuEnum.HOME
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.HOME }}</a
+        >
+      </div>
+      <div
+        nz-dropdown
+        nzTrigger="hover"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
+        <a
+          (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.SHOP
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.SHOP }}</a
+        >
+      </div>
       <div
         nz-dropdown
         [nzDropdownMenu]="fashionManMenu"
         nzTrigger="hover"
-        nzPlacement="bottomLeft"
+        nzPlacement="bottomCenter"
         [nzOverlayClassName]="'mega-menu-overlay'"
         class="tw-relative"
       >
@@ -73,7 +90,7 @@
         nz-dropdown
         [nzDropdownMenu]="fashionWomanMenu"
         nzTrigger="hover"
-        nzPlacement="bottomLeft"
+        nzPlacement="bottomCenter"
         [nzOverlayClassName]="'mega-menu-overlay'"
         class="tw-relative"
       >
@@ -87,15 +104,24 @@
           >{{ HeaderMenuEnum.FASHION_WOMAN }}</a
         >
       </div>
-      <a
-        (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.CONTACT
-            ? 'nav-link active'
-            : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.CONTACT }}</a
+      <div
+        nz-dropdown
+        nzTrigger="hover"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
+        <a
+          (click)="
+            setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()
+          "
+          [class]="
+            activeMenu() === HeaderMenuEnum.CONTACT
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.CONTACT }}</a
+        >
+      </div>
     </nav>
 
     <!-- Right Side Icons -->
@@ -214,9 +240,6 @@
             <h4 class="group-title tw-font-semibold tw-text-gray-800">
               {{ group.name }}
             </h4>
-            <span class="group-count tw-text-xs tw-text-gray-400"
-              >{{ (group.children || []).length }} items</span
-            >
           </div>
 
           <ul class="mega-list tw-text-sm tw-text-gray-600">
@@ -258,9 +281,6 @@
             <h4 class="group-title tw-font-semibold tw-text-gray-800">
               {{ group.name }}
             </h4>
-            <span class="group-count tw-text-xs tw-text-gray-400"
-              >{{ (group.children || []).length }} items</span
-            >
           </div>
 
           <ul class="mega-list tw-text-sm tw-text-gray-600">

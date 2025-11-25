@@ -20,7 +20,13 @@ import { CategoryService } from '../../../../../+client/category/data-access/api
 import { AuthService } from '../../../../../+client/+auth/data-access/api/auth.service';
 import { ProfileService } from '../../../../../+client/profile/data-access/api/profile.service';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
-import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
+import {
+  Subject,
+  takeUntil,
+  debounceTime,
+  distinctUntilChanged,
+  firstValueFrom,
+} from 'rxjs';
 import { environment } from '../../../../../../environments/environment';
 import { FormsModule } from '@angular/forms';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
@@ -126,9 +132,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   loadCategories(): void {
-    // Try to load a local mock first (helpful in dev / quick UI checks).
-    // Responses can come in several formats (array, object, wrapper) so normalize them.
-    const processAll = (allRaw: any, sourceLabel = 'unknown') => {
+    // Load categories directly from API (no local mock) and build filtered parents
+    const processAll = (allRaw: any, sourceLabel = 'api') => {
       const all = this.normalizeCategories(allRaw);
       this.categories.set(all);
       this.setFilteredParents(all);
@@ -139,29 +144,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
       );
     };
 
-    this.http
-      .get('/assets/mock/header-categories.json')
+    this.categoryService
+      .getCategories()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: res => processAll(res, 'mock'),
-        error: err => {
-          // Fallback to API if local mock isn't present or failed
-          console.warn(
-            'header: failed loading mock categories, falling back to API',
-            err
-          );
-          this.categoryService
-            .getCategories()
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-              next: apiRes => processAll(apiRes, 'api'),
-              error: apiErr =>
-                console.error(
-                  'header: failed loading categories from API',
-                  apiErr
-                ),
-            });
-        },
+        next: apiRes => processAll(apiRes, 'api'),
+        error: apiErr =>
+          console.error('header: failed loading categories from API', apiErr),
       });
   }
 
@@ -190,14 +179,43 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   private setFilteredParents(all: Category[]) {
-    const desiredIds = ['915', '931'];
+    // Use the configured fashionParentIds to determine which parents to show
+    const desiredIds = Object.values(this.fashionParentIds);
     const parents: Category[] = desiredIds
       .map(id => this.categoryService.findCategoryById(all, id))
       .filter((c): c is Category => !!c);
 
     // If API already returned the parent nodes directly (e.g. payload includes id 915 and 931 as top-level items)
     // categoryService.findCategoryById will already return them. If not found, filteredParents will be empty.
-    this.filteredParents.set(parents);
+    // If the returned parents don't include children, fetch children individually
+    const parentsWithChildrenPromises = parents.map(parent => {
+      if (!parent.children || parent.children.length === 0) {
+        return this.categoryService
+          .getCategoryChildren(parent.id)
+          .pipe(takeUntil(this.destroy$));
+        return firstValueFrom(
+          this.categoryService
+            .getCategoryChildren(parent.id)
+            .pipe(takeUntil(this.destroy$))
+        )
+          .then((res: any) => {
+            const normalizedChildren = this.normalizeCategories(res);
+            parent.children = normalizedChildren || [];
+            return parent;
+          })
+          .catch(_ => parent);
+      }
+      return Promise.resolve(parent);
+    });
+
+    Promise.all(parentsWithChildrenPromises).then(parentsPopulated => {
+      this.filteredParents.set(parentsPopulated as Category[]);
+      this.cdr.markForCheck();
+      console.log(
+        'header: filteredParents populated from API:',
+        this.filteredParents()
+      );
+    });
   }
 
   loadUserProfile(): void {
