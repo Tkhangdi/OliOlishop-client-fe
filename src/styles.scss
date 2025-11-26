@@ -34,10 +34,24 @@ body {
   padding: 18px !important;
   border-radius: 10px !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+  max-height: 72vh;
+  overflow: auto; /* allow entire dropdown to scroll when needed */
 }
 
 .mega-menu-overlay .mega-col {
   min-height: 120px;
+  max-height: calc(72vh - 120px);
+  overflow-y: auto; /* enable per-column scroll */
+  padding-right: 12px; /* keep space so content doesn't hide under the scrollbar */
+}
+
+.mega-menu-overlay .mega-col {
+  border-right: 1px solid rgba(0, 0, 0, 0.04);
+  padding-right: 10px;
+}
+
+.mega-menu-overlay .mega-col:last-child {
+  border-right: none;
 }
 
 .mega-menu-overlay .mega-col + .mega-col {
@@ -50,9 +64,61 @@ body {
 }
 
 .mega-menu-overlay .group-title {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: #111827;
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  padding-left: 12px; /* keep space for left accent */
+  position: relative;
+}
+
+.mega-menu-overlay .group-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--color-sale), #fb7185);
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.12);
+}
+
+.mega-menu-overlay .group-title::after {
+  /* Small underline accent for visual separation */
+  content: '';
+  position: absolute;
+  left: 12px;
+  bottom: -6px;
+  width: 36px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(239, 68, 68, 0.95),
+    rgba(245, 158, 11, 0.95)
+  );
+  opacity: 0.95;
+}
+
+/* Small COLOR VAR fallback for older browsers or specific themes */
+@supports (--css: variables) {
+  .mega-menu-overlay .group-title::before {
+    background: linear-gradient(180deg, var(--color-sale), #fb7185);
+  }
+  .group-title::before {
+    background: linear-gradient(180deg, var(--color-sale), #fb7185);
+  }
+}
+
+.mega-menu-overlay .group-title:hover {
+  color: #000000;
 }
 
 .mega-menu-overlay .group-count {
@@ -65,15 +131,66 @@ body {
   padding: 0;
 }
 
+/* Enhanced mega item visual styles in overlay (applies globally) */
 .mega-menu-overlay .mega-item {
   transition:
-    background-color 0.12s ease,
-    transform 0.06s ease;
+    background-color 120ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    color 120ms ease;
+  padding: 10px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #374151;
 }
 
-.mega-menu-overlay .mega-item:hover {
-  background: rgba(0, 0, 0, 0.03);
-  transform: translateY(-1px);
+.mega-menu-overlay .mega-item:focus,
+.mega-menu-overlay .mega-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.08);
+}
+
+.mega-menu-overlay .group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
+  display: inline-block;
+  text-transform: uppercase;
+  position: relative;
+  padding: 0 2px; /* small horizontal padding so underline isn't flush to text */
+}
+
+.mega-menu-overlay .group-title::before {
+  /* removed visual left-accent intentionally */
+  content: none;
+}
+
+.mega-menu-overlay .group-title::after {
+  /* Simple black underline */
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 2px;
+  background: #000; /* solid black underline */
+  border-radius: 2px;
+  opacity: 0.95;
+}
+
+.mega-menu-overlay .group-title:hover {
+  color: #000000;
+}
+
+.mega-menu-overlay .mega-item:hover .mega-item-chevron::after,
+.mega-menu-overlay .mega-item:focus-visible .mega-item-chevron::after {
+  transform: translateX(6px);
+  color: #ef4444;
 }
 
 .mega-menu-overlay .promo-badge {
@@ -87,14 +204,59 @@ body {
   font-family: Reddit Sans;
 }
 
-/* style for scrollbar */
-::-webkit-scrollbar {
-  /* width: 8px; */
+/* Slim, subtle scrollbars for mega menu overlay */
+.mega-menu-overlay .mega-menu-card,
+.mega-menu-overlay .mega-col {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: rgba(0, 0, 0, 0.12) transparent; /* Firefox thumb color / track color */
 }
-::-webkit-scrollbar-track {
-  /* background: #fff; */
+
+.mega-menu-overlay .mega-menu-card::-webkit-scrollbar,
+.mega-menu-overlay .mega-col::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-::-webkit-scrollbar-thumb {
-  /* background: #2658a5; */
-  /* border-radius: 10px; */
+
+.mega-menu-overlay .mega-menu-card::-webkit-scrollbar-track,
+.mega-menu-overlay .mega-col::-webkit-scrollbar-track {
+  background: transparent; /* keep track minimal */
+}
+
+.mega-menu-overlay .mega-menu-card::-webkit-scrollbar-thumb,
+.mega-menu-overlay .mega-col::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+  border: 2px solid transparent; /* create padding so thumb sits nicely */
+  background-clip: padding-box;
+}
+
+.mega-menu-overlay .mega-menu-card:hover::-webkit-scrollbar-thumb,
+.mega-menu-overlay .mega-col:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.22);
+}
+
+/* Make the thumb slightly larger on touch or when hovered for easier interaction */
+.mega-menu-overlay .mega-menu-card:hover::-webkit-scrollbar,
+.mega-menu-overlay .mega-col:hover::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* fallback: hide unnecessary scrollbars on very small screens */
+@media (max-width: 640px) {
+  .mega-menu-overlay .mega-col::-webkit-scrollbar {
+    width: 6px;
+  }
+}
+
+/* Remove scrollbar arrow buttons (WebKit) and hide corner for a cleaner look */
+.mega-menu-overlay .mega-menu-card::-webkit-scrollbar-button,
+.mega-menu-overlay .mega-col::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.mega-menu-overlay .mega-menu-card::-webkit-scrollbar-corner,
+.mega-menu-overlay .mega-col::-webkit-scrollbar-corner {
+  display: none;
 }
