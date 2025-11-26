@@ -87,6 +87,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   searchQuery = signal<string>('');
   imageSearchModalVisible = signal(false);
 
+  // Mobile search state (controls showing expanded search input on small screens)
+  mobileSearchActive = signal(false);
+
   imageChangedEvent: any = null;
   croppedImage: any = null;
   showCropper: boolean = false;
@@ -460,5 +463,21 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.imageChangedEvent = null;
     this.croppedImage = null;
     this.cdr.markForCheck(); // Force Angular to update the view
+  }
+
+  toggleMobileSearch(show?: boolean): void {
+    const next = typeof show === 'boolean' ? show : !this.mobileSearchActive();
+    this.mobileSearchActive.set(next);
+    this.cdr.markForCheck();
+
+    if (next) {
+      // focus the input after it becomes visible
+      setTimeout(() => {
+        const el = document.getElementById(
+          'mobileSearchInput'
+        ) as HTMLInputElement | null;
+        el?.focus();
+      }, 50);
+    }
   }
 }

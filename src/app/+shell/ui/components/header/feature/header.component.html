@@ -25,13 +25,13 @@
     >
       OLIOLI
     </div>
-
-    <!-- Mobile Logo - Center -->
     <div
       class="tw-text-2xl tw-font-light tw-text-gray-800 logo md:tw-hidden tw-justify-self-center"
     >
       OLIOLI
     </div>
+
+    <!-- Mobile Logo - Center -->
 
     <!-- Navigation - Center (Desktop only) -->
     <nav class="header-nav">
@@ -129,6 +129,7 @@
       class="tw-flex tw-items-center tw-space-x-4 tw-text-gray-700 tw-justify-self-end"
     >
       <div class="tw-relative tw-flex tw-items-center tw-space-x-2">
+        <!-- Desktop search input/button -->
         <input
           #searchInput
           type="text"
@@ -138,9 +139,20 @@
           [(ngModel)]="searchQuery"
         />
 
+        <!-- Desktop search button -->
         <button
-          class="tw-p-2 tw-rounded-full tw-transition-colors"
+          class="tw-hidden md:tw-block tw-p-2 tw-rounded-full tw-transition-colors"
           (click)="onTextSearch(searchInput.value)"
+        >
+          <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
+        </button>
+
+        <!-- Mobile search toggle button (shows expanding input) -->
+        <button
+          *ngIf="!mobileSearchActive()"
+          class="md:tw-hidden tw-p-2 tw-rounded-full tw-transition-colors"
+          (click)="toggleMobileSearch()"
+          aria-label="Open search"
         >
           <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
         </button>
@@ -220,6 +232,37 @@
           {{ cartCount() }}
         </span>
       </div>
+    </div>
+  </div>
+  <!-- Mobile expanding search (inside header) -->
+  <div class="tw-w-full md:tw-hidden tw-px-4">
+    <div
+      class="mobile-search-wrapper"
+      [class.active]="mobileSearchActive()"
+      role="search"
+    >
+      <input
+        id="mobileSearchInput"
+        #mobileSearchInput
+        type="text"
+        placeholder="Tìm sản phẩm..."
+        class="tw-w-full tw-px-3 tw-py-1.5 tw-text-sm tw-border tw-border-gray-300 tw-rounded-full focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-purple-500 tw-transition-all"
+        [(ngModel)]="searchQuery"
+        (keydown.enter)="onTextSearch(searchQuery())"
+      />
+      <button
+        class="tw-ml-2 tw-p-2 tw-rounded-full tw-transition-colors"
+        (click)="onTextSearch(searchQuery())"
+      >
+        <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
+      </button>
+      <button
+        class="tw-ml-2 tw-p-2 tw-rounded-full tw-transition-colors"
+        (click)="toggleMobileSearch(false)"
+        aria-label="Close search"
+      >
+        <i nz-icon nzType="close" nzTheme="outline" class="tw-text-lg"></i>
+      </button>
     </div>
   </div>
 </nz-header>
