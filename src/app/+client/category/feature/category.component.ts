@@ -21,6 +21,7 @@ import { CategoryService } from '../data-access/api/category.service';
 import { Category } from '../data-access/model/category.model';
 import { ShowProductComponent } from '../../product/feature/product.component';
 import { ImageSearchService } from '../../../shared/data-access/service/image-search.service';
+import { TextSearchService } from '../../../shared/data-access/service/text-search.service';
 import { CategoryStateService } from '../../../shared/data-access/service/category-state.service';
 import { takeUntil } from 'rxjs';
 import { Subject } from 'rxjs';
@@ -58,6 +59,7 @@ export class CategoryComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private imageSearchService = inject(ImageSearchService);
+  private textSearchService = inject(TextSearchService);
   private categoryStateService = inject(CategoryStateService);
   private destroy$ = new Subject<void>();
 
@@ -68,6 +70,8 @@ export class CategoryComponent implements OnInit, OnDestroy {
   loading = false;
   imageSearchResults: any[] = [];
   isImageSearch = false;
+  textSearchResults: any[] = [];
+  isTextSearch = false;
   totalElements = 0;
   savedCategoryState = signal<any>(null); // Store saved state to pass to ShowProductComponent
   // Mobile category modal visibility
@@ -108,6 +112,7 @@ export class CategoryComponent implements OnInit, OnDestroy {
       .subscribe(searchData => {
         if (searchData) {
           this.isImageSearch = true;
+          this.isTextSearch = false;
           this.imageSearchResults = searchData.products;
           this.totalElements = searchData.totalElements;
           this.cdr.detectChanges();
@@ -115,7 +120,22 @@ export class CategoryComponent implements OnInit, OnDestroy {
         }
       });
 
+    // Listen to text search results from service
+    this.textSearchService.textSearch$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(searchData => {
+        if (searchData) {
+          this.isTextSearch = true;
+          this.isImageSearch = false;
+          this.textSearchResults = searchData.products;
+          this.totalElements = searchData.totalElements;
+          this.cdr.detectChanges();
+          return;
+        }
+      });
+
     this.checkImageSearchResults();
+    this.checkTextSearchResults();
     this.loadCategories();
   }
 
@@ -130,12 +150,28 @@ export class CategoryComponent implements OnInit, OnDestroy {
 
     if (searchResults) {
       this.isImageSearch = true;
+      this.isTextSearch = false;
       const searchData = JSON.parse(searchResults);
       // Handle both old format (array) and new format (object with products + totalElements)
       this.imageSearchResults = searchData.products || searchData;
       this.totalElements =
         searchData.totalElements || this.imageSearchResults.length;
       localStorage.removeItem('imageSearchResults'); // Clear after use
+      this.cdr.detectChanges();
+    }
+  }
+
+  private checkTextSearchResults(): void {
+    // Check if coming from text search
+    const searchResults = localStorage.getItem('textSearchState');
+
+    if (searchResults) {
+      this.isTextSearch = true;
+      this.isImageSearch = false;
+      const searchData = JSON.parse(searchResults);
+      this.textSearchResults = searchData.products || searchData;
+      this.totalElements =
+        searchData.totalElements || this.textSearchResults.length;
       this.cdr.detectChanges();
     }
   }
@@ -311,11 +347,14 @@ export class CategoryComponent implements OnInit, OnDestroy {
   }
 
   goToCategory(): void {
-    // Reset image search state and reload to show normal categories
+    // Reset all search states and category state
     this.imageSearchService.clearImageSearchResults();
-    this.categoryStateService.clearCategoryState(); // Clear saved category state
+    this.textSearchService.clearTextSearchResults();
+    this.categoryStateService.clearCategoryState();
     this.isImageSearch = false;
+    this.isTextSearch = false;
     this.imageSearchResults = [];
+    this.textSearchResults = [];
     this.selectedCategory = null;
     this.selectedCategoryId = '';
     this.categoryPath = [];

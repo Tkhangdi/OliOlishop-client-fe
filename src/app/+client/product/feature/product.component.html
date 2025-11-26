@@ -4,9 +4,14 @@
     <nz-spin nzSize="large" nzTip="Đang tải sản phẩm..."></nz-spin>
   </div>
 
-  <!-- Filter Bar - Hidden for image search -->
+  <!-- Filter Bar - Hidden for image search and text search -->
   <div
-    *ngIf="!loading && selectedCategoryId && imageSearchResults.length === 0"
+    *ngIf="
+      !loading &&
+      selectedCategoryId &&
+      imageSearchResults.length === 0 &&
+      textSearchResults.length === 0
+    "
     class="filter-bar"
   >
     <div class="filter-content">
