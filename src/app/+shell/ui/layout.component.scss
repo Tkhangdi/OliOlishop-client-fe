@@ -10,6 +10,11 @@ nz-float-button {
   background: white;
 }
 
+/* Add padding-top for the fixed header so content isn't hidden beneath it */
+.main-layout .main-content {
+  padding-top: var(--app-header-height, 96px);
+}
+
 .chatbot-float-button {
   position: fixed;
   bottom: 20px;

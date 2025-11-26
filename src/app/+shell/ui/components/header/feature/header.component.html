@@ -289,14 +289,18 @@
             <li
               *ngFor="let sub of group.children"
               (click)="navigateToCategory(sub)"
-              class="mega-item tw-cursor-pointer hover:tw-bg-gray-50 tw-rounded-md tw-px-2 tw-py-1"
+              class="mega-item tw-cursor-pointer tw-rounded-md"
+              tabindex="0"
             >
-              <span class="tw-font-normal">{{ sub.name }}</span>
-              <small
-                *ngIf="sub.leaf"
-                class="tw-ml-2 tw-text-xs tw-text-gray-400"
-                >(chi tiết)</small
+              <div
+                class="mega-item-inner tw-flex tw-items-center tw-justify-between"
               >
+                <div class="mega-item-left tw-flex tw-flex-col">
+                  <span class="mega-item-title tw-font-normal">{{
+                    sub.name
+                  }}</span>
+                </div>
+              </div>
             </li>
           </ul>
         </div>
@@ -330,9 +334,18 @@
             <li
               *ngFor="let sub of group.children"
               (click)="navigateToCategory(sub)"
-              class="mega-item tw-cursor-pointer hover:tw-bg-gray-50 tw-rounded-md tw-px-2 tw-py-1"
+              class="mega-item tw-cursor-pointer tw-rounded-md"
+              tabindex="0"
             >
-              <span class="tw-font-normal">{{ sub.name }}</span>
+              <div
+                class="mega-item-inner tw-flex tw-items-center tw-justify-between"
+              >
+                <div class="mega-item-left tw-flex tw-flex-col">
+                  <span class="mega-item-title tw-font-normal">{{
+                    sub.name
+                  }}</span>
+                </div>
+              </div>
             </li>
           </ul>
         </div>
