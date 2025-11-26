@@ -507,6 +507,162 @@
       }
     }
   }
+
+  /* Responsive breadcrumb tweaks for mobile */
+  @media (max-width: 768px) {
+    .content-header {
+      .category-breadcrumb {
+        gap: 8px;
+
+        .breadcrumb-label {
+          font-size: 12px;
+          nz-icon {
+            font-size: 14px;
+          }
+        }
+
+        .breadcrumb-path {
+          gap: 6px;
+
+          .breadcrumb-item {
+            font-size: 12px;
+            padding: 2px 6px;
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+          }
+
+          .breadcrumb-arrow {
+            font-size: 10px;
+            nz-icon {
+              font-size: 8px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 420px) {
+    .content-header {
+      padding: 18px 16px; // slightly less padding on very small
+
+      .category-breadcrumb {
+        gap: 6px;
+
+        .breadcrumb-label {
+          font-size: 11px;
+          nz-icon {
+            font-size: 12px;
+          }
+        }
+
+        .breadcrumb-path {
+          gap: 6px;
+
+          .breadcrumb-item {
+            font-size: 11px;
+            padding: 1px 4px;
+            max-width: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .breadcrumb-arrow {
+            font-size: 8px;
+            nz-icon {
+              font-size: 6px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    ::ng-deep .header-nav {
+      font-size: 12px !important;
+      gap: 0.6rem !important;
+    }
+
+    ::ng-deep .header-nav .nav-link,
+    ::ng-deep nav div {
+      font-size: 12px !important;
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
+    }
+
+    /* Make breadcrumbs slightly smaller on mobile for Shop pages */
+    .category-breadcrumb {
+      .breadcrumb-label {
+        font-size: 11px !important;
+      }
+
+      .breadcrumb-path {
+        .breadcrumb-item {
+          font-size: 11px !important;
+          padding: 2px 6px !important;
+          max-width: 100px !important;
+        }
+      }
+    }
+  }
+
+  /* Also shrink mobile drawer nav items when on Shop (category) page */
+  @media (max-width: 768px) {
+    ::ng-deep nz-drawer .tw-text-base {
+      font-size: 13px !important;
+    }
+
+    ::ng-deep nz-drawer ul li {
+      font-size: 13px !important;
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    ::ng-deep nz-drawer .tw-text-base {
+      font-size: 12px !important;
+    }
+
+    ::ng-deep nz-drawer ul li {
+      font-size: 12px !important;
+      padding-top: 5px !important;
+      padding-bottom: 5px !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    ::ng-deep .header-nav {
+      font-size: 11px !important;
+      gap: 0.45rem !important;
+    }
+
+    ::ng-deep .header-nav .nav-link,
+    ::ng-deep nav div {
+      font-size: 11px !important;
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+    }
+
+    .category-breadcrumb {
+      .breadcrumb-label {
+        font-size: 10px !important;
+      }
+      .breadcrumb-path {
+        .breadcrumb-item {
+          font-size: 10px !important;
+          padding: 1px 4px !important;
+          max-width: 80px !important;
+        }
+      }
+    }
+  }
 }
 
 .default-content {

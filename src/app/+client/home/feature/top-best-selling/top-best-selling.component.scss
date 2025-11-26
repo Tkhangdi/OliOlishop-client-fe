@@ -30,6 +30,18 @@
   padding: 12px 0;
 }
 
+/* Ensure slide items take full height of content to keep consistency */
+.top-best-window .mobile-track .slide-item,
+.top-best-window .desktop-grid nz-col {
+  display: flex;
+  align-items: stretch;
+}
+
+.top-best-window .mobile-track .slide-item app-product-card,
+.top-best-window .desktop-grid nz-col app-product-card {
+  height: 100%;
+}
+
 .top-best-carousel .carousel-arrow {
   position: absolute;
   top: 50%;
@@ -56,8 +68,60 @@
   right: 8px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .top-best-carousel .carousel-arrow {
     display: none;
+  }
+}
+
+/* Mobile track styles shared with top-new-product */
+.top-best-window .mobile-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  padding: 12px;
+  /* hide scrollbar visuals but keep scrolling */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+.top-best-window .slide-item {
+  flex: 0 0 calc(50% - 6px);
+  min-width: calc(50% - 6px);
+  scroll-snap-align: start;
+}
+
+.top-best-window .mobile-track .slide-item {
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0 6px;
+}
+
+.top-best-window .mobile-track .slide-item app-product-card {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.top-best-window .mobile-track::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+  height: 0;
+}
+.top-best-window .desktop-grid {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .top-best-window .mobile-track {
+    display: none;
+  }
+  .top-best-window .desktop-grid {
+    display: flex !important; /* preserve nz-row flex layout */
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .top-best-window .desktop-grid nz-col {
+    display: flex;
   }
 }

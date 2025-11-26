@@ -15,7 +15,7 @@
   </button>
 
   <div class="top-best-window">
-    <nz-row [nzGutter]="16" class="slide-row">
+    <nz-row [nzGutter]="16" class="slide-row desktop-grid">
       <nz-col
         *ngFor="let product of visibleProducts$ | async; trackBy: trackById"
         [nzXs]="24"
@@ -26,5 +26,15 @@
         <app-product-card [product]="product"></app-product-card>
       </nz-col>
     </nz-row>
+
+    <!-- Mobile horizontal track -->
+    <div class="mobile-track">
+      <div
+        class="slide-item"
+        *ngFor="let product of products$ | async; trackBy: trackById"
+      >
+        <app-product-card [product]="product"></app-product-card>
+      </div>
+    </div>
   </div>
 </div>

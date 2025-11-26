@@ -66,6 +66,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private textSearchService = inject(TextSearchService);
   private categoryStateService = inject(CategoryStateService);
   private spinnerService = inject(SpinnerService);
+  private categoryService = inject(CategoryService);
 
   cartCount = this.cartPreviewService.cartCount;
   drawerVisible = signal(false);
@@ -129,7 +130,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
           this.filteredParents.set(parents);
           this.cdr.markForCheck();
-          console.log(this.filteredParents());
         },
         error: () => {},
       });

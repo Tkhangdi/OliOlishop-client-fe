@@ -10,6 +10,7 @@
 
   .profile-form {
     max-width: 1000px;
+    margin: 0 auto;
 
     .form-header {
       margin-bottom: 30px;
@@ -273,6 +274,35 @@
     .avatar-container-right {
       align-items: center;
       width: 100%;
+    }
+  }
+
+  .profile-info-container .profile-form .form-content .form-group {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px;
+
+    .form-label {
+      width: 100% !important;
+      text-align: left !important;
+      font-size: 13px;
+    }
+
+    .form-value,
+    .form-input,
+    .gender-options {
+      width: 100% !important;
+    }
+  }
+
+  .profile-info-container .profile-form .form-actions {
+    flex-direction: column;
+    gap: 10px;
+
+    .btn-save,
+    .btn-cancel {
+      width: 100%;
+      padding: 10px 16px;
     }
   }
 }

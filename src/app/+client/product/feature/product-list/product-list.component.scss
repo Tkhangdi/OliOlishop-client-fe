@@ -1,9 +1,81 @@
 .products-grid {
   margin-bottom: 24px;
+}
 
+@media (min-width: 1024px) {
   ::ng-deep {
-    .ant-col-lg-5,
-    .ant-col-xl-5 {
+    .products-grid .ant-col-lg-8,
+    .products-grid .ant-col-xl-8 {
+      width: 33.333% !important;
+      flex: 0 0 33.333% !important;
+      max-width: 33.333% !important;
+    }
+  }
+}
+
+.products-grid .product-col {
+  display: flex;
+}
+
+.products-grid .product-col app-product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+@media (max-width: 768px) {
+  ::ng-deep {
+    .products-grid .ant-col,
+    .products-grid [class*='ant-col-'] {
+      width: 50% !important; /* half width = 2 columns */
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+    .products-grid ::ng-deep .ant-col-md-8,
+    .products-grid ::ng-deep .ant-col-lg-8,
+    .products-grid ::ng-deep .ant-col-xl-8 {
+      width: 50% !important;
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+    .products-grid .product-col {
+      width: 50% !important;
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+
+    :host ::ng-deep nz-row.products-grid > [class*='ant-col-'] {
+      width: 50% !important;
+      flex: 0 0 50% !important;
+      max-width: 50% !important;
+    }
+  }
+}
+
+/* Tablet: 3-up layout like desktop, from 769px to 1023px */
+@media (min-width: 769px) and (max-width: 1023px) {
+  ::ng-deep {
+    .products-grid .ant-col,
+    .products-grid [class*='ant-col-'] {
+      width: 33.333% !important; /* 3 columns */
+      flex: 0 0 33.333% !important;
+      max-width: 33.333% !important;
+    }
+    .products-grid ::ng-deep .ant-col-md-8,
+    .products-grid ::ng-deep .ant-col-lg-8,
+    .products-grid ::ng-deep .ant-col-xl-8 {
+      width: 33.333% !important;
+      flex: 0 0 33.333% !important;
+      max-width: 33.333% !important;
+    }
+    .products-grid .product-col {
+      width: 33.333% !important;
+      flex: 0 0 33.333% !important;
+      max-width: 33.333% !important;
+    }
+
+    /* Highest specificity: target the ant cols inside the products-grid row */
+    :host ::ng-deep nz-row.products-grid > [class*='ant-col-'] {
       width: 33.333% !important;
       flex: 0 0 33.333% !important;
       max-width: 33.333% !important;

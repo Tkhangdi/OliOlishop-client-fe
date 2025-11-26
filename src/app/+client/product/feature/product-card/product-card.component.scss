@@ -132,10 +132,18 @@
 }
 
 // Responsive design
+@media (max-width: 1024px) and (min-width: 769px) {
+  .product-card {
+    .product-image-container {
+      height: 360px; /* tablet only */
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .product-card {
     .product-image-container {
-      height: 180px;
+      height: 180px; /* mobile - keep smaller */
 
       .product-overlay .buy-button {
         padding: 10px 20px;
@@ -161,7 +169,7 @@
 @media (max-width: 576px) {
   .product-card {
     .product-image-container {
-      height: 160px;
+      height: 160px; /* small mobile - keep smaller */
 
       .product-overlay .buy-button {
         padding: 8px 16px;
