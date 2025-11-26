@@ -299,68 +299,70 @@
 </nz-dropdown-menu>
 
 <!-- Mobile Drawer -->
+<!-- Drawer title template so we can use custom HTML / classes -->
+<ng-template #drawerTitleTpl>
+  <div class="tw-text-2xl logo tw-font-light tw-text-gray-800">OLIOLI</div>
+</ng-template>
+
 <nz-drawer
   [nzVisible]="drawerVisible()"
   [nzPlacement]="'left'"
   [nzClosable]="true"
   (nzOnClose)="closeDrawer()"
-  nzTitle="SWIRL"
-  [nzWidth]="280"
+  [nzClosable]="false"
+  [nzTitle]="drawerTitleTpl"
+  [nzWidth]="200"
 >
-  <div class="tw-p-4">
-    <ul class="tw-space-y-4 tw-text-gray-700 tw-font-medium tw-text-base">
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.HOME); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.HOME
-            ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
-            : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.HOME }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN); closeDrawer()"
-        [class]="
+  <ng-container *nzDrawerContent>
+    <div class="tw-p-4 tw-ml-3">
+      <ul class="tw-space-y-4 tw-text-gray-700 tw-font-medium tw-text-base">
+        <li
+          (click)="setActiveMenu(HeaderMenuEnum.HOME); closeDrawer()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.HOME
+              ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
+              : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
+          "
+        >
+          {{ HeaderMenuEnum.HOME }}
+        </li>
+        <li
+          (click)="setActiveMenu(HeaderMenuEnum.SHOP); closeDrawer()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.SHOP
+              ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
+              : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
+          "
+        >
+          {{ HeaderMenuEnum.SHOP }}
+        </li>
+        <!-- <li (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN); closeDrawer()" [class]="
           activeMenu() === HeaderMenuEnum.FASHION_MAN
             ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
             : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.FASHION_MAN }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.SHOP); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.SHOP
-            ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
-            : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.SHOP }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN); closeDrawer()"
-        [class]="
+        ">
+                    {{ HeaderMenuEnum.FASHION_MAN }}
+                </li>
+                <li (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN); closeDrawer()" [class]="
           activeMenu() === HeaderMenuEnum.FASHION_WOMAN
             ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
             : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.FASHION_WOMAN }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.CONTACT); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.CONTACT
-            ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
-            : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.CONTACT }}
-      </li>
-    </ul>
-  </div>
+        ">
+                    {{ HeaderMenuEnum.FASHION_WOMAN }}
+                </li> -->
+        <li
+          (click)="setActiveMenu(HeaderMenuEnum.CONTACT); closeDrawer()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.CONTACT
+              ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
+              : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
+          "
+        >
+          {{ HeaderMenuEnum.CONTACT }}
+        </li>
+      </ul>
+    </div>
+  </ng-container>
 </nz-drawer>
 
 <!-- MODAL TÌM KIẾM BẰNG ẢNH -->
