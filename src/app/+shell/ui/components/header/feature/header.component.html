@@ -25,59 +25,103 @@
     >
       OLIOLI
     </div>
-
-    <!-- Mobile Logo - Center -->
     <div
       class="tw-text-2xl tw-font-light tw-text-gray-800 logo md:tw-hidden tw-justify-self-center"
     >
       OLIOLI
     </div>
 
+    <!-- Mobile Logo - Center -->
+
     <!-- Navigation - Center (Desktop only) -->
     <nav class="header-nav">
-      <a
-        routerLink="/home"
-        (click)="setActiveMenu(HeaderMenuEnum.HOME)"
-        [class]="
-          activeMenu() === HeaderMenuEnum.HOME ? 'nav-link active' : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.HOME }}</a
+      <div
+        nz-dropdown
+        nzTrigger="hover"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
-
-      <!-- <a
-        (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS)"
-        [class]="
-          activeMenu() === HeaderMenuEnum.BEST_SELLERS
-            ? 'nav-link active'
-            : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.BEST_SELLERS }}</a
-      > -->
-      <a
-        (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.SHOP ? 'nav-link active' : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.SHOP }}</a
+        <a
+          routerLink="/home"
+          (click)="setActiveMenu(HeaderMenuEnum.HOME)"
+          [class]="
+            activeMenu() === HeaderMenuEnum.HOME
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.HOME }}</a
+        >
+      </div>
+      <div
+        nz-dropdown
+        nzTrigger="hover"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
-      <!-- <a
-        (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF)"
-        [class]="
-          activeMenu() === HeaderMenuEnum.SALE_OFF
-            ? 'nav-link active'
-            : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.SALE_OFF }}</a
-      > -->
-      <a
-        (click)="setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.CONTACT
-            ? 'nav-link active'
-            : 'nav-link'
-        "
-        >{{ HeaderMenuEnum.CONTACT }}</a
+        <a
+          (click)="setActiveMenu(HeaderMenuEnum.SHOP); $event.preventDefault()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.SHOP
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.SHOP }}</a
+        >
+      </div>
+      <div
+        nz-dropdown
+        [nzDropdownMenu]="fashionManMenu"
+        nzTrigger="hover"
+        nzPlacement="bottomCenter"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
       >
+        <a
+          (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN)"
+          [class]="
+            activeMenu() === HeaderMenuEnum.FASHION_MAN
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.FASHION_MAN }}</a
+        >
+      </div>
+      <div
+        nz-dropdown
+        [nzDropdownMenu]="fashionWomanMenu"
+        nzTrigger="hover"
+        nzPlacement="bottomCenter"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
+      >
+        <a
+          (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN)"
+          [class]="
+            activeMenu() === HeaderMenuEnum.FASHION_WOMAN
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.FASHION_WOMAN }}</a
+        >
+      </div>
+      <div
+        nz-dropdown
+        nzTrigger="hover"
+        [nzOverlayClassName]="'mega-menu-overlay'"
+        class="tw-relative"
+      >
+        <a
+          (click)="
+            setActiveMenu(HeaderMenuEnum.CONTACT); $event.preventDefault()
+          "
+          [class]="
+            activeMenu() === HeaderMenuEnum.CONTACT
+              ? 'nav-link active'
+              : 'nav-link'
+          "
+          >{{ HeaderMenuEnum.CONTACT }}</a
+        >
+      </div>
     </nav>
 
     <!-- Right Side Icons -->
@@ -85,18 +129,30 @@
       class="tw-flex tw-items-center tw-space-x-4 tw-text-gray-700 tw-justify-self-end"
     >
       <div class="tw-relative tw-flex tw-items-center tw-space-x-2">
+        <!-- Desktop search input/button -->
         <input
           #searchInput
           type="text"
           placeholder="Tìm sản phẩm..."
-          class="tw-hidden md:tw-block tw-w-48 lg:tw-w-64 tw-px-3 tw-py-1.5 tw-text-sm tw-border tw-border-gray-300 tw-rounded-full focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-purple-500 tw-transition-all"
+          class="tw-hidden lg:tw-block tw-w-48 lg:tw-w-64 tw-px-3 tw-py-1.5 tw-text-sm tw-border tw-border-gray-300 tw-rounded-full focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-purple-500 tw-transition-all"
           (keydown.enter)="onTextSearch(searchInput.value)"
           [(ngModel)]="searchQuery"
         />
 
+        <!-- Desktop search button -->
         <button
-          class="tw-p-2 tw-rounded-full tw-transition-colors"
+          class="tw-hidden lg:tw-block tw-p-2 tw-rounded-full tw-transition-colors"
           (click)="onTextSearch(searchInput.value)"
+        >
+          <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
+        </button>
+
+        <!-- Mobile search toggle button (shows expanding input) -->
+        <button
+          *ngIf="!mobileSearchActive()"
+          class="lg:tw-hidden tw-p-2 tw-rounded-full tw-transition-colors"
+          (click)="toggleMobileSearch()"
+          aria-label="Open search"
         >
           <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
         </button>
@@ -178,71 +234,178 @@
       </div>
     </div>
   </div>
+  <!-- Mobile expanding search (inside header) -->
+  <div class="tw-w-full lg:tw-hidden tw-px-4">
+    <div
+      class="mobile-search-wrapper"
+      [class.active]="mobileSearchActive()"
+      role="search"
+    >
+      <input
+        id="mobileSearchInput"
+        #mobileSearchInput
+        type="text"
+        placeholder="Tìm sản phẩm..."
+        class="tw-w-full tw-px-3 tw-py-1.5 tw-text-sm tw-border tw-border-gray-300 tw-rounded-full focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-purple-500 tw-transition-all"
+        [(ngModel)]="searchQuery"
+        (keydown.enter)="onTextSearch(searchQuery())"
+      />
+      <button
+        class="tw-ml-2 tw-p-2 tw-rounded-full tw-transition-colors"
+        (click)="onTextSearch(searchQuery())"
+      >
+        <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
+      </button>
+      <button
+        class="tw-ml-2 tw-p-2 tw-rounded-full tw-transition-colors"
+        (click)="toggleMobileSearch(false)"
+        aria-label="Close search"
+      >
+        <i nz-icon nzType="close" nzTheme="outline" class="tw-text-lg"></i>
+      </button>
+    </div>
+  </div>
 </nz-header>
 
+<nz-dropdown-menu #fashionManMenu="nzDropdownMenu">
+  <div
+    class="mega-menu-card tw-min-w-[700px] tw-max-w-[1100px] tw-p-6 tw-bg-white tw-rounded-md"
+  >
+    <!-- Dropdown content renders only from data returned by API / mock — no static mock UI -->
+    <div class="tw-grid tw-grid-cols-4 tw-gap-6">
+      <ng-container
+        *ngFor="
+          let group of getChildren(getParentForMenu(HeaderMenuEnum.FASHION_MAN))
+        "
+      >
+        <div class="mega-col tw-space-y-3 tw-pr-4">
+          <div class="tw-flex tw-items-baseline tw-justify-between">
+            <h4 class="group-title tw-font-semibold tw-text-gray-800">
+              {{ group.name }}
+            </h4>
+          </div>
+
+          <ul class="mega-list tw-text-sm tw-text-gray-600">
+            <li
+              *ngFor="let sub of group.children"
+              (click)="navigateToCategory(sub)"
+              class="mega-item tw-cursor-pointer hover:tw-bg-gray-50 tw-rounded-md tw-px-2 tw-py-1"
+            >
+              <span class="tw-font-normal">{{ sub.name }}</span>
+              <small
+                *ngIf="sub.leaf"
+                class="tw-ml-2 tw-text-xs tw-text-gray-400"
+                >(chi tiết)</small
+              >
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+      <!-- If there are fewer groups than columns, we can leave spaces or add promotional area -->
+    </div>
+  </div>
+</nz-dropdown-menu>
+
+<nz-dropdown-menu #fashionWomanMenu="nzDropdownMenu">
+  <div
+    class="mega-menu-card tw-min-w-[700px] tw-max-w-[1100px] tw-p-6 tw-bg-white tw-rounded-md"
+  >
+    <!-- Render women menu from loaded data -->
+    <div class="tw-grid tw-grid-cols-4 tw-gap-6">
+      <ng-container
+        *ngFor="
+          let group of getChildren(
+            getParentForMenu(HeaderMenuEnum.FASHION_WOMAN)
+          )
+        "
+      >
+        <div class="mega-col tw-space-y-3 tw-pr-4">
+          <div class="tw-flex tw-items-baseline tw-justify-between">
+            <h4 class="group-title tw-font-semibold tw-text-gray-800">
+              {{ group.name }}
+            </h4>
+          </div>
+
+          <ul class="mega-list tw-text-sm tw-text-gray-600">
+            <li
+              *ngFor="let sub of group.children"
+              (click)="navigateToCategory(sub)"
+              class="mega-item tw-cursor-pointer hover:tw-bg-gray-50 tw-rounded-md tw-px-2 tw-py-1"
+            >
+              <span class="tw-font-normal">{{ sub.name }}</span>
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</nz-dropdown-menu>
+
 <!-- Mobile Drawer -->
+<!-- Drawer title template so we can use custom HTML / classes -->
+<ng-template #drawerTitleTpl>
+  <div class="tw-text-2xl logo tw-font-light tw-text-gray-800">OLIOLI</div>
+</ng-template>
+
 <nz-drawer
   [nzVisible]="drawerVisible()"
   [nzPlacement]="'left'"
   [nzClosable]="true"
   (nzOnClose)="closeDrawer()"
-  nzTitle="SWIRL"
-  [nzWidth]="280"
+  [nzClosable]="false"
+  [nzTitle]="drawerTitleTpl"
+  [nzWidth]="200"
 >
-  <div class="tw-p-4">
-    <ul class="tw-space-y-4 tw-text-gray-700 tw-font-medium tw-text-base">
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.HOME); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.HOME
+  <ng-container *nzDrawerContent>
+    <div class="tw-p-4 tw-ml-3">
+      <ul class="tw-space-y-4 tw-text-gray-700 tw-font-medium tw-text-base">
+        <li
+          (click)="setActiveMenu(HeaderMenuEnum.HOME); closeDrawer()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.HOME
+              ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
+              : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
+          "
+        >
+          {{ HeaderMenuEnum.HOME }}
+        </li>
+        <li
+          (click)="setActiveMenu(HeaderMenuEnum.SHOP); closeDrawer()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.SHOP
+              ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
+              : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
+          "
+        >
+          {{ HeaderMenuEnum.SHOP }}
+        </li>
+        <!-- <li (click)="setActiveMenu(HeaderMenuEnum.FASHION_MAN); closeDrawer()" [class]="
+          activeMenu() === HeaderMenuEnum.FASHION_MAN
             ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
             : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.HOME }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.BEST_SELLERS); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.BEST_SELLERS
+        ">
+                    {{ HeaderMenuEnum.FASHION_MAN }}
+                </li>
+                <li (click)="setActiveMenu(HeaderMenuEnum.FASHION_WOMAN); closeDrawer()" [class]="
+          activeMenu() === HeaderMenuEnum.FASHION_WOMAN
             ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
             : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.BEST_SELLERS }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.SHOP); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.SHOP
-            ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
-            : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.SHOP }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.SALE_OFF); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.SALE_OFF
-            ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
-            : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.SALE_OFF }}
-      </li>
-      <li
-        (click)="setActiveMenu(HeaderMenuEnum.CONTACT); closeDrawer()"
-        [class]="
-          activeMenu() === HeaderMenuEnum.CONTACT
-            ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
-            : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
-        "
-      >
-        {{ HeaderMenuEnum.CONTACT }}
-      </li>
-    </ul>
-  </div>
+        ">
+                    {{ HeaderMenuEnum.FASHION_WOMAN }}
+                </li> -->
+        <li
+          (click)="setActiveMenu(HeaderMenuEnum.CONTACT); closeDrawer()"
+          [class]="
+            activeMenu() === HeaderMenuEnum.CONTACT
+              ? 'tw-cursor-pointer tw-py-2 tw-text-red-500 tw-font-semibold'
+              : 'tw-cursor-pointer tw-py-2 hover:tw-text-gray-900 tw-transition-colors'
+          "
+        >
+          {{ HeaderMenuEnum.CONTACT }}
+        </li>
+      </ul>
+    </div>
+  </ng-container>
 </nz-drawer>
 
 <!-- MODAL TÌM KIẾM BẰNG ẢNH -->

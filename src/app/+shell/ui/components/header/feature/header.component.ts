@@ -20,7 +20,13 @@ import { CategoryService } from '../../../../../+client/category/data-access/api
 import { AuthService } from '../../../../../+client/+auth/data-access/api/auth.service';
 import { ProfileService } from '../../../../../+client/profile/data-access/api/profile.service';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
-import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
+import {
+  Subject,
+  takeUntil,
+  debounceTime,
+  distinctUntilChanged,
+  firstValueFrom,
+} from 'rxjs';
 import { environment } from '../../../../../../environments/environment';
 import { FormsModule } from '@angular/forms';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
@@ -46,6 +52,7 @@ import { SpinnerService } from '../../../../../shared/data-access/service/spinne
     NzToolTipModule,
     NzModalModule,
     ImageCropperComponent,
+    NzDropDownModule,
   ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
@@ -53,13 +60,17 @@ import { SpinnerService } from '../../../../../shared/data-access/service/spinne
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   readonly HeaderMenuEnum = HeaderMenuEnum;
+  // Map header menu to parent category ids (adjust ids if needed)
+  readonly fashionParentIds: Record<string, string> = {
+    [HeaderMenuEnum.FASHION_MAN]: '915',
+    [HeaderMenuEnum.FASHION_WOMAN]: '931',
+  };
   private router = inject(Router);
   private authService = inject(AuthService);
   private profileService = inject(ProfileService);
   private cartPreviewService = inject(CartPreviewService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
-  private profileLoadSubject$ = new Subject<any>();
   private lastLoadedUserId: string | null = null;
   private http = inject(HttpClient);
   private imageSearchService = inject(ImageSearchService);
@@ -76,6 +87,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   searchQuery = signal<string>('');
   imageSearchModalVisible = signal(false);
 
+  // Mobile search state (controls showing expanded search input on small screens)
+  mobileSearchActive = signal(false);
+
   imageChangedEvent: any = null;
   croppedImage: any = null;
   showCropper: boolean = false;
@@ -83,6 +97,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Categories for header mega menu
   categories = signal<Category[]>([]);
   filteredParents = signal<Category[]>([]);
+
+  // Return the parent category associated with a header menu (if loaded)
+  getParentForMenu(menu: HeaderMenuEnum): Category | undefined {
+    const id = this.fashionParentIds[menu];
+    if (!id) return undefined;
+    return this.filteredParents().find(p => p.id === id);
+  }
+
+  // Safe getter for children
+  getChildren(cat?: Category): Category[] {
+    return cat?.children || [];
+  }
 
   ngOnInit(): void {
     this.authService.currentUser$
@@ -114,6 +140,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   loadCategories(): void {
+    // Load categories directly from API (no local mock) and build filtered parents
+    const processAll = (allRaw: any, sourceLabel = 'api') => {
+      const all = this.normalizeCategories(allRaw);
+      this.categories.set(all);
+      this.setFilteredParents(all);
+      this.cdr.markForCheck();
+      console.log(
+        `header: loaded filteredParents (${sourceLabel}):`,
+        this.filteredParents()
+      );
+    };
+
     this.categoryService
       .getCategories()
       .pipe(takeUntil(this.destroy$))
@@ -133,6 +171,70 @@ export class HeaderComponent implements OnInit, OnDestroy {
         },
         error: () => {},
       });
+  }
+
+  // Normalize various API/mock response shapes into Category[]
+  private normalizeCategories(payload: any): Category[] {
+    if (!payload) return [];
+
+    // If payload is already an array of categories
+    if (Array.isArray(payload)) return payload as Category[];
+
+    // If payload contains .result which is an array
+    if (Array.isArray(payload.result)) return payload.result as Category[];
+
+    // If payload contains content (common paged responses)
+    if (payload.result && Array.isArray(payload.result.content))
+      return payload.result.content as Category[];
+
+    // If payload is a single category object (the API might return one node)
+    if (payload.id && payload.name) return [payload as Category];
+
+    // If payload contains data array
+    if (Array.isArray(payload.data)) return payload.data as Category[];
+
+    // Nothing matched — return empty
+    return [];
+  }
+
+  private setFilteredParents(all: Category[]) {
+    // Use the configured fashionParentIds to determine which parents to show
+    const desiredIds = Object.values(this.fashionParentIds);
+    const parents: Category[] = desiredIds
+      .map(id => this.categoryService.findCategoryById(all, id))
+      .filter((c): c is Category => !!c);
+
+    // If API already returned the parent nodes directly (e.g. payload includes id 915 and 931 as top-level items)
+    // categoryService.findCategoryById will already return them. If not found, filteredParents will be empty.
+    // If the returned parents don't include children, fetch children individually
+    const parentsWithChildrenPromises = parents.map(parent => {
+      if (!parent.children || parent.children.length === 0) {
+        return this.categoryService
+          .getCategoryChildren(parent.id)
+          .pipe(takeUntil(this.destroy$));
+        return firstValueFrom(
+          this.categoryService
+            .getCategoryChildren(parent.id)
+            .pipe(takeUntil(this.destroy$))
+        )
+          .then((res: any) => {
+            const normalizedChildren = this.normalizeCategories(res);
+            parent.children = normalizedChildren || [];
+            return parent;
+          })
+          .catch(_ => parent);
+      }
+      return Promise.resolve(parent);
+    });
+
+    Promise.all(parentsWithChildrenPromises).then(parentsPopulated => {
+      this.filteredParents.set(parentsPopulated as Category[]);
+      this.cdr.markForCheck();
+      console.log(
+        'header: filteredParents populated from API:',
+        this.filteredParents()
+      );
+    });
   }
 
   loadUserProfile(): void {
@@ -361,5 +463,21 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.imageChangedEvent = null;
     this.croppedImage = null;
     this.cdr.markForCheck(); // Force Angular to update the view
+  }
+
+  toggleMobileSearch(show?: boolean): void {
+    const next = typeof show === 'boolean' ? show : !this.mobileSearchActive();
+    this.mobileSearchActive.set(next);
+    this.cdr.markForCheck();
+
+    if (next) {
+      // focus the input after it becomes visible
+      setTimeout(() => {
+        const el = document.getElementById(
+          'mobileSearchInput'
+        ) as HTMLInputElement | null;
+        el?.focus();
+      }, 50);
+    }
   }
 }
