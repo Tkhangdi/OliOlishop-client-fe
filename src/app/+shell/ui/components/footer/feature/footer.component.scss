@@ -1,0 +1,97 @@
+:host {
+  display: block;
+}
+
+.site-footer {
+  background: #000;
+  height: fit-content;
+  color: #fff;
+  font-family: var(--font-sans, 'Noto Sans', sans-serif);
+}
+
+.footer-inner {
+  /* Reduce vertical whitespace */
+  padding-top: 10px;
+  padding-bottom: 6px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+
+.footer-col {
+  color: #fff;
+}
+
+.footer-title {
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 12px;
+  letter-spacing: 0.6px;
+  color: #fff;
+}
+
+.muted {
+  color: rgba(255, 255, 255, 0.85);
+  margin: 4px 0;
+}
+
+.footer-links {
+  list-style: disc;
+  padding-left: 18px;
+}
+
+.footer-links li {
+  margin: 8px 0;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+}
+
+.socials {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.social-btn {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+}
+
+.social-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.footer-bottom {
+  /* Thicker divider and smaller gap */
+  border-top: 2px solid rgba(255, 255, 255, 0.12);
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-inner {
+    padding: 12px 8px;
+  }
+}

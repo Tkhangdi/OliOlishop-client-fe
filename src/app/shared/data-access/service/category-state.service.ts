@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { Product } from '../../../+client/product/data-access/model/product.model';
 
 export interface CategoryState {
   selectedCategoryId: string;
@@ -7,6 +8,9 @@ export interface CategoryState {
   minPrice: number;
   maxPrice: number;
   selectedBrandId: string | null;
+  preloadedProducts?: Product[];
+  totalElements?: number;
+  pageSize?: number;
 }
 
 @Injectable({

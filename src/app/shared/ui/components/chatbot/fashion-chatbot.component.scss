@@ -1,0 +1,133 @@
+:host {
+  position: fixed;
+  bottom: 35px;
+  right: 25px;
+  z-index: 999;
+  width: 500px;
+  height: 600px;
+}
+
+nb-layout {
+  width: 500px;
+  height: 600px;
+}
+
+nb-chat {
+  height: 100%;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+nb-chat-message[reply='true'] {
+  --chat-message-background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  --chat-message-color: white;
+}
+::ng-deep .nb-theme-default nb-layout .layout {
+  background-color: white;
+}
+::ng-deep .nb-theme-default nb-chat.size-medium {
+  height: 37.5rem;
+}
+::ng-deep
+  .nb-theme-default
+  nb-layout
+  .layout
+  .layout-container
+  .content
+  .columns
+  nb-layout-column {
+  padding: 0;
+}
+
+::ng-deep .nb-theme-default nb-chat.size-small {
+  height: 37rem;
+}
+nb-chat {
+  height: 100%;
+
+  ::ng-deep {
+    .nb-chat {
+      height: 100%;
+    }
+
+    nb-chat-message {
+      strong {
+        font-weight: 600;
+        color: #2e3a59;
+      }
+
+      div {
+        line-height: 1.6;
+      }
+    }
+
+    nb-chat-message[type='typing'] {
+      .message-text {
+        font-style: italic;
+        color: #8f9bb3;
+      }
+    }
+  }
+}
+
+// Chat header styles
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 8px;
+}
+
+.chat-title {
+  font-weight: 600;
+  font-size: 16px;
+  color: #2e3a59;
+}
+
+.chat-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+::ng-deep {
+  .btn-new-chat,
+  .btn-close {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px !important;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    span[nz-icon] {
+      font-size: 14px;
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  .btn-new-chat {
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+  }
+
+  .btn-close {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    color: white;
+    border: none;
+  }
+}

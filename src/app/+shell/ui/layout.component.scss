@@ -1,0 +1,44 @@
+.type {
+  height: 300px;
+  position: relative;
+}
+nz-float-button {
+  position: absolute;
+}
+
+.ant-layout {
+  background: white;
+}
+
+.chatbot-float-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  border: none;
+  box-shadow: 0 4px 12px rgba(238, 90, 82, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  color: white;
+  font-size: 24px;
+  z-index: 99999;
+
+  &:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(238, 90, 82, 0.6);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  span {
+    font-size: 28px;
+  }
+}
