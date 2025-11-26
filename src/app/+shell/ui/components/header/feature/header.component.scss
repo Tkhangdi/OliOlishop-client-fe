@@ -1,12 +1,17 @@
 :host {
   display: block;
   width: 100%;
+  /* Make the entire header component fixed at the top so the menu stays visible on scroll */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999; /* Ensure it sits above other content */
 
   ::ng-deep nz-header {
     border: none !important;
     border-bottom: none !important;
-    position: relative; /* make header the containing block for absolute mobile search */
-    z-index: 50;
+    position: relative; /* needed for absolute mobile search inside header */
   }
 
   ::ng-deep .ant-layout-header {
