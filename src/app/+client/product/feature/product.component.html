@@ -16,7 +16,7 @@
   >
     <div class="filter-content">
       <!-- Price Filter -->
-      <div class="filter-section">
+      <div class="filter-section filter-section-price">
         <label class="filter-label">Giá từ:</label>
         <input
           type="number"
@@ -37,7 +37,7 @@
       </div>
 
       <!-- Brand Select -->
-      <div class="filter-section">
+      <div class="filter-section filter-section-brand">
         <label class="filter-label">Thương hiệu:</label>
         <nz-select
           [(ngModel)]="selectedBrandId"
@@ -56,24 +56,26 @@
       </div>
 
       <!-- Filter Button -->
-      <button
-        class="filter-button"
-        (click)="applyFilters()"
-        [disabled]="filterLoading"
-      >
-        <nz-spin *ngIf="filterLoading" nzSimple nzSize="small"></nz-spin>
-        <span *ngIf="!filterLoading">Lọc</span>
-      </button>
+      <div class="filter-actions tw-flex tw-gap-2 tw-items-center">
+        <button
+          class="filter-button"
+          (click)="applyFilters()"
+          [disabled]="filterLoading"
+        >
+          <nz-spin *ngIf="filterLoading" nzSimple nzSize="small"></nz-spin>
+          <span *ngIf="!filterLoading">Lọc</span>
+        </button>
 
-      <!-- Reset Button -->
-      <button
-        class="reset-filter-button"
-        (click)="resetFilters()"
-        type="button"
-      >
-        <span nz-icon nzType="reload" nzTheme="outline"></span>
-        Đặt lại
-      </button>
+        <!-- Reset Button -->
+        <button
+          class="reset-filter-button"
+          (click)="resetFilters()"
+          type="button"
+        >
+          <span nz-icon nzType="reload" nzTheme="outline"></span>
+          Đặt lại
+        </button>
+      </div>
     </div>
   </div>
 

@@ -63,7 +63,7 @@
   <!-- Main Product Section -->
   <div class="product-main" nz-row [nzGutter]="24">
     <!-- Product Images -->
-    <div nz-col [nzSpan]="12">
+    <div nz-col [nzXs]="24" [nzSm]="24" [nzMd]="24" [nzLg]="12">
       <div class="product-images">
         <!-- Main Image -->
         <div class="main-image">
@@ -93,7 +93,7 @@
     </div>
 
     <!-- Product Info -->
-    <div nz-col [nzSpan]="12">
+    <div nz-col [nzXs]="24" [nzSm]="24" [nzMd]="24" [nzLg]="12">
       <div class="product-info">
         <!-- Brand -->
         <div class="brand-name">{{ productDetail.brand.name }}</div>
@@ -249,8 +249,40 @@
 
   <!-- Product Description & Attributes -->
   <div class="product-details-section">
-    <nz-card nzTitle="Mô tả sản phẩm">
-      <div [innerHTML]="productDetail.description"></div>
+    <!-- Card with toggle button in the header -->
+    <ng-template #descTitle>
+      <div class="desc-header">
+        <span class="desc-title-text">Mô tả sản phẩm</span>
+      </div>
+    </ng-template>
+    <ng-template #descExtra>
+      <button
+        nz-button
+        nzType="text"
+        class="desc-toggle-btn"
+        (click)="toggleDescriptionVisibility()"
+        [attr.aria-expanded]="isDescriptionVisible"
+        [attr.aria-controls]="'productDescription'"
+        title="{{ isDescriptionVisible ? 'Ẩn mô tả' : 'Xem mô tả' }}"
+        *ngIf="productDetail && productDetail.description"
+      >
+        <i nz-icon [nzType]="isDescriptionVisible ? 'up' : 'down'"></i>
+        <span class="desc-toggle-label">{{
+          isDescriptionVisible ? 'Ẩn mô tả' : 'Xem mô tả'
+        }}</span>
+      </button>
+    </ng-template>
+
+    <nz-card [nzTitle]="descTitle" [nzExtra]="descExtra">
+      <div *ngIf="productDetail && productDetail.description">
+        <div
+          id="productDescription"
+          class="description-content"
+          [attr.aria-hidden]="!isDescriptionVisible"
+          [ngClass]="{ open: isDescriptionVisible }"
+          [innerHTML]="productDetail.description"
+        ></div>
+      </div>
     </nz-card>
 
     <nz-card
@@ -273,7 +305,8 @@
     *ngIf="productDetail.productsSameCategory.length > 0"
   >
     <h2 class="section-title">Sản phẩm tương tự</h2>
-    <div nz-row [nzGutter]="[16, 16]">
+    <!-- Desktop grid -->
+    <div nz-row [nzGutter]="[16, 16]" class="desktop-grid">
       <div
         nz-col
         [nzXs]="12"
@@ -300,6 +333,37 @@
         </nz-card>
       </div>
     </div>
+
+    <!-- Mobile / Tablet horizontal track -->
+    <div
+      class="mobile-track"
+      *ngIf="
+        productDetail.productsSameCategory &&
+        productDetail.productsSameCategory.length
+      "
+    >
+      <div
+        class="slide-item"
+        *ngFor="let product of productDetail.productsSameCategory.slice(0, 6)"
+      >
+        <nz-card
+          class="related-product-card"
+          [nzCover]="coverTemplateMobile"
+          nzHoverable
+          (click)="navigateToProduct(product.id)"
+        >
+          <ng-template #coverTemplateMobile>
+            <img [src]="getImagePath(product.image)" [alt]="product.name" />
+          </ng-template>
+          <div class="product-card-info">
+            <h4 class="product-card-title">{{ product.name }}</h4>
+            <div class="product-card-price">
+              {{ formatPrice(product.minPrice) }}
+            </div>
+          </div>
+        </nz-card>
+      </div>
+    </div>
   </div>
 
   <!-- Same Brand Products -->
@@ -310,7 +374,8 @@
     <h2 class="section-title">
       Sản phẩm cùng thương hiệu {{ productDetail.brand.name }}
     </h2>
-    <div nz-row [nzGutter]="[16, 16]">
+    <!-- Desktop grid -->
+    <div nz-row [nzGutter]="[16, 16]" class="desktop-grid">
       <div
         nz-col
         [nzXs]="12"
@@ -326,6 +391,36 @@
           (click)="navigateToProduct(product.id)"
         >
           <ng-template #coverTemplate>
+            <img [src]="getImagePath(product.image)" [alt]="product.name" />
+          </ng-template>
+          <div class="product-card-info">
+            <h4 class="product-card-title">{{ product.name }}</h4>
+            <div class="product-card-price">
+              {{ formatPrice(product.minPrice) }}
+            </div>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet horizontal track -->
+    <div
+      class="mobile-track"
+      *ngIf="
+        productDetail.productSameBrand && productDetail.productSameBrand.length
+      "
+    >
+      <div
+        class="slide-item"
+        *ngFor="let product of productDetail.productSameBrand.slice(0, 6)"
+      >
+        <nz-card
+          class="related-product-card"
+          [nzCover]="coverTemplateMobileBrand"
+          nzHoverable
+          (click)="navigateToProduct(product.id)"
+        >
+          <ng-template #coverTemplateMobileBrand>
             <img [src]="getImagePath(product.image)" [alt]="product.name" />
           </ng-template>
           <div class="product-card-info">

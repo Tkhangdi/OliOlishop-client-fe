@@ -18,6 +18,62 @@
   flex-direction: column;
 }
 
+/* Hide desktop sidebar on tablet/mobile and show mobile filter button instead */
+@media (max-width: 1024px) {
+  .category-sidebar {
+    display: none !important;
+    width: 0 !important;
+    visibility: hidden !important;
+  }
+
+  .main-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Floating sticky filter button */
+.floating-filter {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1200;
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111827; /* dark circle like screenshot */
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.24);
+  border: none;
+  cursor: pointer;
+}
+
+.floating-filter i[nz-icon] {
+  font-size: 20px;
+  color: #ffffff;
+}
+
+/* Reduce size and move higher for very small screens */
+@media (max-width: 420px) {
+  .floating-filter {
+    right: 12px;
+    width: 48px;
+    height: 48px;
+    top: 54%;
+  }
+}
+
+/* hide floating button on desktop */
+@media (min-width: 1025px) {
+  .floating-filter {
+    display: none !important;
+  }
+}
+
 .sidebar-content {
   flex: 1;
   overflow: hidden;
@@ -72,6 +128,91 @@
 
     &:hover {
       background: #6b7280;
+    }
+  }
+}
+
+/* Modal-specific overrides for tighter spacing and centered modal */
+::ng-deep .category-modal {
+  .ant-modal-content {
+    border-radius: 8px;
+  }
+
+  .ant-modal-title {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .ant-modal-body {
+    padding: 8px 12px !important;
+  }
+
+  /* Reduce left padding inside the modal so category list aligns nearer to the edge */
+  .modal-categories .categories-container {
+    padding-left: 12px !important;
+    max-height: calc(100vh - 160px);
+  }
+
+  .modal-categories .category-header-title {
+    padding: 12px 12px;
+  }
+}
+
+/* Tablet / iPad: make modal wider and adjust padding for more comfortable layout */
+@media (min-width: 768px) and (max-width: 1024px) {
+  ::ng-deep .category-modal {
+    /* target modal outer wrapper */
+    ::ng-deep .ant-modal {
+      width: 980px !important;
+      max-width: calc(100vw - 48px) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+    }
+
+    ::ng-deep .ant-modal-body {
+      padding: 16px 20px !important;
+    }
+
+    ::ng-deep .modal-categories .categories-container {
+      padding-left: 16px !important;
+      max-height: calc(100vh - 200px);
+    }
+  }
+}
+
+/* Larger tablets / small laptops */
+@media (min-width: 1025px) and (max-width: 1366px) {
+  ::ng-deep .category-modal {
+    ::ng-deep .ant-modal {
+      width: 1100px !important;
+      max-width: calc(100vw - 96px) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+    }
+
+    ::ng-deep .ant-modal-body {
+      padding: 18px 24px !important;
+    }
+
+    ::ng-deep .modal-categories .categories-container {
+      padding-left: 18px !important;
+      max-height: calc(100vh - 220px);
+    }
+  }
+}
+
+/* Very small screens: make modal almost full width */
+@media (max-width: 420px) {
+  ::ng-deep .category-modal {
+    ::ng-deep .ant-modal {
+      width: calc(100vw - 24px) !important;
+      left: 12px !important;
+      transform: none !important;
+    }
+
+    ::ng-deep .ant-modal-body {
+      padding: 10px 12px !important;
     }
   }
 }
@@ -362,6 +503,162 @@
 
         nz-icon {
           font-size: 10px;
+        }
+      }
+    }
+  }
+
+  /* Responsive breadcrumb tweaks for mobile */
+  @media (max-width: 768px) {
+    .content-header {
+      .category-breadcrumb {
+        gap: 8px;
+
+        .breadcrumb-label {
+          font-size: 12px;
+          nz-icon {
+            font-size: 14px;
+          }
+        }
+
+        .breadcrumb-path {
+          gap: 6px;
+
+          .breadcrumb-item {
+            font-size: 12px;
+            padding: 2px 6px;
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+          }
+
+          .breadcrumb-arrow {
+            font-size: 10px;
+            nz-icon {
+              font-size: 8px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 420px) {
+    .content-header {
+      padding: 18px 16px; // slightly less padding on very small
+
+      .category-breadcrumb {
+        gap: 6px;
+
+        .breadcrumb-label {
+          font-size: 11px;
+          nz-icon {
+            font-size: 12px;
+          }
+        }
+
+        .breadcrumb-path {
+          gap: 6px;
+
+          .breadcrumb-item {
+            font-size: 11px;
+            padding: 1px 4px;
+            max-width: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .breadcrumb-arrow {
+            font-size: 8px;
+            nz-icon {
+              font-size: 6px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    ::ng-deep .header-nav {
+      font-size: 12px !important;
+      gap: 0.6rem !important;
+    }
+
+    ::ng-deep .header-nav .nav-link,
+    ::ng-deep nav div {
+      font-size: 12px !important;
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
+    }
+
+    /* Make breadcrumbs slightly smaller on mobile for Shop pages */
+    .category-breadcrumb {
+      .breadcrumb-label {
+        font-size: 11px !important;
+      }
+
+      .breadcrumb-path {
+        .breadcrumb-item {
+          font-size: 11px !important;
+          padding: 2px 6px !important;
+          max-width: 100px !important;
+        }
+      }
+    }
+  }
+
+  /* Also shrink mobile drawer nav items when on Shop (category) page */
+  @media (max-width: 768px) {
+    ::ng-deep nz-drawer .tw-text-base {
+      font-size: 13px !important;
+    }
+
+    ::ng-deep nz-drawer ul li {
+      font-size: 13px !important;
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    ::ng-deep nz-drawer .tw-text-base {
+      font-size: 12px !important;
+    }
+
+    ::ng-deep nz-drawer ul li {
+      font-size: 12px !important;
+      padding-top: 5px !important;
+      padding-bottom: 5px !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    ::ng-deep .header-nav {
+      font-size: 11px !important;
+      gap: 0.45rem !important;
+    }
+
+    ::ng-deep .header-nav .nav-link,
+    ::ng-deep nav div {
+      font-size: 11px !important;
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+    }
+
+    .category-breadcrumb {
+      .breadcrumb-label {
+        font-size: 10px !important;
+      }
+      .breadcrumb-path {
+        .breadcrumb-item {
+          font-size: 10px !important;
+          padding: 1px 4px !important;
+          max-width: 80px !important;
         }
       }
     }

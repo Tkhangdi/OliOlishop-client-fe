@@ -29,3 +29,14 @@
     }
   }
 }
+
+/* Hide pagination total text on small mobile phones */
+@media (max-width: 768px) {
+  .pagination-container {
+    ::ng-deep .ant-pagination {
+      .ant-pagination-total-text {
+        display: none !important;
+      }
+    }
+  }
+}
