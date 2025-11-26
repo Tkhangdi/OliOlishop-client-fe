@@ -12,6 +12,42 @@ nb-layout {
   height: 600px;
 }
 
+/* Responsive: mobile devices */
+@media (max-width: 480px) {
+  :host {
+    width: 370px !important;
+    height: 610px !important;
+    right: 10px;
+    bottom: 12px;
+  }
+
+  nb-layout {
+    width: 370px !important;
+    height: 610px !important;
+  }
+
+  /* keep chat internal heights consistent on mobile */
+  ::ng-deep .nb-theme-default nb-chat.size-medium,
+  ::ng-deep .nb-theme-default nb-chat.size-small {
+    height: 38.125rem; /* 610px / 16 */
+  }
+}
+
+/* Extra-small screens: fluid fallback */
+@media (max-width: 370px) {
+  :host {
+    width: calc(100% - 20px) !important; /* leave some margin */
+    right: 10px;
+    left: 10px;
+    height: 610px !important;
+  }
+
+  nb-layout {
+    width: 100% !important;
+    height: 610px !important;
+  }
+}
+
 nb-chat {
   height: 100%;
   border-radius: 16px;
