@@ -31,6 +31,8 @@ export class ImageSearchService {
     };
     this.imageSearchSubject.next(dataToSave);
     this.saveToStorage(dataToSave);
+    // Clear text search when doing image search
+    localStorage.removeItem('textSearchState');
   }
 
   updateCurrentPage(page: number): void {

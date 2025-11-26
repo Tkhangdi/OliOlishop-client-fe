@@ -34,6 +34,9 @@ import { HttpClient } from '@angular/common/http';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 import { ImageSearchService } from '../../../../../shared/data-access/service/image-search.service';
+import { TextSearchService } from '../../../../../shared/data-access/service/text-search.service';
+import { CategoryStateService } from '../../../../../shared/data-access/service/category-state.service';
+import { SpinnerService } from '../../../../../shared/data-access/service/spinner.service';
 
 @Component({
   selector: 'app-header',
@@ -72,7 +75,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private lastLoadedUserId: string | null = null;
   private http = inject(HttpClient);
   private imageSearchService = inject(ImageSearchService);
-  private categoryService = inject(CategoryService);
+  private textSearchService = inject(TextSearchService);
+  private categoryStateService = inject(CategoryStateService);
+  private spinnerService = inject(SpinnerService);
 
   cartCount = this.cartPreviewService.cartCount;
   drawerVisible = signal(false);
@@ -80,7 +85,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   currentUser = signal<any>(null);
   isLoggedIn = signal(false);
   searchQuery = signal<string>('');
-  imageSearchModalVisible = false;
+  imageSearchModalVisible = signal(false);
 
   imageChangedEvent: any = null;
   croppedImage: any = null;
@@ -332,7 +337,48 @@ export class HeaderComponent implements OnInit, OnDestroy {
   onTextSearch(query: string): void {
     if (!query.trim()) return;
     this.searchQuery.set('');
-    this.router.navigate(['/category'], { queryParams: { q: query.trim() } });
+
+    // Clear previous search state and category state
+    this.imageSearchService.clearImageSearchResults();
+    this.categoryStateService.clearCategoryState();
+
+    // Show spinner
+    this.spinnerService.show();
+
+    // Call API to get text search results using GET with search param
+    const params = new URLSearchParams();
+    params.append('search', query.trim());
+    params.append('page', '0');
+    params.append('size', '10000'); // Get all results for pagination
+
+    this.http.get(`/spu?${params.toString()}`).subscribe({
+      next: (res: any) => {
+        this.spinnerService.hide();
+        if (res.code === 1000 && res.result) {
+          // Store search results in service
+          const products = res.result.content || res.result;
+          this.textSearchService.setTextSearchResults({
+            products: Array.isArray(products) ? products : [],
+            totalElements: res.result.totalElements || products.length || 0,
+            currentPage: 1,
+            query: query.trim(),
+          });
+
+          // Navigate to category
+          this.router.navigate(['/category']);
+        } else {
+          alert('Không tìm thấy sản phẩm');
+        }
+      },
+      error: error => {
+        this.spinnerService.hide();
+        alert('Tìm kiếm thất bại!');
+      },
+      complete: () => {
+        // Close modal after search completes
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   onFileSelected(event: Event): void {
@@ -340,7 +386,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (!input.files?.length) return;
 
     this.imageChangedEvent = event;
-    this.imageSearchModalVisible = true;
+    this.imageSearchModalVisible.set(true);
     this.showCropper = true;
     this.croppedImage = null;
   }
@@ -355,6 +401,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Clear previous search state and category state
+    this.textSearchService.clearTextSearchResults();
+    this.categoryStateService.clearCategoryState();
+
+    // Show spinner
+    this.spinnerService.show();
+
     const formData = new FormData();
     formData.append('file', this.croppedImage, 'crop.jpg'); // Changed from 'image' to 'file'
     formData.append('page', '0'); // Start from page 0
@@ -362,6 +415,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     this.http.post('/spu/image-search', formData).subscribe({
       next: (res: any) => {
+        this.spinnerService.hide();
         if (res.code === 1000 && res.result) {
           // Store search results in service
           const products = res.result.content || res.result;
@@ -382,6 +436,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         }
       },
       error: error => {
+        this.spinnerService.hide();
         alert('Tìm kiếm thất bại!');
         this.closeImageSearchModal();
       },
@@ -389,7 +444,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   closeImageSearchModal(): void {
-    this.imageSearchModalVisible = false;
+    this.imageSearchModalVisible.set(false);
     this.showCropper = false;
     this.imageChangedEvent = null;
     this.croppedImage = null;

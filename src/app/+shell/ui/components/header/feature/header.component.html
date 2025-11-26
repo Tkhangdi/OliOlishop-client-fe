@@ -140,7 +140,7 @@
 
         <button
           class="tw-p-2 tw-rounded-full tw-transition-colors"
-          (click)="searchInput.focus()"
+          (click)="onTextSearch(searchInput.value)"
         >
           <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
         </button>
@@ -367,10 +367,12 @@
 
 <!-- MODAL TÌM KIẾM BẰNG ẢNH -->
 <nz-modal
-  [(nzVisible)]="imageSearchModalVisible"
+  [nzVisible]="imageSearchModalVisible()"
+  (nzVisibleChange)="$event === false && closeImageSearchModal()"
   nzTitle="Tìm kiếm bằng ảnh"
   (nzOnCancel)="closeImageSearchModal()"
   [nzWidth]="900"
+  [nzFooter]="null"
 >
   <div *nzModalContent class="tw-p-6">
     <div class="tw-text-center" *ngIf="!imageChangedEvent">
@@ -409,12 +411,19 @@
     </div>
 
     <div class="tw-mt-6 tw-flex tw-justify-end tw-gap-3">
-      <button nz-button (click)="closeImageSearchModal()">Hủy</button>
+      <button
+        nz-button
+        (click)="closeImageSearchModal()"
+        class="tw-px-6 tw-py-2 tw-border tw-border-gray-300 tw-rounded tw-text-gray-700 hover:tw-bg-gray-50 tw-transition-colors"
+      >
+        Hủy
+      </button>
       <button
         nz-button
         nzType="primary"
         (click)="searchWithCroppedImage()"
         [disabled]="!croppedImage"
+        class="tw-px-6 tw-py-2 tw-bg-red-500 hover:tw-bg-red-600 tw-text-white tw-rounded tw-border-0 tw-transition-colors disabled:tw-opacity-50 disabled:tw-cursor-not-allowed"
       >
         Tìm kiếm ngay
       </button>
