@@ -20,6 +20,7 @@ import { HeaderMenuEnum } from '../data-access/enum/header.enum';
 import { Router } from '@angular/router';
 import { Category } from '../../../../../+client/category/data-access/model/category.model';
 import { CategoryService } from '../../../../../+client/category/data-access/api/category.service';
+import { ProductService } from '../../../../../+client/product/data-access/api/product.service';
 import { AuthService } from '../../../../../+client/+auth/data-access/api/auth.service';
 import { ProfileService } from '../../../../../+client/profile/data-access/api/profile.service';
 import { CartPreviewService } from '../../../../../shared/data-access/service/cart-preview.service';
@@ -84,6 +85,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   private categoryStateService = inject(CategoryStateService);
   private spinnerService = inject(SpinnerService);
   private categoryService = inject(CategoryService);
+  private productService = inject(ProductService);
 
   cartCount = this.cartPreviewService.cartCount;
   drawerVisible = signal(false);
@@ -363,9 +365,45 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   navigateToCategory(category: Category): void {
     if (!category) return;
-    // Navigate to category page, passing category id as query param
-    this.router.navigate(['/category'], {
-      queryParams: { category: category.id },
+
+    const categoryId = category?.id;
+    if (!categoryId) return;
+
+    // Clear any previous search state first
+    this.imageSearchService.clearImageSearchResults();
+    this.textSearchService.clearTextSearchResults();
+    this.categoryStateService.clearCategoryState();
+
+    // Fetch products for the category and save them to CategoryStateService
+    this.productService.getProductsByCategory(categoryId, 0, 30).subscribe({
+      next: response => {
+        const products = response?.result?.content || [];
+        const total = response?.result?.totalElements || products.length;
+
+        this.categoryStateService.saveCategoryState({
+          selectedCategoryId: categoryId,
+          currentPage: 1,
+          minPrice: 0,
+          maxPrice: 0,
+          selectedBrandId: null,
+          preloadedProducts: products,
+          totalElements: total,
+          pageSize: 30,
+        });
+
+        this.router.navigate(['/category'], { queryParams: { categoryId } });
+      },
+      error: () => {
+        // Save a minimal state so category page can still load and fallback to API
+        this.categoryStateService.saveCategoryState({
+          selectedCategoryId: categoryId,
+          currentPage: 1,
+          minPrice: 0,
+          maxPrice: 0,
+          selectedBrandId: null,
+        });
+        this.router.navigate(['/category'], { queryParams: { categoryId } });
+      },
     });
     this.cdr.markForCheck();
   }
