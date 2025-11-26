@@ -23,6 +23,7 @@ import { ProductService } from '../data-access/api/product.service';
 import { ProductListComponent } from './product-list/product-list.component';
 import { ProductPageComponent } from './product-page/product-page.component';
 import { ImageSearchService } from '../../../shared/data-access/service/image-search.service';
+import { TextSearchService } from '../../../shared/data-access/service/text-search.service';
 import { CategoryStateService } from '../../../shared/data-access/service/category-state.service';
 
 interface Brand {
@@ -51,6 +52,7 @@ interface Brand {
 export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   @Input() selectedCategoryId: string = '';
   @Input() imageSearchResults: any[] = [];
+  @Input() textSearchResults: any[] = [];
   @Input() savedCategoryState: any = null; // Receive saved state directly
 
   products: Product[] = [];
@@ -78,6 +80,7 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     private cdr: ChangeDetectorRef,
     private router: Router,
     private imageSearchService: ImageSearchService,
+    private textSearchService: TextSearchService,
     private categoryStateService: CategoryStateService
   ) {}
 
@@ -106,10 +109,31 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
+    // Handle text search results
+    if (changes['textSearchResults'] && this.textSearchResults.length > 0) {
+      this.isImageSearch = false;
+      this.imageSearchAllResults = this.textSearchResults;
+      this.total = this.textSearchResults.length;
+      // Restore previous page if available
+      const previousState = this.textSearchService.getTextSearchResults();
+      this.currentPage = previousState?.currentPage || 1;
+      this.pageSize = 30; // 30 products per page for text search
+      this.updateTextSearchProducts();
+      this.loading = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
     if (changes['selectedCategoryId']) {
       // Check if we still have image search data in service
       const imageSearchState = this.imageSearchService.getImageSearchResults();
       if (imageSearchState && imageSearchState.products.length > 0) {
+        return;
+      }
+
+      // Check if we still have text search data in service
+      const textSearchState = this.textSearchService.getTextSearchResults();
+      if (textSearchState && textSearchState.products.length > 0) {
         return;
       }
 
@@ -168,6 +192,12 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     this.products = this.imageSearchAllResults.slice(startIndex, endIndex);
   }
 
+  private updateTextSearchProducts(): void {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.products = this.imageSearchAllResults.slice(startIndex, endIndex);
+  }
+
   loadProducts(): void {
     // Don't load if no valid categoryId
     if (!this.selectedCategoryId || this.selectedCategoryId.trim() === '') {
@@ -217,6 +247,10 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
       this.updateImageSearchProducts();
       // Update service to remember current page
       this.imageSearchService.updateCurrentPage(page);
+    } else if (this.textSearchResults.length > 0) {
+      this.updateTextSearchProducts();
+      // Update service to remember current page
+      this.textSearchService.updateCurrentPage(page);
     } else {
       this.loadProducts();
       // Save category state when page changes
@@ -242,7 +276,12 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private saveCategoryState(): void {
-    if (!this.isImageSearch && this.selectedCategoryId) {
+    // Only save if NOT in search mode (image or text)
+    if (
+      !this.isImageSearch &&
+      this.textSearchResults.length === 0 &&
+      this.selectedCategoryId
+    ) {
       this.categoryStateService.saveCategoryState({
         selectedCategoryId: this.selectedCategoryId,
         currentPage: this.currentPage,
