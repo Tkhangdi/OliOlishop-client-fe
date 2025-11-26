@@ -71,13 +71,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private cartPreviewService = inject(CartPreviewService);
   private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
-  private profileLoadSubject$ = new Subject<any>();
   private lastLoadedUserId: string | null = null;
   private http = inject(HttpClient);
   private imageSearchService = inject(ImageSearchService);
   private textSearchService = inject(TextSearchService);
   private categoryStateService = inject(CategoryStateService);
   private spinnerService = inject(SpinnerService);
+  private categoryService = inject(CategoryService);
 
   cartCount = this.cartPreviewService.cartCount;
   drawerVisible = signal(false);
