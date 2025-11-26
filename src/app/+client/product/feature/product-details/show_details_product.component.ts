@@ -75,6 +75,8 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
   minQuantity = 1;
   maxQuantity = 20;
 
+  isDescriptionVisible = false;
+
   private authService = inject(AuthService);
   private message = inject(NzMessageService);
   private destroy$ = new Subject<void>();
@@ -95,6 +97,11 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
         this.loadProductDetail(productId);
       }
     });
+  }
+
+  toggleDescriptionVisibility(): void {
+    this.isDescriptionVisible = !this.isDescriptionVisible;
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy(): void {

@@ -1,4 +1,3 @@
-/* Top new product section styles - reuse same spacing as best-selling */
 .products-row {
   .ant-row {
     margin: 0 -8px;
@@ -65,12 +64,74 @@
   align-items: stretch;
 }
 
-/* Ensure product cards stretch to same height */
+.slide-row nz-col,
+.mobile-track .slide-item {
+  display: flex;
+  align-items: stretch;
+}
+
+.slide-row nz-col app-product-card,
+.mobile-track .slide-item app-product-card {
+  height: 100%;
+}
+
+.mobile-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  padding: 12px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.slide-item {
+  flex: 0 0 calc(50% - 6px);
+  min-width: calc(50% - 6px);
+  scroll-snap-align: start;
+}
+
+.mobile-track .slide-item {
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0 6px;
+}
+
+.mobile-track .slide-item app-product-card {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mobile-track::-webkit-scrollbar {
+  display: none;
+  height: 0;
+}
+
+.desktop-grid {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .mobile-track {
+    display: none;
+  }
+  .desktop-grid {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .desktop-grid nz-col {
+    display: flex;
+  }
+}
+
 app-product-card {
   height: 100%;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .carousel-arrow.left,
   .carousel-arrow.right {
     display: none;

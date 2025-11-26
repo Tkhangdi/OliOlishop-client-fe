@@ -153,9 +153,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
       .getCategories()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: apiRes => processAll(apiRes, 'api'),
-        error: apiErr =>
-          console.error('header: failed loading categories from API', apiErr),
+        next: (res: any) => {
+          const all: Category[] = res?.result || [];
+          this.categories.set(all);
+
+          // We only want parents with ids 915 (nam) and 931 (nữ)
+          const desiredIds = ['915', '931'];
+          const parents: Category[] = desiredIds
+            .map(id => this.categoryService.findCategoryById(all, id))
+            .filter((c): c is Category => !!c);
+
+          this.filteredParents.set(parents);
+          this.cdr.markForCheck();
+        },
+        error: () => {},
       });
   }
 
