@@ -123,6 +123,13 @@
               >
                 Hủy đơn hàng
               </button>
+              <button
+                class="btn-primary"
+                *ngIf="order.status === 'shipping'"
+                (click)="onConfirmReceived(order)"
+              >
+                Đã nhận được hàng
+              </button>
             </div>
           </nz-card>
         </div>
