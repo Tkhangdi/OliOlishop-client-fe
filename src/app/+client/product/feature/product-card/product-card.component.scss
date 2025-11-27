@@ -21,19 +21,21 @@
   }
 
   .product-image-container {
-    height: 320px;
+    aspect-ratio: 1 / 0.9;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     background: #f8f9fa;
     position: relative;
+    width: 100%;
 
     .product-image {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       transition: transform 0.3s ease;
+      background: #fff;
     }
 
     .image-loading {
@@ -127,7 +129,7 @@
 @media (max-width: 1024px) and (min-width: 769px) {
   .product-card {
     .product-image-container {
-      height: 360px; /* tablet only */
+      aspect-ratio: 1 / 0.9;
     }
   }
 }
@@ -135,7 +137,7 @@
 @media (max-width: 768px) {
   .product-card {
     .product-image-container {
-      height: 180px; /* mobile - keep smaller */
+      aspect-ratio: 1 / 0.9;
 
       .product-overlay .buy-button {
         padding: 10px 20px;
@@ -161,7 +163,7 @@
 @media (max-width: 576px) {
   .product-card {
     .product-image-container {
-      height: 160px; /* small mobile - keep smaller */
+      aspect-ratio: 1 / 0.9;
 
       .product-overlay .buy-button {
         padding: 8px 16px;
