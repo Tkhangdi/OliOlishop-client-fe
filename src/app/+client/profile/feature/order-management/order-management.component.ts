@@ -175,7 +175,8 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
     // Tạo map ánh xạ từ status code sang danh sách code cần truyền API
     const statusMapping: { [key: string]: string[] } = {
       pending_confirmation: ['pending_confirmation'],
-      ready_to_pick: ['ready_to_pick', 'confirmed'],
+      confirmed: ['confirmed'],
+      ready_to_pick: ['ready_to_pick'],
       shipping: ['shipping'],
       cancelled: ['cancelled'],
       delivered: ['delivered'],
@@ -183,13 +184,13 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
       pending_payment: ['pending_payment'],
       pending_cancellation: ['pending_cancellation'],
       payment_failed: ['payment_failed'],
-      confirmed: ['confirmed'],
       partially_returned: ['partially_returned'],
     };
 
     // Lọc các trạng thái cần hiển thị theo quy tắc
     const displayedStatuses = [
       'pending_confirmation',
+      'confirmed',
       'ready_to_pick',
       'shipping',
       'cancelled',
@@ -467,5 +468,49 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
    */
   viewProductDetail(productSpuId: string): void {
     this.router.navigate(['/product', productSpuId]);
+  }
+
+  /**
+   * Xử lý khi khách hàng xác nhận đã nhận được hàng
+   */
+  onConfirmReceived(order: Order): void {
+    this.modal.confirm({
+      nzTitle: 'Xác nhận đã nhận được hàng',
+      nzContent:
+        'Bạn có chắc chắn rằng đã nhận được hàng và trong tình trạng tốt không?',
+      nzOkText: 'Xác nhận',
+      nzCancelText: 'Quay lại',
+      nzOkType: 'primary',
+      nzOnOk: () => {
+        this.performConfirmReceived(order);
+      },
+    });
+  }
+
+  /**
+   * Thực hiện xác nhận đã nhận hàng (sau khi confirm)
+   */
+  private performConfirmReceived(order: Order): void {
+    this.spinnerService.show();
+
+    this.orderService
+      .confirmReceived(order.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          this.spinnerService.hide();
+          if (response.code === 1000) {
+            this.message.success('Xác nhận đã nhận được hàng thành công!');
+            // Reload current tab to refresh the list
+            this.loadOrdersByTab(this.activeTabKey);
+          } else {
+            this.message.error('Xác nhận thất bại!');
+          }
+        },
+        error: (error: any) => {
+          this.spinnerService.hide();
+          this.message.error('Lỗi xác nhận. Vui lòng thử lại!');
+        },
+      });
   }
 }

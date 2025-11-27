@@ -7,6 +7,7 @@
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 24px;
+  overflow: visible;
 }
 
 .form-panel-header {
@@ -48,6 +49,7 @@
 
 .form-panel-body {
   padding: 24px;
+  overflow: visible;
 }
 
 .form-panel-footer {
@@ -133,6 +135,61 @@ form {
 }
 .default-address-item {
   padding-top: 15px;
+}
+
+/* Google Maps Autocomplete Dropdown */
+.detail-address-container {
+  position: relative;
+}
+
+.detail-address-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.autocomplete-dropdown {
+  position: fixed;
+  background: white;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  max-height: 180px;
+  overflow-y: auto;
+  z-index: 99999 !important;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: block !important;
+  width: 100%;
+  min-width: 300px;
+
+  .autocomplete-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border-bottom: 1px solid #f0f0f0;
+    list-style: none;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: #f5f5f5;
+    }
+
+    .autocomplete-main {
+      font-size: 14px;
+      color: #333;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .autocomplete-secondary {
+      font-size: 12px;
+      color: #999;
+    }
+  }
 }
 
 /* Responsive */

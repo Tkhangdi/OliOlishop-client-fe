@@ -158,19 +158,49 @@
         </div>
       </div>
 
-      <!-- Detail Address -->
-      <div nz-form-item>
+      <!-- Detail Address with Google Maps Autocomplete -->
+      <div nz-form-item class="detail-address-container">
         <label nz-form-label>Địa chỉ chi tiết (số nhà, tên đường)</label>
-        <input
-          nz-input
-          type="text"
-          placeholder="Ví dụ: 5 An Dương Vương"
-          formControlName="detailAddress"
-          [class.ant-input-status-error]="
-            addressForm.get('detailAddress')?.invalid &&
-            addressForm.get('detailAddress')?.touched
-          "
-        />
+        <div class="detail-address-input-wrapper">
+          <input
+            #detailAddressInput
+            nz-input
+            type="text"
+            placeholder="Ví dụ: 5 An Dương Vương"
+            formControlName="detailAddress"
+            (blur)="closeAutocompleteDropdown()"
+            [class.ant-input-status-error]="
+              addressForm.get('detailAddress')?.invalid &&
+              addressForm.get('detailAddress')?.touched
+            "
+          />
+        </div>
+
+        <!-- Google Maps Autocomplete Dropdown (Outside wrapper to avoid overflow clip) -->
+        <ng-container *ngIf="autocompletePredictions$ | async as predictions">
+          <ul
+            class="autocomplete-dropdown"
+            *ngIf="predictions.length > 0"
+            [style.display]="'block'"
+          >
+            <li
+              *ngFor="let prediction of predictions; let i = index"
+              class="autocomplete-item"
+              (pointerdown)="selectAutocompletePrediction(prediction)"
+            >
+              <div class="autocomplete-main">
+                {{ prediction.main_text || prediction.description }}
+              </div>
+              <div
+                class="autocomplete-secondary"
+                *ngIf="prediction.secondary_text"
+              >
+                {{ prediction.secondary_text }}
+              </div>
+            </li>
+          </ul>
+        </ng-container>
+
         <div
           *ngIf="
             addressForm.get('detailAddress')?.invalid &&

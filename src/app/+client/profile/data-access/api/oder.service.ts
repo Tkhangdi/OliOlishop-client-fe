@@ -113,6 +113,27 @@ export class OrderService {
   }
 
   /**
+   * Xác nhận đã nhận được hàng
+   * @param orderId - ID của đơn hàng
+   */
+  confirmReceived(orderId: string): Observable<ApiResponse<any>> {
+    return this.http
+      .patch<ApiResponse<any>>(
+        `${this.API_URL}/order/${orderId}/delivered`,
+        {},
+        {
+          context: new HttpContext().set(REQUIRE_AUTH, true),
+        }
+      )
+      .pipe(
+        catchError(error => {
+          console.error('Error confirming received:', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /**
    * Tạo đánh giá sản phẩm
    * @param ratingData - Dữ liệu đánh giá
    * @param files - File ảnh (optional)
@@ -147,9 +168,7 @@ export class OrderService {
     );
     console.log('request payload:', payload);
 
-    // Thêm files - LUÔN append field 'files'
-    // Nếu có file: append từng file
-    // Nếu không có file: append 1 file rỗng (empty Blob)
+    // Thêm files - chỉ append nếu có file thực sự
     if (files && files.length > 0) {
       console.log('Adding files:', files.length);
       files.forEach((file, index) => {
@@ -157,10 +176,7 @@ export class OrderService {
         console.log(`File ${index}:`, file.name, 'size:', file.size);
       });
     } else {
-      console.log('No files to add - appending empty blob');
-      // Backend yêu cầu key 'files' phải tồn tại, nếu không có file thì gửi file rỗng
-      const emptyFile = new File([], '', { type: 'application/octet-stream' });
-      formData.append('files', emptyFile);
+      console.log('No files to add');
     }
 
     return this.http

@@ -3,4 +3,5 @@ export const environment = {
   production: false,
   staging: false,
   development: true,
+  GOOGLE_MAPS_API_KEY: 'AIzaSyDruRtzs1l3-5JBSbcgS-aAjsaGXiwb4sM',
 };
