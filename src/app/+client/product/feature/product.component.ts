@@ -25,6 +25,7 @@ import { ProductPageComponent } from './product-page/product-page.component';
 import { ImageSearchService } from '../../../shared/data-access/service/image-search.service';
 import { TextSearchService } from '../../../shared/data-access/service/text-search.service';
 import { CategoryStateService } from '../../../shared/data-access/service/category-state.service';
+import { TextSearchFilterComponent } from './text-search-filter/text-search-filter.component';
 
 interface Brand {
   id: string;
@@ -44,6 +45,7 @@ interface Brand {
     NzIconModule,
     ProductListComponent,
     ProductPageComponent,
+    TextSearchFilterComponent,
   ],
   templateUrl: './product.component.html',
   styleUrl: './product.component.scss',
@@ -67,6 +69,16 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   minPrice = 0;
   maxPrice = 10000000;
   selectedBrandId: string | null = null;
+
+  // Text search filter state
+  textSearchMinPrice = 0;
+  textSearchMaxPrice = 10000000;
+  textSearchAllResults: any[] = []; // Store original text search results
+
+  // Image search filter state
+  imageSearchMinPrice = 0;
+  imageSearchMaxPrice = 10000000;
+  imageSearchOriginalResults: any[] = []; // Store original image search results
 
   // Brand data
   brands: Brand[] = [];
@@ -97,8 +109,12 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     // Handle image search results
     if (changes['imageSearchResults'] && this.imageSearchResults.length > 0) {
       this.isImageSearch = true;
+      this.imageSearchOriginalResults = this.imageSearchResults; // Store original results
       this.imageSearchAllResults = this.imageSearchResults;
       this.total = this.imageSearchResults.length;
+      // Reset image search filter state
+      this.imageSearchMinPrice = 0;
+      this.imageSearchMaxPrice = 10000000;
       // Restore previous page if available
       const previousState = this.imageSearchService.getImageSearchResults();
       this.currentPage = previousState?.currentPage || 1;
@@ -112,8 +128,12 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     // Handle text search results
     if (changes['textSearchResults'] && this.textSearchResults.length > 0) {
       this.isImageSearch = false;
+      this.textSearchAllResults = this.textSearchResults; // Store original results
       this.imageSearchAllResults = this.textSearchResults;
       this.total = this.textSearchResults.length;
+      // Reset text search filter state
+      this.textSearchMinPrice = 0;
+      this.textSearchMaxPrice = 10000000;
       // Restore previous page if available
       const previousState = this.textSearchService.getTextSearchResults();
       this.currentPage = previousState?.currentPage || 1;
@@ -401,6 +421,98 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     this.minPrice = 0;
     this.maxPrice = 10000000;
     this.selectedBrandId = null;
+    this.cdr.markForCheck();
+  }
+
+  // ==================== TEXT SEARCH FILTER METHODS ====================
+
+  applyTextSearchFilter(filterState: any): void {
+    this.filterLoading = true;
+    this.cdr.markForCheck();
+
+    // Simulate API delay
+    setTimeout(() => {
+      this.textSearchMinPrice = filterState.minPrice;
+      this.textSearchMaxPrice = filterState.maxPrice;
+
+      // Filter text search results locally - use minPrice/maxPrice from product
+      const filtered = this.textSearchAllResults.filter(product => {
+        // Product has minPrice and maxPrice properties
+        const productMinPrice = product.minPrice ?? 0;
+        const productMaxPrice = product.maxPrice ?? 0;
+
+        // Check if product price range overlaps with filter range
+        return (
+          productMaxPrice >= this.textSearchMinPrice &&
+          productMinPrice <= this.textSearchMaxPrice
+        );
+      });
+
+      // Update imageSearchAllResults with filtered data
+      this.imageSearchAllResults = filtered;
+      this.total = filtered.length;
+      this.currentPage = 1; // Reset to first page
+      this.updateTextSearchProducts();
+      this.filterLoading = false;
+      this.cdr.markForCheck();
+    }, 300);
+  }
+
+  resetTextSearchFilter(): void {
+    this.textSearchMinPrice = 0;
+    this.textSearchMaxPrice = 10000000;
+
+    // Restore original text search results
+    this.imageSearchAllResults = this.textSearchAllResults;
+    this.total = this.textSearchAllResults.length;
+    this.currentPage = 1;
+    this.updateTextSearchProducts();
+    this.cdr.markForCheck();
+  }
+
+  // ==================== IMAGE SEARCH FILTER METHODS ====================
+
+  applyImageSearchFilter(filterState: any): void {
+    this.filterLoading = true;
+    this.cdr.markForCheck();
+
+    // Simulate API delay
+    setTimeout(() => {
+      this.imageSearchMinPrice = filterState.minPrice;
+      this.imageSearchMaxPrice = filterState.maxPrice;
+
+      // Filter image search results locally - use minPrice/maxPrice from product
+      const filtered = this.imageSearchOriginalResults.filter(product => {
+        // Product has minPrice and maxPrice properties
+        const productMinPrice = product.minPrice ?? 0;
+        const productMaxPrice = product.maxPrice ?? 0;
+
+        // Check if product price range overlaps with filter range
+        return (
+          productMaxPrice >= this.imageSearchMinPrice &&
+          productMinPrice <= this.imageSearchMaxPrice
+        );
+      });
+
+      // Update imageSearchAllResults with filtered data
+      this.imageSearchAllResults = filtered;
+      this.total = filtered.length;
+      this.currentPage = 1; // Reset to first page
+      this.updateImageSearchProducts();
+      this.filterLoading = false;
+      this.cdr.markForCheck();
+    }, 300);
+  }
+
+  resetImageSearchFilter(): void {
+    this.imageSearchMinPrice = 0;
+    this.imageSearchMaxPrice = 10000000;
+
+    // Restore original image search results
+    this.imageSearchAllResults = this.imageSearchOriginalResults;
+    this.total = this.imageSearchOriginalResults.length;
+    this.currentPage = 1;
+    this.updateImageSearchProducts();
     this.cdr.markForCheck();
   }
 }

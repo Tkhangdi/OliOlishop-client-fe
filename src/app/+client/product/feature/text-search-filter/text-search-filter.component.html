@@ -1,0 +1,48 @@
+<div class="text-search-filter">
+  <div class="filter-content">
+    <!-- Price Filter for Text Search -->
+    <div class="filter-section filter-section-price">
+      <label class="filter-label">Giá từ:</label>
+      <input
+        type="number"
+        class="filter-input"
+        [(ngModel)]="minPrice"
+        (ngModelChange)="onMinPriceChange()"
+        placeholder="0"
+      />
+      <span class="filter-separator">→</span>
+      <input
+        type="number"
+        class="filter-input"
+        [(ngModel)]="maxPrice"
+        (ngModelChange)="onMaxPriceChange()"
+        placeholder="10,000,000"
+      />
+      <span class="filter-currency">đ</span>
+    </div>
+
+    <!-- Filter Actions -->
+    <div class="filter-actions tw-flex tw-gap-2 tw-items-center">
+      <button
+        class="filter-button"
+        (click)="onApplyFilter()"
+        [disabled]="isLoading"
+        nz-button
+      >
+        <nz-spin *ngIf="isLoading" nzSimple nzSize="small"></nz-spin>
+        <span *ngIf="!isLoading">Lọc</span>
+      </button>
+
+      <!-- Reset Button -->
+      <button
+        class="reset-filter-button"
+        (click)="onResetFilter()"
+        type="button"
+        nz-button
+      >
+        <span nz-icon nzType="reload" nzTheme="outline"></span>
+        Đặt lại
+      </button>
+    </div>
+  </div>
+</div>

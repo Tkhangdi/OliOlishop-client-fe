@@ -277,6 +277,57 @@
   }
 }
 
+// Fix pagination display - show numbers always
+::ng-deep .ant-pagination-item {
+  color: #000 !important;
+  background-color: #fff !important;
+  border: 1px solid #d9d9d9 !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 32px !important;
+
+  a {
+    color: #000 !important;
+    display: block !important;
+    text-decoration: none !important;
+  }
+
+  &:hover {
+    border-color: #1890ff !important;
+    color: #000 !important;
+
+    a {
+      color: #000 !important;
+    }
+  }
+
+  &.ant-pagination-item-active {
+    background-color: #f0f0f0 !important;
+    border-color: #d9d9d9 !important;
+    color: #000 !important;
+
+    a {
+      color: #000 !important;
+    }
+  }
+}
+
+::ng-deep .ant-pagination-prev,
+::ng-deep .ant-pagination-next {
+  min-width: 32px !important;
+  height: 32px !important;
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 2px !important;
+
+  &:hover:not(.ant-pagination-disabled) {
+    border-color: #1890ff !important;
+    color: #000 !important;
+  }
+}
+
 // Thay đổi màu tab từ xanh sang cam
 ::ng-deep .ant-tabs-tab-active .ant-tabs-tab-btn {
   color: #ff6b35 !important;

@@ -4,6 +4,26 @@
     <nz-spin nzSize="large" nzTip="Đang tải sản phẩm..."></nz-spin>
   </div>
 
+  <!-- Filter Bar - Show for text search results -->
+  <app-text-search-filter
+    *ngIf="!loading && textSearchResults.length > 0"
+    [minPrice]="textSearchMinPrice"
+    [maxPrice]="textSearchMaxPrice"
+    [isLoading]="filterLoading"
+    (filterApply)="applyTextSearchFilter($event)"
+    (filterReset)="resetTextSearchFilter()"
+  ></app-text-search-filter>
+
+  <!-- Filter Bar - Show for image search results -->
+  <app-text-search-filter
+    *ngIf="!loading && imageSearchResults.length > 0 && isImageSearch"
+    [minPrice]="imageSearchMinPrice"
+    [maxPrice]="imageSearchMaxPrice"
+    [isLoading]="filterLoading"
+    (filterApply)="applyImageSearchFilter($event)"
+    (filterReset)="resetImageSearchFilter()"
+  ></app-text-search-filter>
+
   <!-- Filter Bar - Hidden for image search and text search -->
   <div
     *ngIf="
@@ -79,13 +99,38 @@
     </div>
   </div>
 
-  <!-- Empty State -->
+  <!-- Empty State - for text search -->
+  <div
+    *ngIf="!loading && textSearchResults.length > 0 && products.length === 0"
+    class="empty-container"
+  >
+    <nz-empty
+      nzNotFoundImage="simple"
+      nzNotFoundContent="Không có sản phẩm nào phù hợp với bộ lọc"
+    >
+    </nz-empty>
+  </div>
+
+  <!-- Empty State - for image search -->
+  <div
+    *ngIf="!loading && isImageSearch && products.length === 0"
+    class="empty-container"
+  >
+    <nz-empty
+      nzNotFoundImage="simple"
+      nzNotFoundContent="Không có sản phẩm nào phù hợp với bộ lọc"
+    >
+    </nz-empty>
+  </div>
+
+  <!-- Empty State - for category -->
   <div
     *ngIf="
       !loading &&
       products.length === 0 &&
       selectedCategoryId &&
-      selectedCategoryId !== 'all'
+      selectedCategoryId !== 'all' &&
+      textSearchResults.length === 0
     "
     class="empty-container"
   >
