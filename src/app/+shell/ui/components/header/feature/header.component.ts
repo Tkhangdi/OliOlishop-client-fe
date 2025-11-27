@@ -97,6 +97,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Mobile search state (controls showing expanded search input on small screens)
   mobileSearchActive = signal(false);
+  avatarSize = signal<number>(32);
 
   imageChangedEvent: any = null;
   croppedImage: any = null;
@@ -153,6 +154,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Recalculate on window resize to handle responsive header height changes
     window.addEventListener('resize', this.onWindowResize);
+    // Setup avatar size responsive listener
+    if (typeof window !== 'undefined') {
+      this.updateAvatarSize();
+      window.addEventListener('resize', this.updateAvatarSize);
+    }
   }
 
   loadCategories(): void {
@@ -288,7 +294,24 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     window.removeEventListener('resize', this.onWindowResize);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.updateAvatarSize);
+    }
   }
+
+  private updateAvatarSize = (): void => {
+    try {
+      // mobile breakpoint <768px uses 20, otherwise 32
+      const width = typeof window !== 'undefined' ? window.innerWidth : 1024;
+      const newSize = width < 768 ? 20 : 32;
+      if (this.avatarSize() !== newSize) {
+        this.avatarSize.set(newSize);
+        this.cdr.markForCheck();
+      }
+    } catch (e) {
+      // ignore errors on server
+    }
+  };
 
   private onWindowResize = () => {
     this.setHeaderHeightVar();

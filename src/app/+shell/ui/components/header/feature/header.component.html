@@ -29,7 +29,7 @@
       OLIOLI
     </div>
     <div
-      class="tw-text-2xl tw-font-light tw-text-gray-800 logo md:tw-hidden tw-justify-self-center"
+      class="tw-text-2xl tw-mr-[150px] md:tw-mr-0 tw-font-light tw-text-gray-800 logo md:tw-hidden tw-justify-self-center"
     >
       OLIOLI
     </div>
@@ -174,17 +174,29 @@
           />
         </label>
       </div>
-
+      <div class="tw-relative tw-cursor-pointer" (click)="toggleCartPreview()">
+        <i
+          nz-icon
+          nzType="shopping"
+          nzTheme="outline"
+          class="tw-text-lg hover:tw-text-gray-900 tw-transition-colors"
+        ></i>
+        <span
+          class="tw-absolute tw--top-0 tw--right-2 tw-bg-gray-800 tw-text-white tw-rounded-full cart-badge tw-flex tw-items-center tw-justify-center"
+        >
+          {{ cartCount() }}
+        </span>
+      </div>
       <!-- User Avatar with Dropdown (when logged in) -->
       @if (isLoggedIn()) {
         <div
           nz-dropdown
           [nzDropdownMenu]="userMenu"
           nzPlacement="bottomRight"
-          class="tw-cursor-pointer tw-hidden md:tw-block"
+          class="tw-cursor-pointer"
         >
           <nz-avatar
-            [nzSize]="32"
+            [nzSize]="avatarSize()"
             [nzSrc]="getUserAvatar()"
             class="hover:tw-ring-2 hover:tw-ring-purple-500 tw-transition-all"
           ></nz-avatar>
@@ -218,23 +230,9 @@
           nzType="user"
           nzTheme="outline"
           (click)="navigateToLogin()"
-          class="tw-cursor-pointer tw-text-lg hover:tw-text-gray-900 tw-transition-colors tw-hidden md:tw-inline"
+          class="tw-cursor-pointer tw-text-lg hover:tw-text-gray-900 tw-transition-colors"
         ></i>
       }
-
-      <div class="tw-relative tw-cursor-pointer" (click)="toggleCartPreview()">
-        <i
-          nz-icon
-          nzType="shopping"
-          nzTheme="outline"
-          class="tw-text-lg hover:tw-text-gray-900 tw-transition-colors"
-        ></i>
-        <span
-          class="tw-absolute tw--top-0 tw--right-2 tw-bg-gray-800 tw-text-white tw-rounded-full cart-badge tw-flex tw-items-center tw-justify-center"
-        >
-          {{ cartCount() }}
-        </span>
-      </div>
     </div>
   </div>
   <!-- Mobile expanding search (inside header) -->
