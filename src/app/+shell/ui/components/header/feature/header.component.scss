@@ -5,7 +5,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 9999;
+  z-index: 100;
 
   ::ng-deep nz-header {
     border: none !important;
@@ -367,13 +367,22 @@ nz-header {
   }
 }
 
-/* Mobile expanding search animation */
 .mobile-search-wrapper {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  justify-content: space-evenly;
+  position: absolute; /* always positioned so transform transitions smoothly */
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--color-cream);
+  padding: 7px;
   transform: translateX(-100%);
   opacity: 0;
+  z-index: 101; /* ensure it sits above overlay */
+  pointer-events: none; /* ignore pointer events when hidden */
+  will-change: transform, opacity;
   transition:
     transform 220ms ease,
     opacity 180ms ease;
@@ -382,16 +391,15 @@ nz-header {
 .mobile-search-wrapper.active {
   transform: translateX(0);
   opacity: 1;
+  pointer-events: auto; /* accept clicks when visible */
 }
 
-/* When mobile search active we may want header inner paddings reduced */
 @media (max-width: 768px) {
   .mobile-search-wrapper input {
     border-radius: 9999px;
   }
 }
 
-/* New inner element uses scaleX for smoother animation (less layout thrash) */
 .mobile-search-inner {
   transform-origin: left center;
   transform: scaleX(0);
