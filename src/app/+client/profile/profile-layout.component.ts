@@ -29,6 +29,7 @@ export class ProfileLayoutComponent implements OnInit {
   openMenu: string | null = 'account'; // Mặc định mở "Tài Khoản Của Tôi"
   currentUser = signal<any>(null);
   activeRoute = signal<string>('');
+  private profileLoaded = false; // Guard để chỉ load profile 1 lần
 
   toggleMenu(menu: string): void {
     this.openMenu = this.openMenu === menu ? null : menu;
@@ -38,8 +39,9 @@ export class ProfileLayoutComponent implements OnInit {
     // Subscribe to current user changes
     this.authService.currentUser$.subscribe(user => {
       this.currentUser.set(user);
-      // Nếu user không có image, load từ API
-      if (!user?.image) {
+      // Nếu user không có image, load từ API (chỉ load 1 lần)
+      if (user && !user?.image && !this.profileLoaded) {
+        this.profileLoaded = true;
         this.loadUserProfile();
       }
     });

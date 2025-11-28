@@ -7,6 +7,7 @@ import {
   catchError,
   throwError,
   delay,
+  Subject,
 } from 'rxjs';
 import { Router } from '@angular/router';
 import { LoginRequest, LoginResult } from '../model/login.model';
@@ -36,6 +37,16 @@ export class AuthService {
     this.getUserFromStorage()
   );
   public currentUser$ = this.currentUserSubject.asObservable();
+  // Expose currentUserSubject for interceptor
+  get currentUserSubject$() {
+    return this.currentUserSubject;
+  }
+
+  // Subject để cancel pending requests khi logout
+  private logoutSignal$ = new Subject<void>();
+  get logoutSignal() {
+    return this.logoutSignal$;
+  }
 
   constructor() {}
 
@@ -68,6 +79,9 @@ export class AuthService {
 
   logout(): Observable<ApiResponse<any>> {
     const token = this.getToken();
+    // Emit logout signal để cancel pending requests
+    this.logoutSignal$.next();
+
     return this.http
       .post<
         ApiResponse<any>
@@ -78,14 +92,20 @@ export class AuthService {
           localStorage.removeItem(this.REFRESH_TOKEN_KEY);
           localStorage.removeItem(this.USER_KEY);
           this.currentUserSubject.next(null);
+          // Complete logoutSignal và tạo mới để lần login tiếp theo không bị ảnh hưởng
+          this.logoutSignal$.complete();
+          this.logoutSignal$ = new Subject<void>();
           this.router.navigate(['/auth/login']);
         }),
         catchError(error => {
-          // Vẫn clear local storage nếu lỗi
+          // Vẫn clear local storage và emit null nếu lỗi
           localStorage.removeItem(this.TOKEN_KEY);
           localStorage.removeItem(this.REFRESH_TOKEN_KEY);
           localStorage.removeItem(this.USER_KEY);
           this.currentUserSubject.next(null);
+          // Complete logoutSignal và tạo mới
+          this.logoutSignal$.complete();
+          this.logoutSignal$ = new Subject<void>();
           this.router.navigate(['/auth/login']);
           return throwError(() => error);
         })

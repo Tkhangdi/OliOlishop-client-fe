@@ -9,6 +9,9 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   inject,
+  ViewChild,
+  ElementRef,
+  AfterViewInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -26,6 +29,8 @@ import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzModalModule } from 'ng-zorro-antd/modal';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs';
 
 import {
   Address,
@@ -36,6 +41,7 @@ import {
 } from '../../../profile/data-access/model/address.model';
 import { AddressService } from '../../../profile/data-access/api/address.service';
 import { NotificationService } from '../../../../shared/data-access/service/notification.service';
+import { GoogleMapsService } from '../../../../shared/data-access/service/google-maps.service';
 
 @Component({
   selector: 'app-checkout-address',
@@ -57,7 +63,9 @@ import { NotificationService } from '../../../../shared/data-access/service/noti
   styleUrl: './checkout-address.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CheckoutAddressComponent implements OnInit, OnChanges {
+export class CheckoutAddressComponent
+  implements OnInit, OnChanges, AfterViewInit
+{
   @Input() isVisible = false;
   @Input() editingAddress: Address | null = null;
   @Input() submitting = false;
@@ -65,10 +73,13 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
   @Output() submitted = new EventEmitter<CreateAddressRequest>();
   @Output() addressAdded = new EventEmitter<void>();
 
+  @ViewChild('detailAddressInput') detailAddressInput: ElementRef | null = null;
+
   private addressService = inject(AddressService);
   private notificationService = inject(NotificationService);
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
+  private googleMapsService = inject(GoogleMapsService);
 
   addressForm!: FormGroup;
 
@@ -79,9 +90,171 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
   selectedProvinceId: string | null = null;
   selectedDistrictId: string | null = null;
 
+  // Google Maps autocomplete - Using BehaviorSubject to track changes
+  private autocompletePredictionsSubject = new BehaviorSubject<any[]>([]);
+  autocompletePredictions$ = this.autocompletePredictionsSubject.asObservable();
+  autocompletePredictions: any[] = [];
+
+  private showAutocompleteListSubject = new BehaviorSubject<boolean>(false);
+  showAutocompleteList$ = this.showAutocompleteListSubject.asObservable();
+  showAutocompleteList = false;
+
   ngOnInit(): void {
     this.initializeForm();
+    this.setupDetailAddressAutocomplete(); // Setup subscription ngay trong ngOnInit
     this.loadProvinces();
+  }
+
+  ngAfterViewInit(): void {
+    // Setup autocomplete after view initialized - chỉ để position dropdown
+    setTimeout(() => {
+      this.positionDropdown();
+
+      // Handle Escape key to close dropdown
+      const inputElement = this.detailAddressInput
+        ?.nativeElement as HTMLInputElement;
+      if (inputElement) {
+        inputElement.addEventListener('keydown', (event: KeyboardEvent) => {
+          if (event.key === 'Escape') {
+            this.closeAutocompleteDropdown();
+          }
+        });
+      }
+
+      // Add scroll listener to reposition dropdown when page scrolls
+      window.addEventListener('scroll', () => this.positionDropdown(), true);
+      // Add click outside listener to close dropdown
+      document.addEventListener('click', (event: any) =>
+        this.handleClickOutside(event)
+      );
+    }, 100);
+  }
+
+  /**
+   * Handle click outside dropdown to close it
+   */
+  private handleClickOutside(event: any): void {
+    const dropdown = document.querySelector(
+      '.autocomplete-dropdown'
+    ) as HTMLElement;
+    const input = this.detailAddressInput?.nativeElement as HTMLElement;
+
+    if (
+      dropdown &&
+      input &&
+      !dropdown.contains(event.target) &&
+      !input.contains(event.target)
+    ) {
+      this.closeAutocompleteDropdown();
+    }
+  }
+
+  /**
+   * Position dropdown relative to input
+   */
+  private positionDropdown(): void {
+    if (!this.detailAddressInput) return;
+
+    const input = this.detailAddressInput.nativeElement as HTMLInputElement;
+    const rect = input.getBoundingClientRect();
+
+    // Set dropdown position
+    const dropdown = document.querySelector(
+      '.autocomplete-dropdown'
+    ) as HTMLElement;
+    if (dropdown) {
+      dropdown.style.top = rect.bottom + 5 + 'px';
+      dropdown.style.left = rect.left + 'px';
+      dropdown.style.width = rect.width + 'px';
+    }
+  }
+
+  /**
+   * Setup Google Maps autocomplete for detail address
+   */
+  private setupDetailAddressAutocomplete(): void {
+    const detailAddressControl = this.addressForm.get('detailAddress');
+    if (!detailAddressControl) {
+      return;
+    }
+
+    detailAddressControl.valueChanges
+      .pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe(async value => {
+        if (value && value.length > 2) {
+          try {
+            // Build search context from selected district/ward to filter results
+            let searchContext = '';
+            const districtId = this.addressForm.get('district')?.value;
+            const wardId = this.addressForm.get('wardId')?.value;
+
+            if (wardId) {
+              const ward = this.wards.find(w => w.id === wardId);
+              if (ward) searchContext = ward.name;
+            }
+
+            if (!searchContext && districtId) {
+              const district = this.districts.find(d => d.id === districtId);
+              if (district) searchContext = district.name;
+            }
+
+            // Add search context to input to bias results towards selected area
+            const searchInput = searchContext
+              ? `${value}, ${searchContext}`
+              : value;
+
+            this.autocompletePredictions =
+              await this.googleMapsService.getAutocompletePredictions(
+                searchInput
+              );
+
+            this.autocompletePredictionsSubject.next(
+              this.autocompletePredictions
+            );
+            this.showAutocompleteList = this.autocompletePredictions.length > 0;
+            this.showAutocompleteListSubject.next(this.showAutocompleteList);
+
+            setTimeout(() => this.positionDropdown(), 0);
+            this.cdr.markForCheck();
+          } catch (error) {
+            this.showAutocompleteList = false;
+            this.showAutocompleteListSubject.next(false);
+            this.cdr.markForCheck();
+          }
+        } else {
+          this.showAutocompleteList = false;
+          this.showAutocompleteListSubject.next(false);
+          this.autocompletePredictionsSubject.next([]);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  /**
+   * Handle autocomplete selection
+   */
+  selectAutocompletePrediction(prediction: any): void {
+    const detailAddressControl = this.addressForm.get('detailAddress');
+    if (detailAddressControl) {
+      const value = prediction.main_text || prediction.description;
+      detailAddressControl.setValue(value);
+      this.showAutocompleteList = false;
+      this.showAutocompleteListSubject.next(false);
+      this.autocompletePredictions = [];
+      this.autocompletePredictionsSubject.next([]);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /**
+   * Close autocomplete dropdown
+   */
+  closeAutocompleteDropdown(): void {
+    this.showAutocompleteList = false;
+    this.showAutocompleteListSubject.next(false);
+    this.autocompletePredictions = [];
+    this.autocompletePredictionsSubject.next([]);
+    this.cdr.markForCheck();
   }
 
   /**
@@ -101,13 +274,13 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     // Khi modal mở (isVisible thay đổi từ false -> true)
-    if (changes['isVisible']?.currentValue === true) {
+    if (
+      changes['isVisible']?.currentValue === true &&
+      !changes['isVisible']?.previousValue
+    ) {
       this.initializeForm();
+      this.setupDetailAddressAutocomplete(); // Gọi lại subscription
       this.cdr.markForCheck();
-      // Force detect changes để Angular render template bên trong nz-modal
-      setTimeout(() => {
-        this.cdr.detectChanges();
-      }, 0);
 
       if (this.editingAddress) {
         setTimeout(() => {
@@ -137,14 +310,7 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
       province: ['', Validators.required],
       district: ['', Validators.required],
       wardId: ['', Validators.required],
-      detailAddress: [
-        '',
-        [
-          Validators.required,
-          Validators.minLength(5),
-          Validators.pattern(/^(?!.*[,.;]).*$/),
-        ],
-      ],
+      detailAddress: ['', [Validators.required, Validators.minLength(5)]],
       isDefault: [false],
     });
 
@@ -283,14 +449,11 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
     if (this.addressForm.valid) {
       const formValue = this.addressForm.value;
 
-      // Build full address by combining street address + ward + district + province
-      const fullAddress = this.buildFullAddress(formValue);
-
       const request: CreateAddressRequest = {
         name: formValue.name,
         phoneNumber: formValue.phoneNumber,
         wardId: formValue.wardId,
-        detailAddress: fullAddress,
+        detailAddress: formValue.detailAddress, // Gửi địa chỉ chi tiết như user nhập (không nối chuỗi)
         isDefault: formValue.isDefault,
       };
 
@@ -302,43 +465,6 @@ export class CheckoutAddressComponent implements OnInit, OnChanges {
       });
       this.cdr.markForCheck();
     }
-  }
-
-  /**
-   * Build full address by combining street address + ward + district + province
-   * Example: "54 Bạch Đằng, Phường An Lợi Đông, Quận 2, Hồ Chí Minh"
-   */
-  private buildFullAddress(formValue: any): string {
-    const parts: string[] = [];
-
-    // 1. Add street address (số nhà, tên đường)
-    if (formValue.detailAddress) {
-      parts.push(formValue.detailAddress.trim());
-    }
-
-    // 2. Add ward name
-    const wardId = formValue.wardId;
-    const ward = this.wards.find(w => w.id === wardId);
-    if (ward) {
-      parts.push(ward.name);
-    }
-
-    // 3. Add district name
-    const districtId = formValue.district;
-    const district = this.districts.find(d => d.id === districtId);
-    if (district) {
-      parts.push(district.name);
-    }
-
-    // 4. Add province name
-    const provinceId = formValue.province;
-    const province = this.provinces.find(p => p.id === provinceId);
-    if (province) {
-      parts.push(province.name);
-    }
-
-    // Join all parts with ", "
-    return parts.join(', ');
   }
 
   /**

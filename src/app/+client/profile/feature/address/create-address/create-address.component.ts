@@ -536,15 +536,11 @@ export class CreateAddressComponent
           formValue.isDefault === true || formValue.isDefault === 'true';
       }
 
-      // Build full address by combining street address + ward + district + province
-      // Example: "54 Bạch Đằng, Phường An Lợi Đông, Quận 2, Hồ Chí Minh"
-      const fullAddress = this.buildFullAddress(formValue);
-
       const addressData: CreateAddressRequest = {
         name: formValue.name,
         phoneNumber: formValue.phoneNumber,
         wardId: formValue.wardId,
-        detailAddress: fullAddress, // Gửi địa chỉ đầy đủ (số nhà + phường + quận + tỉnh)
+        detailAddress: formValue.detailAddress, // Gửi địa chỉ chi tiết như user nhập (không nối chuỗi)
         isDefault: isDefault,
       };
       this.submitted.emit(addressData);
@@ -556,44 +552,6 @@ export class CreateAddressComponent
       });
       this.cdr.markForCheck();
     }
-  }
-
-  /**
-   * Build full address by combining street address + ward + district + province
-   * Example: "54 Bạch Đằng, Phường An Lợi Đông, Quận 2, Hồ Chí Minh"
-   * Only used when creating new address
-   */
-  private buildFullAddress(formValue: any): string {
-    const parts: string[] = [];
-
-    // 1. Add street address (số nhà, tên đường)
-    if (formValue.detailAddress) {
-      parts.push(formValue.detailAddress.trim());
-    }
-
-    // 2. Add ward name
-    const wardId = formValue.wardId;
-    const ward = this.wards.find(w => w.id === wardId);
-    if (ward) {
-      parts.push(ward.name);
-    }
-
-    // 3. Add district name
-    const districtId = formValue.district;
-    const district = this.districts.find(d => d.id === districtId);
-    if (district) {
-      parts.push(district.name);
-    }
-
-    // 4. Add province name
-    const provinceId = formValue.province;
-    const province = this.provinces.find(p => p.id === provinceId);
-    if (province) {
-      parts.push(province.name);
-    }
-
-    // Join all parts with ", "
-    return parts.join(', ');
   }
 
   /**
