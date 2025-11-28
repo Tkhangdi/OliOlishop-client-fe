@@ -1,5 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, interval } from 'rxjs';
 import { CartService } from '../../../+client/cart/data-access/api/cart.service';
 import { CartItem } from '../../../+client/cart/data-access/model/cart.model';
 import { AuthService } from '../../../+client/+auth/data-access/api/auth.service';
@@ -13,7 +13,10 @@ export class CartPreviewService {
   public isOpen$: Observable<boolean> = this.isOpenSubject.asObservable();
 
   cartItems = signal<CartItem[]>([]);
-  cartCount = computed(() => this.cartItems().length);
+  cartCount = computed(() => {
+    const items = this.cartItems();
+    return items.length;
+  });
 
   constructor(
     private cartService: CartService,
@@ -23,11 +26,23 @@ export class CartPreviewService {
   }
 
   private init(): void {
+    // Subscribe to user changes
     this.authService.currentUser$.subscribe(user => {
-      if (user) this.loadServerCart();
-      else this.loadLocalCart();
+      if (user) {
+        this.loadServerCart();
+      } else {
+        this.loadLocalCart();
+      }
     });
 
+    // Poll local cart every 500ms when not logged in (fallback for local storage changes)
+    interval(500).subscribe(() => {
+      if (!this.authService.getCurrentUser()) {
+        this.loadLocalCart();
+      }
+    });
+
+    // Also listen to storage events (for other tabs)
     window.addEventListener('storage', e => {
       if (
         e.key === this.cartService['LOCAL_CART_KEY'] &&
@@ -49,7 +64,8 @@ export class CartPreviewService {
   }
 
   private loadLocalCart(): void {
-    this.cartItems.set(this.cartService.getLocalCartItems());
+    const items = this.cartService.getLocalCartItems();
+    this.cartItems.set(items);
   }
 
   refreshCart(): void {

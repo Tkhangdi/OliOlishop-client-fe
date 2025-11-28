@@ -10,6 +10,8 @@
   (nzOnCancel)="closeModal()"
   [nzCentered]="true"
   [nzContent]="modalContent"
+  [nzMaskClosable]="false"
+  [nzKeyboard]="false"
 ></nz-modal>
 
 <ng-template #modalContent>
@@ -154,18 +156,44 @@
       </div>
 
       <!-- Detail Address -->
-      <div nz-form-item>
+      <div nz-form-item style="position: relative">
         <label nz-form-label>Địa chỉ chi tiết (số nhà, tên đường)</label>
         <input
+          #detailAddressInput
           nz-input
           type="text"
           placeholder="Ví dụ: 5 An Dương Vương"
           formControlName="detailAddress"
+          (blur)="closeAutocompleteDropdown()"
           [class.ant-input-status-error]="
             addressForm.get('detailAddress')?.invalid &&
             addressForm.get('detailAddress')?.touched
           "
         />
+        <!-- Google Maps Autocomplete Dropdown -->
+        <ng-container *ngIf="autocompletePredictions$ | async as predictions">
+          <ul
+            class="autocomplete-dropdown"
+            *ngIf="predictions.length > 0"
+            [style.display]="'block'"
+          >
+            <li
+              *ngFor="let prediction of predictions; let i = index"
+              class="autocomplete-item"
+              (pointerdown)="selectAutocompletePrediction(prediction)"
+            >
+              <div class="autocomplete-main">
+                {{ prediction.main_text || prediction.description }}
+              </div>
+              <div
+                class="autocomplete-secondary"
+                *ngIf="prediction.secondary_text"
+              >
+                {{ prediction.secondary_text }}
+              </div>
+            </li>
+          </ul>
+        </ng-container>
         <div
           *ngIf="
             addressForm.get('detailAddress')?.invalid &&

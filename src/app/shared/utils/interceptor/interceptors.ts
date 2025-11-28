@@ -21,6 +21,7 @@ import {
   BehaviorSubject,
   take,
   filter,
+  takeUntil,
 } from 'rxjs';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
@@ -34,6 +35,10 @@ export const REQUIRE_AUTH = new HttpContextToken<boolean>(() => true);
 
 // Subject để quản lý trạng thái refresh token (tránh gọi nhiều lần)
 const isRefreshing$ = new BehaviorSubject<boolean>(false);
+
+// Track retry attempts để tránh infinite retry
+const retryMap = new Map<string, number>();
+const MAX_RETRIES = 1;
 
 export const interceptors: HttpInterceptorFn = (
   req: HttpRequest<unknown>,
@@ -62,7 +67,7 @@ export const interceptors: HttpInterceptorFn = (
 
   runIf(showLoading, () => {});
 
-  return next(req).pipe(
+  let response$ = next(req).pipe(
     tap({
       next: response => {
         if (response.type === HttpEventType.Response) {
@@ -82,7 +87,15 @@ export const interceptors: HttpInterceptorFn = (
         }
       },
       finalize: () => runIf(showLoading, () => {}),
-    }),
+    })
+  );
+
+  // Chỉ cancel non-auth requests khi logout
+  if (!req.url.includes('/auth')) {
+    response$ = response$.pipe(takeUntil(authService.logoutSignal));
+  }
+
+  return response$.pipe(
     catchError(
       (error: HttpErrorResponse, _: Observable<HttpEvent<unknown>>) => {
         const apiError = error.error as ApiResponse<unknown> | Blob | null;
@@ -112,8 +125,26 @@ export const interceptors: HttpInterceptorFn = (
           // Nếu là refresh endpoint, logout ngay
           if (req.url.includes('/auth/refresh')) {
             isRefreshing$.next(false);
+            // Clear token, emit null cho currentUser$ và redirect
             localStorage.removeItem('client_access_token');
             localStorage.removeItem('client_refresh_token');
+            authService.currentUserSubject$.next(null);
+            // Complete và reset logoutSignal
+            authService.logoutSignal.complete();
+            authService.logoutSignal.next();
+            router.navigate(['/auth/login']);
+            return EMPTY;
+          }
+
+          // Nếu là logout endpoint, không cần retry - chỉ redirect
+          if (req.url.includes('/auth/logout')) {
+            isRefreshing$.next(false);
+            localStorage.removeItem('client_access_token');
+            localStorage.removeItem('client_refresh_token');
+            authService.currentUserSubject$.next(null);
+            // Complete và reset logoutSignal
+            authService.logoutSignal.complete();
+            authService.logoutSignal.next();
             router.navigate(['/auth/login']);
             return EMPTY;
           }
@@ -134,6 +165,21 @@ export const interceptors: HttpInterceptorFn = (
 
           // Các endpoint khác bị 401, thử refresh token
           if (true) {
+            // Check retry limit - nếu vượt quá thì logout ngay
+            const retryCount = retryMap.get(req.url) || 0;
+            if (retryCount >= MAX_RETRIES) {
+              // Logout ngay nếu quá hạn retry
+              isRefreshing$.next(false);
+              localStorage.removeItem('client_access_token');
+              localStorage.removeItem('client_refresh_token');
+              authService.currentUserSubject$.next(null);
+              authService.logoutSignal.complete();
+              authService.logoutSignal.next();
+              retryMap.delete(req.url);
+              router.navigate(['/auth/login']);
+              return EMPTY;
+            }
+
             // Nếu đã có request refresh đang chạy, đợi nó hoàn tất trước khi retry
             if (!isRefreshing$.value) {
               isRefreshing$.next(true);
@@ -155,9 +201,14 @@ export const interceptors: HttpInterceptorFn = (
                 }),
                 catchError(refreshError => {
                   isRefreshing$.next(false);
-                  // Refresh token failed, clear storage và redirect
+                  // Refresh token failed - clear storage, emit null và redirect
                   localStorage.removeItem('client_access_token');
                   localStorage.removeItem('client_refresh_token');
+                  authService.currentUserSubject$.next(null);
+                  // Complete và reset logoutSignal
+                  authService.logoutSignal.complete();
+                  authService.logoutSignal.next();
+                  retryMap.delete(req.url);
                   router.navigate(['/auth/login']);
                   return EMPTY;
                 })
@@ -179,7 +230,23 @@ export const interceptors: HttpInterceptorFn = (
                 }),
                 catchError(retryError => {
                   isRefreshing$.next(false);
-                  router.navigate(['/auth/login']);
+                  // Increment retry counter
+                  const currentRetry = retryMap.get(req.url) || 0;
+                  retryMap.set(req.url, currentRetry + 1);
+
+                  // Logout nếu quá hạn
+                  if ((retryMap.get(req.url) || 0) >= MAX_RETRIES) {
+                    localStorage.removeItem('client_access_token');
+                    localStorage.removeItem('client_refresh_token');
+                    authService.currentUserSubject$.next(null);
+                    authService.logoutSignal.complete();
+                    authService.logoutSignal.next();
+                    retryMap.delete(req.url);
+                    router.navigate(['/auth/login']);
+                    return EMPTY;
+                  }
+
+                  // Retry lại một lần nữa
                   return EMPTY;
                 })
               );

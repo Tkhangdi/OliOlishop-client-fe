@@ -23,7 +23,6 @@ export class OrderService {
       })
       .pipe(
         catchError(error => {
-          console.error('Error fetching order statuses:', error);
           return throwError(() => error);
         })
       );
@@ -55,15 +54,12 @@ export class OrderService {
       }
     }
 
-    console.log('Calling API:', url);
-
     return this.http
       .get<ApiResponse<OrderListResult>>(url, {
         context: new HttpContext().set(REQUIRE_AUTH, true),
       })
       .pipe(
         catchError(error => {
-          console.error('Error fetching orders:', error);
           return throwError(() => error);
         })
       );
@@ -89,7 +85,6 @@ export class OrderService {
       })
       .pipe(
         catchError(error => {
-          console.error('Error canceling order:', error);
           return throwError(() => error);
         })
       );
@@ -106,7 +101,6 @@ export class OrderService {
       })
       .pipe(
         catchError(error => {
-          console.error('Error fetching order by id:', error);
           return throwError(() => error);
         })
       );
@@ -127,7 +121,6 @@ export class OrderService {
       )
       .pipe(
         catchError(error => {
-          console.error('Error confirming received:', error);
           return throwError(() => error);
         })
       );
@@ -147,7 +140,6 @@ export class OrderService {
     },
     files?: File[]
   ): Observable<ApiResponse<any>> {
-    // Gửi payload dưới dạng 1 field 'request' chứa Blob JSON (giống Postman: upload file JSON)
     const formData = new FormData();
 
     const payload = {
@@ -157,26 +149,23 @@ export class OrderService {
       comment: ratingData.comment,
     };
 
-    // Thêm field 'request' dưới dạng Blob JSON (tạo file JSON ảo từ payload)
+    // Thêm field 'request' dưới dạng Blob JSON
     const requestBlob = new Blob([JSON.stringify(payload)], {
       type: 'application/json',
     });
     formData.append('request', requestBlob, 'ratingRequest.json');
 
-    console.log(
-      '=== createRating (FormData with request as JSON Blob File) ==='
-    );
-    console.log('request payload:', payload);
-
-    // Thêm files - chỉ append nếu có file thực sự
+    // Luôn append files - chỉ append file nếu có, nếu không thì append empty blob để backend đủ field
     if (files && files.length > 0) {
-      console.log('Adding files:', files.length);
       files.forEach((file, index) => {
         formData.append('files', file);
-        console.log(`File ${index}:`, file.name, 'size:', file.size);
       });
     } else {
-      console.log('No files to add');
+      // Append một empty blob để đảm bảo field 'files' tồn tại trong FormData
+      formData.append(
+        'files',
+        new Blob([], { type: 'application/octet-stream' })
+      );
     }
 
     return this.http
@@ -185,7 +174,6 @@ export class OrderService {
       })
       .pipe(
         catchError(error => {
-          console.error('Error creating rating:', error);
           return throwError(() => error);
         })
       );
