@@ -235,6 +235,14 @@ export class CartPreviewComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Check maximum quantity per item (20)
+    if (quantity > 20) {
+      this.message.error('Tối đa 20 sản phẩm cho một mặt hàng');
+      item.quantity = 20;
+      this.cdr.markForCheck();
+      return;
+    }
+
     const isLoggedIn = this.authService.isAuthenticated();
     const cartItemId = item.cartItemId || item.id;
     // Get old quantity from map

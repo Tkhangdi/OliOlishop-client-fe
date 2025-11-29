@@ -236,7 +236,7 @@
           <div class="delivery-info">
             <p class="label">Dự kiến giao hàng:</p>
             <p class="date">
-              {{ expectedDeliveryTime | date: 'dd/MM/yyyy HH:mm' }}
+              {{ expectedDeliveryTime | date: 'dd/MM/yyyy' }}
             </p>
           </div>
 
@@ -247,14 +247,16 @@
               nzSize="large"
               class="btn-place-order"
               (click)="placeOrder()"
+              [disabled]="isPlacingOrder || loading"
             >
-              Đặt hàng
+              {{ isPlacingOrder ? 'Đang xử lý...' : 'Đặt hàng' }}
             </button>
             <button
               nz-button
               nzSize="large"
               class="btn-back"
               (click)="backToCart()"
+              [disabled]="isPlacingOrder || loading"
             >
               Quay lại giỏ hàng
             </button>

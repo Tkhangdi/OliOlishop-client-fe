@@ -262,6 +262,12 @@ export class OrderManagementComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.result) {
             this.orders = response.result.content || [];
+            // Sắp xếp theo thời gian update (giảm dần - mới nhất trước)
+            this.orders.sort((a, b) => {
+              const dateA = new Date(a.updateDate || a.createDate).getTime();
+              const dateB = new Date(b.updateDate || b.createDate).getTime();
+              return dateB - dateA; // Giảm dần
+            });
             this.totalElements = response.result.totalElements;
             this.currentPage = response.result.page;
             this.pageSize = response.result.size;

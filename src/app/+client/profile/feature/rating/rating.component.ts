@@ -181,7 +181,7 @@ export class RatingComponent implements OnInit {
     this.isSubmitting = true;
     this.spinnerService.show();
 
-    // Call API to submit rating - luôn gửi files (null nếu không có)
+    // Call API to submit rating - gửi files (chỉ gửi nếu có file)
     this.orderService
       .createRating(ratingData, files.length > 0 ? files : undefined)
       .subscribe({

@@ -76,6 +76,7 @@ import { ProductService } from '../../product/data-access/api/product.service';
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
   loading = false;
+  isPlacingOrder = false; // Prevent multiple click submissions
   items: CheckoutItemResponse[] = [];
   selectedAddress: Address | null = null;
   selectedVoucher: Voucher | null = null;
@@ -248,6 +249,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // If selecting a voucher, validate it
+    if (voucher) {
+      const validationError = this.validateVoucher(voucher);
+      if (validationError) {
+        this.message.error(validationError);
+        return;
+      }
+    }
+
     this.selectedVoucher = voucher;
     this.showVoucherList = false;
 
@@ -261,6 +271,32 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   compareVouchers(a: Voucher, b: Voucher): boolean {
     return a && b ? a.id === b.id : a === b;
+  }
+
+  /**
+   * Validate voucher: check quantity and expiry date
+   */
+  private validateVoucher(voucher: Voucher): string | null {
+    if (!voucher) {
+      return null;
+    }
+
+    // Check if voucher has quantity left
+    if (voucher.amount <= 0) {
+      return 'Voucher này đã hết số lượng';
+    }
+
+    // Check if voucher has expired
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const endDate = new Date(voucher.endDate);
+    endDate.setHours(0, 0, 0, 0);
+
+    if (today > endDate) {
+      return 'Voucher này đã hết hạn';
+    }
+
+    return null;
   }
 
   /**
@@ -421,6 +457,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   placeOrder(): void {
+    // Prevent multiple submissions
+    if (this.isPlacingOrder) {
+      return;
+    }
+
     // Validate required fields
     if (!this.selectedAddress) {
       this.modal.error({
@@ -442,6 +483,19 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Validate selected voucher if it exists (check if it's still valid)
+    if (this.selectedVoucher) {
+      const validationError = this.validateVoucher(this.selectedVoucher);
+      if (validationError) {
+        this.message.error(validationError);
+        return;
+      }
+    }
+
+    // Mark as placing order to prevent multiple submissions
+    this.isPlacingOrder = true;
+    this.cdr.markForCheck();
+
     // Step 1: Check stock availability for all items (similar to cart-preview logic)
     this.checkStockAndPlaceOrder();
   }
@@ -461,6 +515,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         // All items checked
         if (outOfStockItems.length > 0) {
           this.loading = false;
+          this.isPlacingOrder = false;
           // this.message.error('Một số sản phẩm đã hết hàng');
           this.showOutOfStockMessage(outOfStockItems);
           this.cdr.markForCheck();
@@ -599,14 +654,63 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             // Get payment URL
             this.getPaymentUrl(orderId);
           } else {
-            this.message.error('Lỗi khi tạo đơn hàng');
+            // Check if error is due to voucher expiration or out of stock
+            const errorMessage = response.message?.toLowerCase() || '';
+            if (
+              errorMessage.includes('voucher') ||
+              errorMessage.includes('expired') ||
+              errorMessage.includes('hết')
+            ) {
+              // Re-validate voucher to give specific message
+              if (this.selectedVoucher) {
+                const validationError = this.validateVoucher(
+                  this.selectedVoucher
+                );
+                if (validationError) {
+                  this.message.error(validationError);
+                } else {
+                  this.message.error('Voucher hết hạn hoặc không hợp lệ');
+                }
+              } else {
+                this.message.error('Lỗi khi tạo đơn hàng');
+              }
+            } else {
+              this.message.error('Lỗi khi tạo đơn hàng');
+            }
             this.loading = false;
+            this.isPlacingOrder = false;
             this.cdr.markForCheck();
           }
         },
         error: error => {
-          this.message.error('Lỗi khi tạo đơn hàng');
+          // Check if error is due to voucher expiration or out of stock
+          const errorMessage =
+            error?.error?.message?.toLowerCase() ||
+            error?.message?.toLowerCase() ||
+            '';
+          if (
+            errorMessage.includes('voucher') ||
+            errorMessage.includes('expired') ||
+            errorMessage.includes('hết')
+          ) {
+            // Re-validate voucher to give specific message
+            if (this.selectedVoucher) {
+              const validationError = this.validateVoucher(
+                this.selectedVoucher
+              );
+              if (validationError) {
+                this.message.error(validationError);
+              } else {
+                this.message.error('Voucher hết hạn hoặc không hợp lệ');
+              }
+            } else {
+              this.message.error('Lỗi khi tạo đơn hàng');
+            }
+          } else {
+            this.message.error('Lỗi khi tạo đơn hàng');
+          }
           this.loading = false;
+          this.isPlacingOrder = false;
           this.cdr.markForCheck();
         },
       });
