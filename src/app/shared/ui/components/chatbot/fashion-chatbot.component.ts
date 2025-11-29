@@ -138,11 +138,9 @@ export class FashionChatbotComponent
     };
   }
 
-  // CHÌA KHÓA: Markdown → HTML an toàn
   toHtml(text: string): SafeHtml {
     if (!text) return '';
 
-    // Backend của bạn đang trả HTML → dùng trực tiếp
     return this.sanitizer.bypassSecurityTrustHtml(text);
   }
 
@@ -150,7 +148,6 @@ export class FashionChatbotComponent
     const messageText = this.inputMessage.trim();
     if (!messageText || this.isLoading()) return;
 
-    // Thêm tin nhắn người dùng
     this.messages.update(msgs => [
       ...msgs,
       {
@@ -164,7 +161,6 @@ export class FashionChatbotComponent
     this.inputMessage = '';
     this.isLoading.set(true);
     setTimeout(() => this.scrollToBottom(), 100);
-    // Tạo typing indicator
     this.messages.update(msgs => [
       ...msgs,
       {
@@ -176,13 +172,11 @@ export class FashionChatbotComponent
       },
     ]);
 
-    // GỌI API – tự động tạo session nếu chưa có
     this.chatService
       .postChatMessage(messageText, this.sessionId())
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: response => {
-          // Scroll xuống cuối ngay lập tức
           setTimeout(() => this.scrollToBottom(), 100);
           this.messages.update(msgs => msgs.filter(m => m.type !== 'typing'));
           if (response?.session_id) this.sessionId.set(response.session_id);

@@ -1,8 +1,6 @@
 @if (isOpen) {
   <div class="olioli-chatbot-container open">
-    <!-- THÊM CLASS NÀY -->
     <div class="olioli-chatbot">
-      <!-- Header -->
       <div class="chat-header">
         <span class="chat-title">Trợ lí AI Olioli Shop</span>
         <div class="chat-actions">
@@ -19,11 +17,9 @@
         </div>
       </div>
 
-      <!-- Messages -->
       <div class="messages" #messagesContainer>
         @for (msg of messages(); track msg.date.getTime()) {
           <div class="message" [class.reply]="msg.reply">
-            <!-- Avatar + Tail (đuôi bong bóng) -->
             <div class="avatar-wrapper" [class.reply]="msg.reply">
               <img
                 [src]="msg.user.avatar"
@@ -35,7 +31,6 @@
               <div class="bubble-tail"></div>
             </div>
 
-            <!-- Bubble -->
             <div class="bubble" [class.reply]="msg.reply">
               <div class="sender">{{ msg.user.name }}</div>
               <div class="content" [innerHTML]="toHtml(msg.text)"></div>
@@ -45,7 +40,6 @@
         }
       </div>
 
-      <!-- Input -->
       <div class="chat-input">
         <input
           type="text"
