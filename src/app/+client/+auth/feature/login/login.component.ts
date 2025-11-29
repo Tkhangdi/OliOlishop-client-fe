@@ -117,7 +117,7 @@ export class LoginComponent implements OnInit {
 
           // Kiểm tra status code 401 (mật khẩu sai)
           if (error.status === 401) {
-            this.message.error('Mật khẩu không đúng!');
+            this.message.error('Tên đăng nhập hoặc mật khẩu không đúng!');
             return;
           }
 

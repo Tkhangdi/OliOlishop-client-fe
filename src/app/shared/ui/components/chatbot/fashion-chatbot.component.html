@@ -1,45 +1,67 @@
 @if (isOpen) {
-  <nb-chat size="medium">
-    <ng-template
-      nbChatTitle
-      [context]="{ text: 'Trợ lí AI Olioli Shop' }"
-      let-data
-    >
+  <div class="olioli-chatbot-container open">
+    <!-- THÊM CLASS NÀY -->
+    <div class="olioli-chatbot">
+      <!-- Header -->
       <div class="chat-header">
-        <span class="chat-title">{{ data.text }}</span>
+        <span class="chat-title">Trợ lí AI Olioli Shop</span>
         <div class="chat-actions">
           <button
-            nbButton
-            size="small"
-            status="info"
-            class="btn-new-chat"
+            class="btn-reset"
             (click)="resetChat()"
+            title="Tạo cuộc trò chuyện mới"
           >
             <span nz-icon nzType="reload" nzTheme="outline"></span>
           </button>
-          <button
-            nbButton
-            size="small"
-            status="danger"
-            class="btn-close"
-            (click)="close()"
-          >
+          <button class="btn-close" (click)="close()" title="Đóng">
             <span nz-icon nzType="close" nzTheme="outline"></span>
           </button>
         </div>
       </div>
-    </ng-template>
 
-    <nb-chat-message
-      *ngFor="let msg of messages()"
-      [reply]="msg.reply"
-      [sender]="msg.user.name"
-      [date]="msg.date"
-      [avatar]="msg.user.avatar"
-      [message]="msg.text"
-    >
-    </nb-chat-message>
+      <!-- Messages -->
+      <div class="messages" #messagesContainer>
+        @for (msg of messages(); track msg.date.getTime()) {
+          <div class="message" [class.reply]="msg.reply">
+            <!-- Avatar + Tail (đuôi bong bóng) -->
+            <div class="avatar-wrapper" [class.reply]="msg.reply">
+              <img
+                [src]="msg.user.avatar"
+                width="30px"
+                height="30px"
+                class="avatar"
+                alt="avatar"
+              />
+              <div class="bubble-tail"></div>
+            </div>
 
-    <nb-chat-form (send)="sendMessage($event)"> </nb-chat-form>
-  </nb-chat>
+            <!-- Bubble -->
+            <div class="bubble" [class.reply]="msg.reply">
+              <div class="sender">{{ msg.user.name }}</div>
+              <div class="content" [innerHTML]="toHtml(msg.text)"></div>
+              <div class="time">{{ msg.date | date: 'HH:mm' }}</div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input">
+        <input
+          type="text"
+          placeholder="Nhập tin nhắn..."
+          [(ngModel)]="inputMessage"
+          (keydown.enter)="sendMessage()"
+          [disabled]="isLoading()"
+          autofocus
+        />
+        <button
+          (click)="sendMessage()"
+          [disabled]="isLoading() || !inputMessage"
+        >
+          <span nz-icon nzType="send" nzTheme="outline"></span>
+        </button>
+      </div>
+    </div>
+  </div>
 }

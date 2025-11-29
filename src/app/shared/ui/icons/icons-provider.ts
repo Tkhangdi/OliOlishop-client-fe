@@ -50,9 +50,11 @@ import {
   ShoppingOutline,
   CameraOutline,
   MessageOutline,
+  SendOutline,
 } from '@ant-design/icons-angular/icons';
 
 export const icons = [
+  SendOutline,
   MessageOutline,
   EyeInvisibleOutline,
   MedicineBoxOutline,
