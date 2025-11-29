@@ -1,20 +1,21 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   signal,
-  ChangeDetectionStrategy,
   inject,
-  OnInit,
-  ChangeDetectorRef,
   Input,
   Output,
   EventEmitter,
+  OnInit,
   OnChanges,
   SimpleChanges,
-  HostBinding,
+  ElementRef,
+  ViewChild,
+  AfterViewChecked,
 } from '@angular/core';
-import { NbChatModule, NbLayoutModule } from '@nebular/theme';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { finalize } from 'rxjs/operators';
 import { FashionChatService } from '../../../data-access/api/fashion-chat.service';
 import {
@@ -26,66 +27,77 @@ interface NebularMessage {
   text: string;
   date: Date;
   reply: boolean;
-  user: {
-    name: string;
-    avatar: string;
-  };
+  user: { name: string; avatar: string };
   type?: string;
 }
 
 @Component({
   selector: 'app-fashion-chatbot',
   standalone: true,
-  imports: [NbChatModule, CommonModule, NbLayoutModule, NzIconModule],
+  imports: [CommonModule, FormsModule, NzIconModule],
   templateUrl: './fashion-chatbot.component.html',
   styleUrls: ['./fashion-chatbot.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FashionChatbotComponent implements OnInit, OnChanges {
+export class FashionChatbotComponent
+  implements OnInit, OnChanges, AfterViewChecked
+{
+  @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
   private chatService = inject(FashionChatService);
-  private cdr = inject(ChangeDetectorRef);
+  private sanitizer = inject(DomSanitizer);
 
-  @Input() isOpen: boolean = false;
+  @Input() isOpen = false;
   @Output() onClose = new EventEmitter<void>();
 
-  @HostBinding('style.pointer-events') get pointerEvents() {
-    return this.isOpen ? 'auto' : 'none';
-  }
-
-  @HostBinding('style.visibility') get visibility() {
-    return this.isOpen ? 'visible' : 'hidden';
-  }
-
   messages = signal<NebularMessage[]>([]);
-  isLoading = signal<boolean>(false);
+  isLoading = signal(false);
+  inputMessage = '';
   sessionId = signal<string>('');
   private hasLoadedHistory = false;
 
-  private readonly BOT_AVATAR = 'https://i.imgur.com/1QYrZ5G.png';
-  private readonly USER_AVATAR = 'https://i.imgur.com/73hZDYK.png';
+  private readonly BOT_AVATAR =
+    'https://i.pinimg.com/1200x/6e/44/49/6e4449e11fd3dacad45b2ff73bb2668d.jpg';
+  private readonly USER_AVATAR =
+    'https://i.pinimg.com/1200x/d2/25/07/d2250772dc3221bfe9ed14d1d4cf0ec7.jpg';
 
   ngOnInit() {}
-
+  ngAfterViewChecked() {
+    this.scrollToBottom();
+  }
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['isOpen'] && this.isOpen && !this.hasLoadedHistory) {
+    if (changes['isOpen']?.currentValue && this.isOpen) {
       this.hasLoadedHistory = true;
       this.loadChatHistory();
+
+      setTimeout(() => this.scrollToBottom(), 300);
     }
   }
 
+  private scrollToBottom(): void {
+    if (!this.messagesContainer) return;
+
+    const element = this.messagesContainer.nativeElement;
+    const isScrolledToBottom =
+      element.scrollHeight - element.clientHeight <= element.scrollTop + 50;
+
+    if (isScrolledToBottom || this.isLoading()) {
+      setTimeout(() => {
+        element.scrollTo({
+          top: element.scrollHeight,
+          behavior: 'smooth',
+        });
+      }, 100);
+    }
+  }
   close() {
     this.onClose.emit();
   }
 
   private loadChatHistory() {
     this.isLoading.set(true);
-
     this.chatService.getChatHistory().subscribe({
       next: (response: ChatSession) => {
-        this.sessionId.set(response?.session_id);
-
+        this.sessionId.set(response?.session_id || '');
         const hasHistory = !!response?.history?.length;
-
         if (hasHistory) {
           const nebularMessages = response.history.map(msg =>
             this.convertToNebularMessage(msg)
@@ -94,10 +106,8 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
         } else {
           this.showWelcomeMessage();
         }
-
         this.isLoading.set(false);
       },
-
       error: () => {
         this.showWelcomeMessage();
         this.isLoading.set(false);
@@ -108,13 +118,10 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
   private showWelcomeMessage() {
     this.messages.set([
       {
-        text: 'Xin chào! Tôi là trợ lý AI của Olioli Shop. Hãy mô tả sản phẩm bạn cần tìm, tôi sẽ giúp bạn! 😊',
+        text: 'Xin chào! Tôi là trợ lý AI của Olioli Shop. Hãy mô tả sản phẩm bạn cần tìm, tôi sẽ giúp bạn!',
         date: new Date(),
         reply: false,
-        user: {
-          name: 'Trợ lý AI',
-          avatar: this.BOT_AVATAR,
-        },
+        user: { name: 'Trợ lý AI', avatar: this.BOT_AVATAR },
       },
     ]);
   }
@@ -131,73 +138,71 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
     };
   }
 
-  sendMessage(event: any) {
-    const messageText = event.message?.trim();
+  toHtml(text: string): SafeHtml {
+    if (!text) return '';
 
-    if (!messageText || this.isLoading()) {
-      return;
-    }
+    return this.sanitizer.bypassSecurityTrustHtml(text);
+  }
 
-    const userMessage: NebularMessage = {
-      text: messageText,
-      date: new Date(),
-      reply: true,
-      user: {
-        name: 'Bạn',
-        avatar: this.USER_AVATAR,
+  sendMessage() {
+    const messageText = this.inputMessage.trim();
+    if (!messageText || this.isLoading()) return;
+
+    this.messages.update(msgs => [
+      ...msgs,
+      {
+        text: messageText,
+        date: new Date(),
+        reply: true,
+        user: { name: 'Bạn', avatar: this.USER_AVATAR },
       },
-    };
+    ]);
 
-    this.messages.update(msgs => [...msgs, userMessage]);
-    this.cdr.markForCheck();
+    this.inputMessage = '';
     this.isLoading.set(true);
-    const typingMessage: NebularMessage = {
-      text: 'Đang tìm kiếm...',
-      date: new Date(),
-      reply: false,
-      type: 'typing',
-      user: {
-        name: 'Trợ lý AI',
-        avatar: this.BOT_AVATAR,
+    setTimeout(() => this.scrollToBottom(), 100);
+    this.messages.update(msgs => [
+      ...msgs,
+      {
+        text: 'Đang tìm kiếm...',
+        date: new Date(),
+        reply: false,
+        type: 'typing',
+        user: { name: 'Trợ lý AI', avatar: this.BOT_AVATAR },
       },
-    };
-    this.messages.update(msgs => [...msgs, typingMessage]);
-    this.cdr.markForCheck();
+    ]);
+
     this.chatService
       .postChatMessage(messageText, this.sessionId())
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: response => {
+          setTimeout(() => this.scrollToBottom(), 100);
           this.messages.update(msgs => msgs.filter(m => m.type !== 'typing'));
-
-          if (response && response?.assistant_message) {
-            const assistantMessage: NebularMessage = {
-              text: response.assistant_message,
+          if (response?.session_id) this.sessionId.set(response.session_id);
+          if (response?.assistant_message) {
+            this.messages.update(msgs => [
+              ...msgs,
+              {
+                text: response.assistant_message,
+                date: new Date(),
+                reply: false,
+                user: { name: 'Trợ lý AI', avatar: this.BOT_AVATAR },
+              },
+            ]);
+          }
+        },
+        error: () => {
+          this.messages.update(msgs => msgs.filter(m => m.type !== 'typing'));
+          this.messages.update(msgs => [
+            ...msgs,
+            {
+              text: 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại sau!',
               date: new Date(),
               reply: false,
-              user: {
-                name: 'Trợ lý AI',
-                avatar: this.BOT_AVATAR,
-              },
-            };
-            this.messages.update(msgs => [...msgs, assistantMessage]);
-          }
-          this.cdr.markForCheck();
-        },
-        error: error => {
-          this.messages.update(msgs => msgs.filter(m => m.type !== 'typing'));
-
-          const errorMessage: NebularMessage = {
-            text: 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại sau! 😔',
-            date: new Date(),
-            reply: false,
-            user: {
-              name: 'Trợ lý AI',
-              avatar: this.BOT_AVATAR,
+              user: { name: 'Trợ lý AI', avatar: this.BOT_AVATAR },
             },
-          };
-          this.messages.update(msgs => [...msgs, errorMessage]);
-          this.cdr.markForCheck();
+          ]);
         },
       });
   }
@@ -206,7 +211,7 @@ export class FashionChatbotComponent implements OnInit, OnChanges {
     this.showWelcomeMessage();
     this.chatService.postNewChatSesssion().subscribe({
       next: response => {
-        if (response) {
+        if (response?.session_id) {
           this.sessionId.set(response.session_id);
         }
       },
