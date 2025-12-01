@@ -65,17 +65,30 @@
           [class.active]="isActive('/profile/orders')"
           (click)="navigateTo('/profile/orders')"
         >
-          <span class="icon">
-            <i nz-icon nzType="shopping" nzTheme="outline"></i>
-          </span>
-          Đơn Mua
+          <div class="menu-item">
+            <span class="icon">
+              <i nz-icon nzType="shopping" nzTheme="outline"></i>
+            </span>
+            Đơn Mua
+          </div>
         </li>
 
-        <li>
-          <span class="icon">
-            <i nz-icon nzType="gift" nzTheme="outline"></i>
-          </span>
-          Kho Voucher
+        <li (click)="showComingSoon('Kho Voucher')">
+          <div class="menu-item">
+            <span class="icon">
+              <i nz-icon nzType="gift" nzTheme="outline"></i>
+            </span>
+            Kho Voucher
+          </div>
+        </li>
+
+        <li (click)="showComingSoon('Chính Sách')">
+          <div class="menu-item">
+            <span class="icon">
+              <i nz-icon nzType="file-text" nzTheme="outline"></i>
+            </span>
+            Chính Sách
+          </div>
         </li>
 
         <!-- <li>

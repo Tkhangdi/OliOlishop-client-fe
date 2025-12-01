@@ -97,11 +97,16 @@
 
           &.active {
             color: #ff6b35;
-            font-weight: 600;
 
             .icon {
               color: #ff6b35;
             }
+          }
+
+          .menu-item {
+            display: flex;
+            align-items: center;
+            width: 100%;
           }
 
           &.has-submenu {
@@ -136,7 +141,6 @@
 
                 &.active {
                   color: #ff6b35;
-                  font-weight: 500;
                 }
               }
             }
