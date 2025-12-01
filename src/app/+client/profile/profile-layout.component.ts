@@ -13,6 +13,7 @@ import { AuthService } from '../+auth/data-access/api/auth.service';
 import { ProfileService } from './data-access/api/profile.service';
 import { environment } from '../../../environments/environment';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-profile-layout',
@@ -25,6 +26,7 @@ export class ProfileLayoutComponent implements OnInit {
   private authService = inject(AuthService);
   private profileService = inject(ProfileService);
   private cdr = inject(ChangeDetectorRef);
+  private message = inject(NzMessageService);
 
   openMenu: string | null = 'account'; // Mặc định mở "Tài Khoản Của Tôi"
   currentUser = signal<any>(null);
@@ -109,5 +111,9 @@ export class ProfileLayoutComponent implements OnInit {
 
   navigateTo(route: string): void {
     this.router.navigate([route]);
+  }
+
+  showComingSoon(featureName: string): void {
+    this.message.info(`${featureName} - Chức năng đang được phát triển`);
   }
 }
