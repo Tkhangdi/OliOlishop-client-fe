@@ -293,7 +293,10 @@
       <div class="specifications">
         <div class="spec-row" *ngFor="let attr of productDetail.desAttrs">
           <span class="spec-label">{{ attr.name }}</span>
-          <span class="spec-value">{{ attr.value }}</span>
+          <span
+            class="spec-value"
+            [innerHTML]="sanitizeHtml(attr.value)"
+          ></span>
         </div>
       </div>
     </nz-card>

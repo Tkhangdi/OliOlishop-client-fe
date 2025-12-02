@@ -8,6 +8,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NzBreadCrumbModule } from 'ng-zorro-antd/breadcrumb';
 import { NzImageModule } from 'ng-zorro-antd/image';
 import { NzRateModule } from 'ng-zorro-antd/rate';
@@ -87,7 +88,8 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
     private productService: ProductService,
     private cartService: CartService,
     private cartPreviewService: CartPreviewService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {
@@ -606,5 +608,9 @@ export class ShowDetailsProductComponent implements OnInit, OnDestroy {
       // Navigate with categoryId as query param
       this.router.navigate(['/category'], { queryParams: { categoryId } });
     }
+  }
+
+  sanitizeHtml(html: string): SafeHtml {
+    return this.sanitizer.sanitize(1, html) || '';
   }
 }
