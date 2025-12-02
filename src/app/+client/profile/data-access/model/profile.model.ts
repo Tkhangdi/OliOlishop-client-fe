@@ -1,4 +1,5 @@
 export interface ProfileInfo {
+  id: string;
   username: string;
   email: string;
   phoneNumber: string;
@@ -10,4 +11,5 @@ export interface ProfileInfo {
     loyaltyPoints: number | null;
     image: string | null;
   };
+  status: string;
 }
