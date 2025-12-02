@@ -13,6 +13,7 @@ import { AuthService } from '../../../+auth/data-access/api/auth.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { SpinnerService } from '../../../../shared/data-access/service/spinner.service';
 import { environment } from '../../../../../environments/environment';
+import { timeout } from 'rxjs/operators';
 
 @Component({
   selector: 'app-profile-information',
@@ -38,6 +39,7 @@ export class ProfileInformationComponent implements OnInit {
     name: '',
     gender: '',
     dob: '',
+    phoneNumber: '',
   };
 
   ngOnInit(): void {
@@ -57,6 +59,7 @@ export class ProfileInformationComponent implements OnInit {
             name: customer.name || '',
             gender: customer.gender || '',
             dob: customer.dob ? this.formatDateForInput(customer.dob) : '',
+            phoneNumber: response.result.phoneNumber || '',
           };
         } else {
           this.message.error('Không thể tải thông tin hồ sơ');
@@ -112,7 +115,8 @@ export class ProfileInformationComponent implements OnInit {
     if (
       !this.customerInfo.name ||
       !this.customerInfo.gender ||
-      !this.customerInfo.dob
+      !this.customerInfo.dob ||
+      !this.customerInfo.phoneNumber
     ) {
       this.message.error('Vui lòng điền đầy đủ thông tin bắt buộc');
       return;
@@ -121,6 +125,14 @@ export class ProfileInformationComponent implements OnInit {
     // Validate name: không được chứa ký tự số
     if (!/^[a-zA-ZÀ-ỿ\s]+$/.test(this.customerInfo.name)) {
       this.message.error('Tên không được chứa ký tự số hoặc ký tự đặc biệt');
+      return;
+    }
+
+    // Validate phone number: phải là số Việt Nam (10-11 chữ số, bắt đầu bằng 0)
+    if (!/^0\d{9,10}$/.test(this.customerInfo.phoneNumber)) {
+      this.message.error(
+        'Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại Việt Nam (bắt đầu bằng 0)'
+      );
       return;
     }
 
@@ -153,7 +165,7 @@ export class ProfileInformationComponent implements OnInit {
       name: this.customerInfo.name,
       gender: this.customerInfo.gender,
       dob: this.customerInfo.dob,
-      phoneNumber: this.profileData()?.phoneNumber || '',
+      phoneNumber: this.customerInfo.phoneNumber,
     };
 
     formData.append(
@@ -169,37 +181,58 @@ export class ProfileInformationComponent implements OnInit {
       formData.append('file', new Blob(), 'null');
     }
 
-    this.profileService.updateProfile(formData).subscribe({
-      next: (response: any) => {
-        if (response.code === 1000) {
-          this.message.success('Cập nhật thông tin thành công!');
-          this.selectedFile = null; // Clear selected file
-          this.previewImageUrl.set(null); // Clear preview
-          // Update avatar in AuthService so all components re-render
-          if (response.result?.customerResponse?.image) {
-            this.authService.updateCurrentUser({
-              image: response.result.customerResponse.image,
-            });
+    this.profileService
+      .updateProfile(formData)
+      .pipe(
+        timeout(30000) // 30 second timeout
+      )
+      .subscribe({
+        next: (response: any) => {
+          if (response.code === 1000) {
+            this.message.success('Cập nhật thông tin thành công!');
+            this.selectedFile = null; // Clear selected file
+            this.previewImageUrl.set(null); // Clear preview
+            // Update avatar in AuthService so all components re-render
+            if (response.result?.customerResponse?.image) {
+              this.authService.updateCurrentUser({
+                image: response.result.customerResponse.image,
+              });
+            }
+            this.loadProfile(); // Reload profile
+          } else {
+            // Show error message from backend
+            this.message.error(response.message || 'Cập nhật thất bại');
           }
-          this.loadProfile(); // Reload profile
-        } else {
-          // Show error message from backend
-          this.message.error(response.message || 'Cập nhật thất bại');
-        }
-        this.isSaving.set(false);
-        this.spinnerService.hide();
-      },
-      error: (error: any) => {
-        // Handle error response from backend
-        const errorMessage =
-          error?.error?.message ||
-          error?.error?.result ||
-          'Không thể cập nhật thông tin';
-        this.message.error('Lỗi: ' + errorMessage);
-        this.isSaving.set(false);
-        this.spinnerService.hide();
-      },
-    });
+          this.isSaving.set(false);
+          this.spinnerService.hide();
+        },
+        error: (error: any) => {
+          // Always hide spinner and stop saving
+          this.isSaving.set(false);
+          this.spinnerService.hide();
+          this.cdr.markForCheck(); // Force change detection
+
+          // Handle error response from backend
+          // Error structure: {code: 3018, message: "...", status: 409}
+          if (error?.status === 409 || error?.code === 409) {
+            // Phone number already exists
+            this.message.error('Số điện thoại đã tồn tại');
+            // Reset form to original values
+            this.onCancel();
+          } else if (error?.name === 'TimeoutError') {
+            this.message.error(
+              'Timeout: Yêu cầu mất quá lâu. Vui lòng thử lại'
+            );
+          } else {
+            const errorMessage =
+              error?.message ||
+              error?.error?.message ||
+              error?.error?.result ||
+              'Không thể cập nhật thông tin';
+            this.message.error('Lỗi: ' + errorMessage);
+          }
+        },
+      });
   }
 
   onCancel(): void {

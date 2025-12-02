@@ -1,0 +1,69 @@
+<div class="policy-container">
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <p>Đang tải chính sách...</p>
+    </div>
+  } @else if (!selectedPolicy()) {
+    <!-- Policy List -->
+    <div class="policy-list">
+      <div class="policy-header">
+        <h2>Chính Sách</h2>
+        <p class="text-gray-500">Danh sách các chính sách của shop</p>
+      </div>
+
+      @if (policies().length > 0) {
+        <div class="policies-grid">
+          @for (policy of policies(); track policy.id) {
+            <div class="policy-card" (click)="selectPolicy(policy)">
+              <div class="policy-icon">
+                <i class="icon-document">📄</i>
+              </div>
+              <div class="policy-info">
+                <h3>{{ policy.item }}</h3>
+                <p>{{ policy.name }}</p>
+              </div>
+              <div class="policy-action">
+                <span class="arrow">→</span>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <p>Chưa có chính sách nào</p>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Policy Detail View -->
+    <div class="policy-detail">
+      <!-- Loading State -->
+      @if (isLoading()) {
+        <div class="loading-container">
+          <p>Đang tải PDF...</p>
+        </div>
+      } @else {
+        <div class="detail-header">
+          <button class="btn-back" (click)="goBack()">← Quay lại</button>
+          <h2>{{ selectedPolicy()?.item }}</h2>
+        </div>
+
+        <div class="pdf-viewer">
+          <iframe
+            [src]="getDisplayPdfUrl()"
+            class="pdf-iframe"
+            title="PDF Viewer"
+          ></iframe>
+        </div>
+
+        <div class="detail-actions">
+          <button class="btn-download" (click)="downloadPdf(selectedPolicy()!)">
+            ⬇️ Tải xuống
+          </button>
+          <button class="btn-back-alt" (click)="goBack()">Quay lại</button>
+        </div>
+      }
+    </div>
+  }
+</div>

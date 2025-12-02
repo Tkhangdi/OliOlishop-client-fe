@@ -43,6 +43,14 @@ export const PROFILE_ROUTES: Routes = [
           ),
         data: { title: 'Địa Chỉ' },
       },
+      {
+        path: 'policy',
+        loadComponent: () =>
+          import('./feature/polici/polici.component').then(
+            m => m.PoliciComponent
+          ),
+        data: { title: 'Chính Sách' },
+      },
     ],
   },
 ];
