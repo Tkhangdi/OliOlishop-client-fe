@@ -5,6 +5,6 @@ export const cartRoutes: Routes = [
   {
     path: '',
     component: CartComponent,
-    data: { title: 'Giỏ hàng' },
+    data: { title: 'OliOli - Giỏ hàng' },
   },
 ];

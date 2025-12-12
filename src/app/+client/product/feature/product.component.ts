@@ -60,6 +60,7 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
   products: Product[] = [];
   loading = false;
   isImageSearch = false;
+  isTextSearch = false; // Track if currently showing text search results
   currentPage = 1;
   pageSize = 30;
   total = 0;
@@ -109,6 +110,7 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     // Handle image search results
     if (changes['imageSearchResults'] && this.imageSearchResults.length > 0) {
       this.isImageSearch = true;
+      this.isTextSearch = false; // Clear text search flag
       this.imageSearchOriginalResults = this.imageSearchResults; // Store original results
       this.imageSearchAllResults = this.imageSearchResults;
       this.total = this.imageSearchResults.length;
@@ -128,6 +130,7 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
     // Handle text search results
     if (changes['textSearchResults'] && this.textSearchResults.length > 0) {
       this.isImageSearch = false;
+      this.isTextSearch = true; // Set text search flag
       this.textSearchAllResults = this.textSearchResults; // Store original results
       this.imageSearchAllResults = this.textSearchResults;
       this.total = this.textSearchResults.length;
@@ -158,6 +161,7 @@ export class ShowProductComponent implements OnInit, OnChanges, OnDestroy {
       }
 
       this.isImageSearch = false;
+      this.isTextSearch = false; // Clear text search flag when switching to category
       this.pageSize = 30; // Reset to 30 for category view
 
       // Check if there's a saved state passed from parent component (signal)

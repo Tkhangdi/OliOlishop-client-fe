@@ -17,7 +17,7 @@ export const PROFILE_ROUTES: Routes = [
           import(
             './feature/profile-information/profile-information.component'
           ).then(m => m.ProfileInformationComponent),
-        data: { title: 'Hồ Sơ' },
+        data: { title: 'OliOli - Hồ sơ' },
       },
       {
         path: 'orders',
@@ -25,7 +25,7 @@ export const PROFILE_ROUTES: Routes = [
           import('./feature/order-management/order-management.component').then(
             m => m.OrderManagementComponent
           ),
-        data: { title: 'Đơn Mua' },
+        data: { title: 'OliOli - Đơn mua' },
       },
       {
         path: 'change-password',
@@ -33,7 +33,7 @@ export const PROFILE_ROUTES: Routes = [
           import('./feature/change-password/change-password.component').then(
             m => m.ChangePasswordComponent
           ),
-        data: { title: 'Đổi Mật Khẩu' },
+        data: { title: 'OliOli - Đổi mật khẩu' },
       },
       {
         path: 'address',
@@ -41,7 +41,7 @@ export const PROFILE_ROUTES: Routes = [
           import('./feature/address/address.component').then(
             m => m.AddressComponent
           ),
-        data: { title: 'Địa Chỉ' },
+        data: { title: 'OliOli - Địa chỉ' },
       },
       {
         path: 'policy',
@@ -49,7 +49,7 @@ export const PROFILE_ROUTES: Routes = [
           import('./feature/polici/polici.component').then(
             m => m.PoliciComponent
           ),
-        data: { title: 'Chính Sách' },
+        data: { title: 'OliOli - Chính sách' },
       },
     ],
   },

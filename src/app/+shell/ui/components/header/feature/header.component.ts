@@ -518,6 +518,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     // Show spinner
     this.spinnerService.show();
 
+    // Create blob URL for the cropped image (for display in results)
+    const searchImageUrl = URL.createObjectURL(this.croppedImage);
+
     const formData = new FormData();
     formData.append('file', this.croppedImage, 'crop.jpg'); // Changed from 'image' to 'file'
     formData.append('page', '0'); // Start from page 0
@@ -533,6 +536,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
             products: Array.isArray(products) ? products : [],
             totalElements: res.result.totalElements || products.length || 0,
             currentPage: 1,
+            searchImageUrl: searchImageUrl, // Store original search image
           });
 
           // Close modal FIRST

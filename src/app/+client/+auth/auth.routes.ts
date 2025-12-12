@@ -15,6 +15,7 @@ const AUTH_ROUTES: Routes = [
         path: 'login',
         loadComponent: () =>
           import('./feature/login/login.component').then(m => m.LoginComponent),
+        data: { title: 'OliOli - Đăng nhập' },
       },
       {
         path: 'register',
@@ -22,6 +23,7 @@ const AUTH_ROUTES: Routes = [
           import('./feature/register/register.component').then(
             m => m.RegisterComponent
           ),
+        data: { title: 'OliOli - Đăng ký' },
       },
       {
         path: 'reset-password',
@@ -29,7 +31,7 @@ const AUTH_ROUTES: Routes = [
           import('./feature/reset-password/reset-password.component').then(
             m => m.ResetPasswordComponent
           ),
-        data: { title: 'Đặt Lại Mật Khẩu' },
+        data: { title: 'OliOli - Đặt lại mật khẩu' },
       },
     ],
   },

@@ -6,7 +6,7 @@
 
   <!-- Filter Bar - Show for text search results -->
   <app-text-search-filter
-    *ngIf="!loading && textSearchResults.length > 0"
+    *ngIf="!loading && textSearchResults.length > 0 && isTextSearch"
     [minPrice]="textSearchMinPrice"
     [maxPrice]="textSearchMaxPrice"
     [isLoading]="filterLoading"

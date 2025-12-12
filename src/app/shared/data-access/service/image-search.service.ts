@@ -5,6 +5,7 @@ export interface ImageSearchData {
   products: any[];
   totalElements: number;
   currentPage?: number;
+  searchImageUrl?: string; // URL of the original search image (blob URL)
 }
 
 @Injectable({
