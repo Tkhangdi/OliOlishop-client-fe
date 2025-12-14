@@ -143,14 +143,14 @@
           #searchInput
           type="text"
           placeholder="Tìm sản phẩm..."
-          class="tw-hidden lg:tw-block tw-w-48 lg:tw-w-64 tw-px-3 tw-py-1.5 tw-text-sm tw-border tw-border-gray-300 tw-rounded-full focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-purple-500 tw-transition-all"
+          class="tw-hidden xl:tw-block tw-w-48 lg:tw-w-64 tw-px-3 tw-py-1.5 tw-text-sm tw-border tw-border-gray-300 tw-rounded-full focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-purple-500 tw-transition-all"
           (keydown.enter)="onTextSearch(searchInput.value)"
           [(ngModel)]="searchQuery"
         />
 
         <!-- Desktop search button -->
         <button
-          class="tw-hidden lg:tw-block tw-p-2 tw-rounded-full tw-transition-colors"
+          class="tw-hidden xl:tw-block tw-p-2 tw-rounded-full tw-transition-colors"
           (click)="onTextSearch(searchInput.value)"
         >
           <i nz-icon nzType="search" nzTheme="outline" class="tw-text-lg"></i>
@@ -159,7 +159,7 @@
         <!-- Mobile search toggle button (shows expanding input) -->
         <button
           *ngIf="!mobileSearchActive()"
-          class="lg:tw-hidden tw-p-2 tw-rounded-full tw-transition-colors"
+          class="xl:tw-hidden tw-rounded-full tw-transition-colors"
           (click)="toggleMobileSearch()"
           aria-label="Open search"
         >
@@ -242,7 +242,7 @@
     </div>
   </div>
   <!-- Mobile expanding search (inside header) -->
-  <div class="tw-w-full lg:tw-hidden tw-px-4">
+  <div class="tw-w-full xl:tw-hidden tw-px-4">
     <div
       class="mobile-search-wrapper"
       [class.active]="mobileSearchActive()"
