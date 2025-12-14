@@ -107,10 +107,17 @@
       <!-- Image Search Header -->
       <div *ngIf="isImageSearch" class="content-header search-header">
         <div class="search-header-left">
-          <h2>Kết Quả Tìm Kiếm Hình Ảnh</h2>
-          <p class="search-description">
-            Các sản phẩm tương tự với hình ảnh bạn tìm kiếm
-          </p>
+          <!-- Original search image -->
+          <div class="search-image-container" *ngIf="searchImageUrl">
+            <img
+              [src]="searchImageUrl"
+              alt="Original search image"
+              class="search-image"
+            />
+          </div>
+          <div class="search-header-text">
+            <h2>Kết Quả Tìm Kiếm Hình Ảnh</h2>
+          </div>
         </div>
         <button class="btn-view-category" (click)="goToCategory()">
           <nz-icon nzType="appstore" nzTheme="outline"></nz-icon>
@@ -122,9 +129,9 @@
       <div *ngIf="isTextSearch" class="content-header search-header">
         <div class="search-header-left">
           <h2>Kết Quả Tìm Kiếm Theo Tên</h2>
-          <p class="search-description">
+          <!-- <p class="search-description">
             Các sản phẩm tương tự với tên bạn tìm kiếm
-          </p>
+          </p> -->
         </div>
         <button class="btn-view-category" (click)="goToCategory()">
           <nz-icon nzType="appstore" nzTheme="outline"></nz-icon>

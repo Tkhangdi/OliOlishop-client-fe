@@ -83,4 +83,9 @@ export class ProductCardComponent {
     }
     return `${minPrice.toLocaleString('vi-VN')}đ - ${maxPrice.toLocaleString('vi-VN')}đ`;
   }
+
+  formatScore(score: number): string {
+    // Limit to 6 decimal places
+    return score.toFixed(6);
+  }
 }

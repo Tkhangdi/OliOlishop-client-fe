@@ -22,6 +22,10 @@
           <span nz-icon nzType="shopping"></span>
         </button>
       </div>
+      <!-- Score badge for image search results -->
+      <div class="score-badge" *ngIf="product.score !== undefined">
+        {{ formatScore(product.score) }}
+      </div>
     </div>
   </ng-template>
 

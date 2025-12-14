@@ -84,6 +84,21 @@
         }
       }
     }
+
+    // Score badge - positioned at bottom right
+    .score-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 2;
+      backdrop-filter: blur(4px);
+    }
   }
 
   // Hover states

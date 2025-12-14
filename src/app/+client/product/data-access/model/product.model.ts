@@ -6,6 +6,7 @@ export interface Product {
   categoryId: string;
   minPrice: number;
   maxPrice: number;
+  score?: number; // Image search relevance score
 }
 
 export interface ProductListResult {

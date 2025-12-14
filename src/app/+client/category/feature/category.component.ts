@@ -70,6 +70,7 @@ export class CategoryComponent implements OnInit, OnDestroy {
   loading = false;
   imageSearchResults: any[] = [];
   isImageSearch = false;
+  searchImageUrl: string | null = null; // Store original search image URL
   textSearchResults: any[] = [];
   isTextSearch = false;
   totalElements = 0;
@@ -115,6 +116,7 @@ export class CategoryComponent implements OnInit, OnDestroy {
           this.isTextSearch = false;
           this.imageSearchResults = searchData.products;
           this.totalElements = searchData.totalElements;
+          this.searchImageUrl = searchData.searchImageUrl || null; // Store search image URL
           this.cdr.detectChanges();
           return;
         }

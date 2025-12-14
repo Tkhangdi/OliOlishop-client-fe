@@ -7,5 +7,6 @@ export const PRODUCT_ROUTES: Routes = [
       import('./feature/product-details/show_details_product.component').then(
         m => m.ShowDetailsProductComponent
       ),
+    data: { title: 'OliOli - Sản phẩm' },
   },
 ];

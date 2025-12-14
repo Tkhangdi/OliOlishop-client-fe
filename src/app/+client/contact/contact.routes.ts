@@ -5,6 +5,7 @@ const routes: Routes = [
   {
     path: '',
     component: ContactComponent,
+    data: { title: 'OliOli - Liên hệ' },
   },
 ];
 
