@@ -34,13 +34,14 @@ import {
 import { environment } from '../../../../../../environments/environment';
 import { FormsModule } from '@angular/forms';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 import { ImageSearchService } from '../../../../../shared/data-access/service/image-search.service';
 import { TextSearchService } from '../../../../../shared/data-access/service/text-search.service';
 import { CategoryStateService } from '../../../../../shared/data-access/service/category-state.service';
 import { SpinnerService } from '../../../../../shared/data-access/service/spinner.service';
+import { REQUIRE_AUTH } from '../../../../../shared/utils/interceptor/interceptors';
 
 @Component({
   selector: 'app-header',
@@ -526,35 +527,39 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     formData.append('page', '0'); // Start from page 0
     formData.append('size', '10000'); // Get all results
 
-    this.http.post('/spu/image-search', formData).subscribe({
-      next: (res: any) => {
-        this.spinnerService.hide();
-        if (res.code === 1000 && res.result) {
-          // Store search results in service
-          const products = res.result.content || res.result;
-          this.imageSearchService.setImageSearchResults({
-            products: Array.isArray(products) ? products : [],
-            totalElements: res.result.totalElements || products.length || 0,
-            currentPage: 1,
-            searchImageUrl: searchImageUrl, // Store original search image
-          });
+    this.http
+      .post('/spu/image-search', formData, {
+        context: new HttpContext().set(REQUIRE_AUTH, false),
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.spinnerService.hide();
+          if (res.code === 1000 && res.result) {
+            // Store search results in service
+            const products = res.result.content || res.result;
+            this.imageSearchService.setImageSearchResults({
+              products: Array.isArray(products) ? products : [],
+              totalElements: res.result.totalElements || products.length || 0,
+              currentPage: 1,
+              searchImageUrl: searchImageUrl, // Store original search image
+            });
 
-          // Close modal FIRST
-          this.closeImageSearchModal();
+            // Close modal FIRST
+            this.closeImageSearchModal();
 
-          // Navigate to category
-          this.router.navigate(['/category']);
-        } else {
-          alert('Không tìm thấy sản phẩm tương tự');
+            // Navigate to category
+            this.router.navigate(['/category']);
+          } else {
+            alert('Không tìm thấy sản phẩm tương tự');
+            this.closeImageSearchModal();
+          }
+        },
+        error: error => {
+          this.spinnerService.hide();
+          alert('Tìm kiếm thất bại!');
           this.closeImageSearchModal();
-        }
-      },
-      error: error => {
-        this.spinnerService.hide();
-        alert('Tìm kiếm thất bại!');
-        this.closeImageSearchModal();
-      },
-    });
+        },
+      });
   }
 
   closeImageSearchModal(): void {
