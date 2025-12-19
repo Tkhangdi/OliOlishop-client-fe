@@ -20,6 +20,7 @@ import { ProductCardComponent } from '../product-card/product-card.component';
 })
 export class ProductListComponent {
   @Input() products: Product[] = [];
+  @Input() isImageSearch: boolean = false;
   @Output() addToCart = new EventEmitter<Product>();
 
   onAddToCart(product: Product): void {

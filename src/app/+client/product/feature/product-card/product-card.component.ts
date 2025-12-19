@@ -24,6 +24,7 @@ import { Router } from '@angular/router';
 })
 export class ProductCardComponent {
   @Input() product!: Product;
+  @Input() isImageSearch: boolean = false;
   @Output() addToCart = new EventEmitter<Product>();
 
   imageLoaded = true;

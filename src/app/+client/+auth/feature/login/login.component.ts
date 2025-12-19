@@ -16,6 +16,8 @@ import {
 } from '@angular/forms';
 import { NzMessageModule, NzMessageService } from 'ng-zorro-antd/message';
 import { finalize } from 'rxjs';
+import { CartService } from '../../../cart/data-access/api/cart.service';
+import { CartPreviewService } from '../../../../shared/data-access/service/cart-preview.service';
 
 import { FormValidationService } from '../../../../shared/data-access/service/form-validation.service';
 import { LoginRequest } from '../../data-access/model/login.model';
@@ -52,6 +54,8 @@ export class LoginComponent implements OnInit {
   loading = false;
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
+  private cartService = inject(CartService);
+  private cartPreviewService = inject(CartPreviewService);
 
   constructor(
     private fb: FormBuilder,
@@ -99,6 +103,24 @@ export class LoginComponent implements OnInit {
           // Kiểm tra response code
           if (response.code === 1000) {
             this.message.success('Đăng nhập thành công!');
+
+            // Sync local cart to server after successful login
+            const localItems = this.cartService.getLocalCartItems();
+            if (localItems.length > 0) {
+              this.cartService.syncLocalCartToServer().subscribe({
+                next: () => {
+                  // Refresh cart count after sync completes
+                  this.cartPreviewService.refreshCart();
+                },
+                error: () => {
+                  // Even if sync fails, refresh cart to get server cart
+                  this.cartPreviewService.refreshCart();
+                },
+              });
+            } else {
+              // No local items, just refresh to get server cart
+              this.cartPreviewService.refreshCart();
+            }
           } else {
             // Nếu backend trả về lỗi validation chi tiết
             if (response.result && Array.isArray(response.result)) {

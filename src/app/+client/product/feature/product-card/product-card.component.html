@@ -23,7 +23,10 @@
         </button>
       </div>
       <!-- Score badge for image search results -->
-      <div class="score-badge" *ngIf="product.score !== undefined">
+      <div
+        class="score-badge"
+        *ngIf="product.score !== undefined && isImageSearch"
+      >
         {{ formatScore(product.score) }}
       </div>
     </div>
